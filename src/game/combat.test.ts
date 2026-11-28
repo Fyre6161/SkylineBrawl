@@ -1366,5 +1366,49 @@ test('hotkey actions, key code formatting, and 2P local controls summaries are w
   assert.equal(HOTKEY_ACTION_LABELS[6].action, 'special');
 });
 
+test('CPU executes active hitstun DI, under-stage lip navigation, and clutch recovery', () => {
+  const stage = STAGES.sky_temple;
+  const p1 = createFighterRuntime(0, FIGHTERS.blaze, false, stage, 3);
+  const cpu = createFighterRuntime(1, FIGHTERS.gale, true, stage, 3);
+  const brain = createCpuBrain();
 
+  // 1. Hitstun DI: when launched far left and downward, CPU holds right and up
+  cpu.x = -480;
+  cpu.y = 180;
+  cpu.vy = 220;
+  cpu.hitstunTimer = 0.3;
+  const diInput = computeCpuInput(cpu, p1, stage, 'fierce', brain, 1 / 60);
+  assert.equal(diInput.right, true, 'CPU should DI right toward stage center');
+  assert.equal(diInput.up, true, 'CPU should DI upward away from bottom blast zone');
 
+  // 2. Under-stage recovery: CPU is beneath the stage deck (x = -80, y = 220, deck y = 120)
+  cpu.hitstunTimer = 0;
+  cpu.x = -80;
+  cpu.y = 220;
+  cpu.grounded = false;
+  cpu.vy = 80;
+  cpu.jumpsRemaining = 1;
+  const underInput = computeCpuInput(cpu, p1, stage, 'standard', brain, 1 / 60);
+  assert.equal(underInput.left, true, 'CPU should steer outward to clear the left ledge lip');
+  assert.equal(underInput.jumpJustPressed, true, 'CPU should double jump to gain height');
+
+  // 3. Apex Up-Special: when out of jumps, CPU triggers Up-Special near jump apex without waiting for heavy fall
+  cpu.jumpsRemaining = 0;
+  cpu.vy = -10; // Near apex of jump
+  cpu.upSpecialUsed = false;
+  cpu.y = 190;
+  const apexInput = computeCpuInput(cpu, p1, stage, 'standard', brain, 1 / 60);
+  assert.equal(apexInput.up, true, 'CPU should execute Up-Special near apex');
+  assert.equal(apexInput.specialJustPressed, true);
+
+  // 4. Clutch Air Dodge: out of jumps and Up-Special used, near ledge
+  cpu.upSpecialUsed = true;
+  cpu.dodgeTimer = 0;
+  cpu.y = 155; // Slightly below deck y = 120
+  cpu.x = -395; // Just outside left ledge at -360
+  cpu.vy = 80;
+  const clutchInput = computeCpuInput(cpu, p1, stage, 'standard', brain, 1 / 60);
+  assert.equal(clutchInput.dodgeJustPressed, true, 'CPU should air dodge diagonally up toward ledge');
+  assert.equal(clutchInput.up, true);
+  assert.equal(clutchInput.right, true);
+});

@@ -13,6 +13,7 @@ export interface CpuBrainState {
   attackCooldown: number;
   shieldTimer: number;
   desiredDir: -1 | 0 | 1;
+  usedSideSpecialRecovery?: boolean;
 }
 
 export function createCpuBrain(): CpuBrainState {
@@ -21,6 +22,7 @@ export function createCpuBrain(): CpuBrainState {
     attackCooldown: 0.9,
     shieldTimer: 0,
     desiredDir: 0,
+    usedSideSpecialRecovery: false,
   };
 }
 
@@ -81,15 +83,53 @@ export function computeCpuInput(
     dodgeJustPressed: false,
   };
 
-  if (cpu.respawnTimer > 0 || cpu.hitstunTimer > 0) {
+  if (cpu.respawnTimer > 0) {
     return input;
   }
 
-  // Ledge getup decision when hanging on a ledge
+  // Priority 0: Active Directional Influence (DI) during hitstun to survive heavy knockback
+  if (cpu.hitstunTimer > 0) {
+    const stageCenterX = (stage.blastZones.left + stage.blastZones.right) * 0.5;
+    if (cpu.x < stageCenterX - 30) {
+      input.right = true;
+    } else if (cpu.x > stageCenterX + 30) {
+      input.left = true;
+    }
+    // DI upward if falling downward or below deck to avoid bottom blast zone
+    const mainDeckY = (platformsOverride ?? stage.platforms)[0]?.y ?? 120;
+    if (cpu.vy > 40 || cpu.y > mainDeckY + 15) {
+      input.up = true;
+    } else if (cpu.y < stage.blastZones.top + 140 && cpu.vy < -180) {
+      // If launched toward ceiling blast zone, DI downward
+      input.down = true;
+    }
+    return input;
+  }
+
+  // Reset side special recovery status when grounded or holding ledge
+  if (cpu.grounded || cpu.ledgeGrab) {
+    brain.usedSideSpecialRecovery = false;
+  }
+
+  // Priority 1: Ledge getup decision when hanging on a ledge
   if (cpu.ledgeGrab) {
-    if (cpu.ledgeGrab.timer >= 0.2) {
+    brain.usedSideSpecialRecovery = false;
+    if (cpu.ledgeGrab.timer >= 0.18) {
       const distToOpp = Math.abs(opponent.x - cpu.x);
-      if (distToOpp < 110 && Math.abs(opponent.y - cpu.ledgeGrab.ledgeY) < 60 && Math.random() < 0.45) {
+      const oppAtLedge = distToOpp < 120 && Math.abs(opponent.y - cpu.ledgeGrab.ledgeY) < 70;
+      const oppAttacking = oppAtLedge && Boolean(opponent.attack);
+
+      if (oppAttacking) {
+        // If opponent is charging attack on ledge, roll/climb with invulnerability or jump
+        if (Math.random() < 0.6) {
+          if (cpu.ledgeGrab.side === -1) input.right = true;
+          else input.left = true;
+        } else {
+          input.jumpJustPressed = true;
+          input.jumpHeld = true;
+        }
+      } else if (oppAtLedge && Math.random() < 0.45) {
+        // Opponent is close: Ledge Attack
         input.attackJustPressed = true;
       } else if (opponent.y < cpu.ledgeGrab.ledgeY - 40 || Math.random() < 0.35) {
         input.jumpJustPressed = true;
@@ -113,44 +153,124 @@ export function computeCpuInput(
   const nearestSolid = findNearestSolidPlatform(cpu.x, platforms);
   const leftLedgeX = nearestSolid.x;
   const rightLedgeX = nearestSolid.x + nearestSolid.width;
-  const targetLedgeX =
-    Math.abs(cpu.x - leftLedgeX) <= Math.abs(cpu.x - rightLedgeX) ? leftLedgeX : rightLedgeX;
-  const offstage = !isOverStagePlatform(cpu.x, platforms);
 
-  // Priority 1: Offstage Recovery toward nearest ledge!
-  if (offstage) {
+  // Check if CPU is safely positioned over an active platform that it can land on
+  const hasSolidLandingBelow = platforms.some(
+    (p) => !p.passThrough && isPlatActive(p) && cpu.x >= p.x + 14 && cpu.x <= p.x + p.width - 14 && cpu.y <= p.y + 12
+  );
+  const hasPassThroughLandingBelow = platforms.some(
+    (p) => p.passThrough && isPlatActive(p) && cpu.x >= p.x + 14 && cpu.x <= p.x + p.width - 14 && cpu.y <= p.y + 8
+  );
+  const isSafeAirborne = (hasSolidLandingBelow || hasPassThroughLandingBelow) && cpu.y <= nearestSolid.y + 12;
+  const needsRecovery = !cpu.grounded && !isSafeAirborne;
+
+  // Priority 2: Offstage Recovery toward nearest ledge!
+  if (needsRecovery) {
+    const isOffLeft = cpu.x < leftLedgeX;
+    const isOffRight = cpu.x > rightLedgeX;
+    const targetSide: -1 | 1 = isOffLeft
+      ? -1
+      : isOffRight
+        ? 1
+        : cpu.x < (leftLedgeX + rightLedgeX) * 0.5
+          ? -1
+          : 1;
+    const targetLedgeX = targetSide === -1 ? leftLedgeX : rightLedgeX;
+    const targetLedgeY = nearestSolid.y;
+
+    // Sweetspot where tryGrabLedge snaps: slightly outside the ledge
+    const sweetspotX = targetSide === -1 ? leftLedgeX - 18 : rightLedgeX + 18;
     const horizDistToLedge = Math.abs(targetLedgeX - cpu.x);
-    if (cpu.x < targetLedgeX) {
-      input.right = true;
+    const belowDeck = cpu.y > targetLedgeY + 12;
+
+    // Continuous horizontal steering:
+    // If below deck, steer toward sweetspotX outside the lip to avoid bumping the underside
+    // If at or above deck, steer toward targetLedgeX / stage deck
+    if (belowDeck) {
+      if (cpu.x < sweetspotX) {
+        input.right = true;
+      } else {
+        input.left = true;
+      }
     } else {
-      input.left = true;
+      const stageSideX = targetSide === -1 ? targetLedgeX + 35 : targetLedgeX - 35;
+      if (cpu.x < stageSideX) {
+        input.right = true;
+      } else {
+        input.left = true;
+      }
     }
 
-    const belowDeck = cpu.y > nearestSolid.y + 18;
-    // Use Side-Special horizontally if far out and roughly near deck height
+    // Step A: Far horizontal boost with Side-Special
     if (
       horizDistToLedge > 165 &&
-      cpu.y <= nearestSolid.y + 55 &&
-      cpu.y >= nearestSolid.y - 90 &&
+      cpu.y <= targetLedgeY + 65 &&
+      cpu.y >= targetLedgeY - 110 &&
       !cpu.attack &&
+      !brain.usedSideSpecialRecovery &&
       cpu.jumpsRemaining <= 1
     ) {
+      brain.usedSideSpecialRecovery = true;
       input.specialJustPressed = true;
       return input;
     }
 
-    if (belowDeck) {
-      if (cpu.jumpsRemaining > 0 && cpu.vy > -60) {
+    // Step B: Double Jump Execution
+    if (cpu.jumpsRemaining > 0 && !cpu.attack) {
+      if (belowDeck) {
+        // Jump when starting to fall or near jump apex, or immediately if deep down
+        if (cpu.vy > -60 || cpu.y > targetLedgeY + 55) {
+          input.jumpJustPressed = true;
+          input.jumpHeld = true;
+          return input;
+        }
+      } else if (cpu.y > targetLedgeY - 45 && cpu.vy > 140 && horizDistToLedge > 40) {
+        // High off-stage but rapidly descending
         input.jumpJustPressed = true;
         input.jumpHeld = true;
-      } else if (!cpu.upSpecialUsed && cpu.vy > 80) {
-        input.up = true;
-        input.specialJustPressed = true;
+        return input;
       }
-    } else if (cpu.y > nearestSolid.y - 40 && cpu.vy > 180 && cpu.jumpsRemaining > 0) {
-      input.jumpJustPressed = true;
-      input.jumpHeld = true;
     }
+
+    // Step C: Up-Special Recovery Execution (The Lifesaver!)
+    if (!cpu.upSpecialUsed && !cpu.attack) {
+      const canJump = cpu.jumpsRemaining > 0;
+      const criticalDepth = cpu.y > targetLedgeY + 130 || cpu.y > stage.blastZones.bottom - 180;
+
+      if (!canJump || criticalDepth) {
+        const nearApexOrFalling = cpu.vy >= -45;
+        const lowAltitude = cpu.y > targetLedgeY + 28;
+
+        if (nearApexOrFalling || lowAltitude) {
+          input.up = true;
+          input.specialJustPressed = true;
+          if (cpu.x < targetLedgeX) {
+            input.right = true;
+          } else {
+            input.left = true;
+          }
+          return input;
+        }
+      }
+    }
+
+    // Step D: Directional Air Dodge to ledge as a clutch last-resort save
+    if (
+      cpu.upSpecialUsed &&
+      cpu.jumpsRemaining === 0 &&
+      !cpu.attack &&
+      cpu.dodgeTimer <= 0 &&
+      belowDeck &&
+      cpu.y < targetLedgeY + 95 &&
+      horizDistToLedge < 105
+    ) {
+      input.dodgeJustPressed = true;
+      input.up = true;
+      if (cpu.x < targetLedgeX) input.right = true;
+      else input.left = true;
+      return input;
+    }
+
     return input;
   }
 
