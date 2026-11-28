@@ -171,6 +171,19 @@ export function computeCpuInput(
     brain.decisionTimer <= 0 &&
     difficulty !== 'chill'
   ) {
+    // Frost occasionally reads close attacks with Glacial Counter
+    if (
+      cpu.spec.id === 'frost' &&
+      !cpu.attack &&
+      dist < 95 &&
+      Math.random() < (difficulty === 'fierce' ? 0.35 : 0.18)
+    ) {
+      brain.decisionTimer = reactionCadence;
+      brain.attackCooldown = attackCadence * 1.3;
+      input.down = true;
+      input.specialJustPressed = true;
+      return input;
+    }
     const blockChance = difficulty === 'fierce' ? 0.45 : 0.25;
     if (Math.random() < blockChance) {
       brain.shieldTimer = 0.28;
@@ -222,6 +235,22 @@ export function computeCpuInput(
 
   // Priority 4: Attack Selection
   if (brain.attackCooldown <= 0 && !cpu.attack) {
+    // Volt Sky Thunderbolt anti-air when opponent hovers directly above
+    if (
+      cpu.spec.id === 'volt' &&
+      cpu.grounded &&
+      dy < -70 &&
+      dy > -230 &&
+      Math.abs(dx) < 82 &&
+      difficulty !== 'chill' &&
+      Math.random() < 0.4
+    ) {
+      input.down = true;
+      input.specialJustPressed = true;
+      brain.attackCooldown = attackCadence * 1.4;
+      return input;
+    }
+
     if (dist < 88) {
       // Close-quarters combat
       if (dy < -42) {
@@ -230,6 +259,13 @@ export function computeCpuInput(
       } else if (!cpu.grounded && dy > 32) {
         input.down = true;
         input.attackJustPressed = true;
+      } else if (
+        cpu.spec.id === 'titan' &&
+        cpu.grounded &&
+        Math.random() < 0.26
+      ) {
+        input.down = true;
+        input.specialJustPressed = true;
       } else if (opponent.damage > 75 || Math.random() < 0.35) {
         if (dx !== 0) {
           input.left = dx < 0;

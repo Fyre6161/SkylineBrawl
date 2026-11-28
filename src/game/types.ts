@@ -13,7 +13,23 @@ export type OnlineConnectionStatus =
   | 'disconnected'
   | 'error';
 export type CpuDifficulty = 'chill' | 'standard' | 'fierce';
-export type ProjectileVisual = 'fireball' | 'windblade' | 'boulder' | 'thunderorb' | 'iceshard';
+export type ProjectileVisual =
+  | 'fireball'
+  | 'windblade'
+  | 'boulder'
+  | 'thunderorb'
+  | 'iceshard'
+  | 'rockshard'
+  | 'shockwave';
+
+export type ProjectileBehavior =
+  | 'standard'
+  | 'bounce'
+  | 'boomerang'
+  | 'shatter'
+  | 'homing'
+  | 'shard'
+  | 'shockwave';
 
 export type AttackKind =
   | 'jab'
@@ -28,6 +44,7 @@ export type AttackKind =
 export interface AttackSpec {
   kind: AttackKind;
   name: string;
+  shortDesc?: string;
   windup: number; // seconds
   active: number; // seconds
   recovery: number; // seconds
@@ -47,6 +64,19 @@ export interface AttackSpec {
   projectileGravity?: number;
   projectileRadius?: number;
   projectileVisual?: ProjectileVisual;
+  projectileBehavior?: ProjectileBehavior;
+  projectileCount?: number;
+  projectileSpreadDeg?: number;
+  projectileBounces?: number;
+  teleportX?: number;
+  teleportY?: number;
+  slamSpeedY?: number;
+  spawnsShockwaves?: boolean;
+  pullsTarget?: boolean;
+  chillsTarget?: boolean;
+  isCounter?: boolean;
+  skyBolt?: boolean;
+  multiHitDelay?: number;
   superArmor?: boolean;
   reflectsProjectiles?: boolean;
   isRecovery?: boolean;
@@ -186,6 +216,8 @@ export interface ActiveAttackState {
   kind: AttackKind;
   elapsed: number;
   hasHit: boolean;
+  multiHitUsed?: boolean;
+  specialTriggered?: boolean;
   spec: AttackSpec;
 }
 
@@ -233,6 +265,7 @@ export interface FighterRuntime {
   smokeTimer: number;
   rangedHeat: number;
   rangedDecayDelay: number;
+  chillTimer: number;
   // Match stats
   kos: number;
   deaths: number;
@@ -259,6 +292,10 @@ export interface ProjectileRuntime {
   life: number;
   maxLife: number;
   powerScale?: number;
+  behavior?: ProjectileBehavior;
+  bouncesLeft?: number;
+  originDir?: 1 | -1;
+  chillsTarget?: boolean;
 }
 
 export interface MatchConfig {

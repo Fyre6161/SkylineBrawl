@@ -9,6 +9,7 @@ interface GameHudProps {
   onToggleMute: () => void;
   onPause: () => void;
   onRestart: () => void;
+  onShowHotkeys?: () => void;
 }
 
 function getDamageColor(damage: number): string {
@@ -89,6 +90,7 @@ export function GameHud({
   onToggleMute,
   onPause,
   onRestart,
+  onShowHotkeys,
 }: GameHudProps) {
   const mins = Math.floor(hud.elapsedSeconds / 60);
   const secs = String(hud.elapsedSeconds % 60).padStart(2, '0');
@@ -119,6 +121,32 @@ export function GameHud({
           </div>
 
           <div className="flex items-center gap-2 pointer-events-auto shrink-0">
+            {onShowHotkeys && (
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label="View Controls and Hotkeys Guide"
+                title="Controls & Hotkeys"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  onShowHotkeys();
+                }}
+                className="w-10 h-10 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/60 text-slate-100 hover:text-amber-300 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="M6 8h.001" />
+                  <path d="M10 8h.001" />
+                  <path d="M14 8h.001" />
+                  <path d="M18 8h.001" />
+                  <path d="M8 12h.001" />
+                  <path d="M12 12h.001" />
+                  <path d="M16 12h.001" />
+                  <path d="M7 16h10" />
+                </svg>
+              </button>
+            )}
+
             <button
               type="button"
               tabIndex={-1}

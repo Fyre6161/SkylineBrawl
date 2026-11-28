@@ -9,6 +9,7 @@ interface PauseModalProps {
   onResume: () => void;
   onRestart: () => void;
   onToggleTouchEdit?: () => void;
+  onShowHotkeys?: () => void;
   onReturnTitle: () => void;
 }
 
@@ -20,6 +21,7 @@ export function PauseModal({
   onResume,
   onRestart,
   onToggleTouchEdit,
+  onShowHotkeys,
   onReturnTitle,
 }: PauseModalProps) {
   return (
@@ -53,6 +55,15 @@ export function PauseModal({
           >
             Resume Match
           </button>
+          {onShowHotkeys && (
+            <button
+              type="button"
+              onClick={onShowHotkeys}
+              className="w-full py-2 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-amber-500/40 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>⌨ View Controls & Hotkeys Guide</span>
+            </button>
+          )}
           {showTouchEdit && onToggleTouchEdit && (
             <button
               type="button"

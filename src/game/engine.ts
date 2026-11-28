@@ -307,12 +307,29 @@ export class GameEngine {
     ];
   }
 
+  private introFrozen = false;
+
   public setHotkeys(next: HotkeySettings): void {
     this.hotkeys = cloneHotkeySettings(next);
   }
 
   private isPausedFreeze(): boolean {
-    return this.screenState === 'paused' && this.config.mode !== 'online';
+    return (this.screenState === 'paused' || this.introFrozen) && this.config.mode !== 'online';
+  }
+
+  public setIntroFrozen(frozen: boolean): void {
+    if (this.introFrozen === frozen) return;
+    const wasFrozen = this.isPausedFreeze();
+    this.introFrozen = frozen;
+    const isNowFrozen = this.isPausedFreeze();
+    if (wasFrozen && !isNowFrozen && this.screenState === 'playing') {
+      this.lastTime = performance.now();
+      this.clearInputs();
+      this.scheduleNextFrame(0);
+    } else if (!wasFrozen && isNowFrozen) {
+      this.clearInputs();
+      this.renderFrame();
+    }
   }
 
   public setScreenState(next: GameScreenState): void {
@@ -382,15 +399,17 @@ export class GameEngine {
     this.lastSentInputKey = '';
     this.guestInputAccum = 0;
 
-    const wasFrozen = this.screenState === 'paused' && this.config.mode !== 'online';
+    const wasFrozen = this.isPausedFreeze();
     this.clearInputs();
     this.screenState = 'playing';
     this.canvas.focus();
     this.lastHudKey = '';
     this.emitHudSnapshot();
-    if (wasFrozen) {
+    if (wasFrozen && !this.isPausedFreeze()) {
       this.lastTime = performance.now();
       this.scheduleNextFrame(0);
+    } else if (this.isPausedFreeze()) {
+      this.renderFrame();
     }
   }
 
@@ -915,25 +934,117 @@ export class GameEngine {
       if (ev.spawnedProjectile && f.attack) {
         const spec = f.attack.spec;
         const scaled = consumeRangedSpecialShot(f, spec);
-        this.projectiles.push({
-          id: this.nextProjId++,
-          ownerSlot: f.slot,
-          visual: spec.projectileVisual ?? 'fireball',
-          x: f.x + spec.offsetX * f.facing,
-          y: f.y + spec.offsetY,
-          vx: scaled.speed * f.facing,
-          vy: scaled.vy,
-          gravity: scaled.gravity,
-          radius: scaled.radius,
-          damage: scaled.damage,
-          baseKnockback: scaled.baseKnockback,
-          knockbackGrowth: scaled.knockbackGrowth,
-          angleDeg: spec.angleDeg,
-          color: f.spec.accentColor,
-          life: 0,
-          maxLife: scaled.maxLife,
-          powerScale: scaled.powerScale,
-        });
+        const count = Math.max(1, spec.projectileCount ?? 1);
+        const spreadDeg = spec.projectileSpreadDeg ?? 0;
+        for (let k = 0; k < count; k++) {
+          const offsetAngleRad =
+            count > 1 ? (((k - (count - 1) / 2) * spreadDeg) * Math.PI) / 180 : 0;
+          const speedMag = scaled.speed;
+          const vx = Math.cos(offsetAngleRad) * speedMag * f.facing;
+          const vy = scaled.vy + Math.sin(offsetAngleRad) * speedMag;
+          this.projectiles.push({
+            id: this.nextProjId++,
+            ownerSlot: f.slot,
+            visual: spec.projectileVisual ?? 'fireball',
+            x: f.x + spec.offsetX * f.facing,
+            y: f.y + spec.offsetY,
+            vx,
+            vy,
+            gravity: scaled.gravity,
+            radius: scaled.radius,
+            damage: scaled.damage,
+            baseKnockback: scaled.baseKnockback,
+            knockbackGrowth: scaled.knockbackGrowth,
+            angleDeg: spec.angleDeg,
+            color: f.spec.accentColor,
+            life: 0,
+            maxLife: scaled.maxLife,
+            powerScale: scaled.powerScale,
+            behavior: spec.projectileBehavior ?? 'standard',
+            bouncesLeft: spec.projectileBounces ?? 0,
+            originDir: f.facing,
+            chillsTarget: spec.chillsTarget,
+          });
+        }
+      }
+
+      if (ev.teleported) {
+        const { fromX, fromY, toX, toY } = ev.teleported;
+        this.particles.spawnRing(fromX, fromY - 34, '#FACC15', 10, 180);
+        this.particles.spawnBurst(fromX, fromY - 34, 8, 220, '#8B5CF6', 'spark');
+        this.particles.spawnRing(toX, toY - 34, '#FACC15', 14, 240);
+        this.particles.spawnBurst(toX, toY - 34, 10, 280, '#FEF08A', 'spark');
+        this.audio.playSwing(true);
+      }
+
+      if (ev.spawnedShockwaves) {
+        const { x, y } = ev.spawnedShockwaves;
+        this.audio.playHit(true, 18);
+        this.trauma = Math.min(1, this.trauma + 0.34);
+        this.particles.spawnDust(x, y, 0, 10);
+        this.particles.spawnRing(x, y - 6, '#FACC15', 14, 240);
+        for (const dir of [-1, 1] as const) {
+          this.projectiles.push({
+            id: this.nextProjId++,
+            ownerSlot: f.slot,
+            visual: 'shockwave',
+            x: x + dir * 24,
+            y: y - 14,
+            vx: dir * 500,
+            vy: 0,
+            gravity: 0,
+            radius: 17,
+            damage: 11,
+            baseKnockback: 195,
+            knockbackGrowth: 3.4,
+            angleDeg: 58,
+            color: '#F59E0B',
+            life: 0,
+            maxLife: 0.65,
+            powerScale: 1,
+            behavior: 'shockwave',
+            originDir: dir,
+          });
+        }
+      }
+
+      // Active-frame special hooks (Cyclone pull & Sky Thunderbolt strike FX)
+      if (f.attack && isAttackActive(f.attack)) {
+        const spec = f.attack.spec;
+        if (spec.pullsTarget) {
+          const opp = this.fighters[f.slot === 0 ? 1 : 0];
+          if (opp.stocks > 0 && opp.respawnTimer <= 0 && !opp.shielding && opp.invulnTimer <= 0) {
+            const dxPull = f.x - opp.x;
+            const dyPull = f.y - 42 - (opp.y - opp.spec.height * 0.5);
+            const distPull = Math.hypot(dxPull, dyPull);
+            if (distPull > 16 && distPull < 150) {
+              opp.x += (dxPull / distPull) * 145 * dt;
+              opp.y += (dyPull / distPull) * 85 * dt;
+            }
+          }
+        }
+        if (spec.skyBolt && !f.attack.specialTriggered) {
+          f.attack.specialTriggered = true;
+          this.trauma = Math.min(1, this.trauma + 0.24);
+          this.particles.spawnBurst(f.x, f.y - 36, 12, 340, '#FACC15', 'star');
+          this.particles.spawnRing(f.x, f.y - 12, '#8B5CF6', 14, 240);
+        }
+      }
+
+      // Chilled status frost sparkles
+      if (f.chillTimer > 0 && Math.random() < 0.25) {
+        this.particles.spawn(
+          'spark',
+          f.x + (Math.random() - 0.5) * 28,
+          f.y - f.spec.height * 0.5 + (Math.random() - 0.5) * 28,
+          (Math.random() - 0.5) * 30,
+          18 + Math.random() * 25,
+          3.2,
+          -1,
+          0.28,
+          '#BAE6FD',
+          0.8
+        );
       }
 
       // Elemental special VFX bursts/trails during active frames
@@ -1000,20 +1111,113 @@ export class GameEngine {
     // Step Projectiles
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
+      const prevY = p.y;
       p.life += dt;
+
+      if (p.behavior === 'boomerang') {
+        const dir = p.originDir ?? (p.vx >= 0 ? 1 : -1);
+        p.vx -= dir * 1150 * dt;
+      } else if (p.behavior === 'homing' && p.life < 1.1) {
+        const homingTarget = this.fighters[p.ownerSlot === 0 ? 1 : 0];
+        if (homingTarget.stocks > 0 && homingTarget.respawnTimer <= 0) {
+          const tx = homingTarget.x - p.x;
+          const ty = homingTarget.y - homingTarget.spec.height * 0.5 - p.y;
+          const desiredAngle = Math.atan2(ty, tx);
+          const curAngle = Math.atan2(p.vy, p.vx);
+          let diff = desiredAngle - curAngle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          const maxTurn = 3.1 * dt;
+          const nextAngle = curAngle + Math.max(-maxTurn, Math.min(maxTurn, diff));
+          const speed = Math.hypot(p.vx, p.vy) || 440;
+          p.vx = Math.cos(nextAngle) * speed;
+          p.vy = Math.sin(nextAngle) * speed;
+        }
+      }
+
       p.vy += p.gravity * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
 
+      // Floor collision for bouncing Fireballs & shattering Boulders
+      let shattered = false;
+      if ((p.behavior === 'bounce' || p.behavior === 'shatter') && p.vy > 0) {
+        for (const plat of this.stageRuntime.platforms) {
+          if (!plat.active) continue;
+          const withinX = p.x + p.radius * 0.5 > plat.x && p.x - p.radius * 0.5 < plat.x + plat.width;
+          if (withinX && prevY <= plat.y + 8 && p.y + p.radius * 0.5 >= plat.y) {
+            if (p.behavior === 'bounce' && (p.bouncesLeft ?? 0) > 0) {
+              p.y = plat.y - p.radius * 0.5;
+              p.vy = -Math.max(250, Math.abs(p.vy) * 0.78);
+              p.bouncesLeft = (p.bouncesLeft ?? 1) - 1;
+              this.particles.spawnBurst(p.x, plat.y, 5, 160, '#FB923C', 'spark');
+            } else if (p.behavior === 'shatter') {
+              this.particles.spawnDust(p.x, plat.y, 0, 8);
+              this.particles.spawnBurst(p.x, plat.y - 6, 8, 220, '#F59E0B', 'spark');
+              this.trauma = Math.min(1, this.trauma + 0.16);
+              for (const dir of [-1, 1] as const) {
+                this.projectiles.push({
+                  id: this.nextProjId++,
+                  ownerSlot: p.ownerSlot,
+                  visual: 'rockshard',
+                  x: p.x + dir * 10,
+                  y: plat.y - 10,
+                  vx: dir * 260,
+                  vy: -380,
+                  gravity: 900,
+                  radius: 10,
+                  damage: 7,
+                  baseKnockback: 145,
+                  knockbackGrowth: 2.3,
+                  angleDeg: 52,
+                  color: '#F59E0B',
+                  life: 0,
+                  maxLife: 0.9,
+                  powerScale: p.powerScale ?? 1,
+                  behavior: 'shard',
+                  originDir: dir,
+                });
+              }
+              shattered = true;
+            }
+            break;
+          }
+        }
+      }
+      if (shattered) {
+        this.projectiles.splice(i, 1);
+        continue;
+      }
+
       if (p.visual === 'fireball' && Math.random() < 0.45) {
         this.particles.spawn('spark', p.x, p.y, -p.vx * 0.15, -25, 4, -4, 0.18, '#FB923C', 0.85);
+      } else if (p.visual === 'shockwave' && Math.random() < 0.6) {
+        this.particles.spawn('dust', p.x, p.y + 8, -p.vx * 0.12, -30, 5, 4, 0.2, '#D97706', 0.8);
+      }
+
+      const owner = this.fighters[p.ownerSlot];
+      if (
+        p.behavior === 'boomerang' &&
+        p.life > 0.48 &&
+        owner.stocks > 0 &&
+        Math.hypot(owner.x - p.x, owner.y - owner.spec.height * 0.5 - p.y) < 34
+      ) {
+        coolRangedHeat(owner, 0.1);
+        this.projectiles.splice(i, 1);
+        continue;
       }
 
       const target = this.fighters[p.ownerSlot === 0 ? 1 : 0];
-      const attacker = this.fighters[p.ownerSlot];
+      const attacker = owner;
       const res = target.stocks > 0 ? checkProjectileHit(p, target, attacker) : null;
       if (res && res.connected) {
-        this.onHitConnected(res, p.visual === 'boulder');
+        if (res.countered) {
+          this.particles.spawnRing(target.x, target.y - 34, '#67E8F9', 16, 240);
+          this.particles.spawnBurst(target.x, target.y - 34, 12, 260, '#E0F2FE', 'star');
+          this.audio.playShieldBlock(false);
+        } else {
+          this.onHitConnected(res, p.visual === 'boulder' || p.visual === 'shockwave');
+        }
         this.projectiles.splice(i, 1);
         continue;
       }
@@ -1048,7 +1252,8 @@ export class GameEngine {
       defender.stocks <= 0 ||
       !attacker.attack ||
       attacker.attack.hasHit ||
-      attacker.attack.spec.projectileSpeed
+      attacker.attack.spec.projectileSpeed ||
+      attacker.attack.spec.isCounter
     ) {
       return;
     }
@@ -1069,10 +1274,34 @@ export class GameEngine {
       spec.baseKnockback,
       spec.knockbackGrowth,
       spec.angleDeg,
-      spec.hitstop
+      spec.hitstop,
+      spec.chillsTarget
     );
 
     if (res.connected) {
+      if (res.countered && defender.attack) {
+        const cSpec = defender.attack.spec;
+        defender.facing = attacker.x >= defender.x ? 1 : -1;
+        this.particles.spawnRing(defender.x, defender.y - 34, '#67E8F9', 18, 280);
+        this.particles.spawnBurst(defender.x, defender.y - 34, 14, 340, '#E0F2FE', 'star');
+        const counterRes = applyHit(
+          defender,
+          defender.slot,
+          defender.facing,
+          attacker,
+          cSpec.damage,
+          cSpec.baseKnockback,
+          cSpec.knockbackGrowth,
+          cSpec.angleDeg,
+          cSpec.hitstop,
+          cSpec.chillsTarget
+        );
+        if (counterRes.connected) {
+          this.onHitConnected(counterRes, true);
+        }
+        return;
+      }
+
       if (!res.blocked) {
         coolRangedHeat(attacker, 0.18);
       }

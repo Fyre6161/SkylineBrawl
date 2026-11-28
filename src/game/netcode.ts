@@ -172,6 +172,7 @@ export interface NetFighterState {
   attackKind: AttackKind | null;
   attackElapsed: number;
   ledgeGrab: LedgeGrabState | null;
+  chillTimer?: number;
 }
 
 export interface NetProjectileState {
@@ -300,6 +301,7 @@ export function serializeFighterState(f: FighterRuntime): NetFighterState {
     attackKind: f.attack ? f.attack.kind : null,
     attackElapsed: f.attack ? r2(f.attack.elapsed) : 0,
     ledgeGrab: f.ledgeGrab ? { ...f.ledgeGrab } : null,
+    ...(f.chillTimer > 0 ? { chillTimer: r2(f.chillTimer) } : {}),
   };
 }
 
@@ -327,6 +329,7 @@ export function applyFighterState(target: FighterRuntime, snap: NetFighterState)
   target.squashY = snap.squashY;
   target.walkPhase = snap.walkPhase;
   target.ledgeGrab = snap.ledgeGrab ? { ...snap.ledgeGrab } : null;
+  target.chillTimer = snap.chillTimer ?? 0;
 
   if (snap.attackKind) {
     const spec = target.spec.attacks[snap.attackKind];

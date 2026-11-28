@@ -11558,7 +11558,7 @@ function FighterEmblem({ id, className = "w-9 h-9" }) {
 			})
 		]
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+	if (id === "titan") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 		viewBox: "0 0 36 36",
 		className,
 		"aria-hidden": "true",
@@ -11586,6 +11586,60 @@ function FighterEmblem({ id, className = "w-9 h-9" }) {
 				fill: "#FEF08A",
 				stroke: "#0F172A",
 				strokeWidth: "1.2"
+			})
+		]
+	});
+	if (id === "volt") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		viewBox: "0 0 36 36",
+		className,
+		"aria-hidden": "true",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "18",
+				cy: "18",
+				r: "16",
+				fill: "#4C1D95",
+				stroke: "#0F172A",
+				strokeWidth: "2.5"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M20 5 L9 18 L16 18 L13 31 L26 15 L19 15 Z",
+				fill: "#FACC15",
+				stroke: "#0F172A",
+				strokeWidth: "1.8",
+				strokeLinejoin: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", {
+				points: "17,16 19,13 21,16 19,19",
+				fill: "#FFFFFF"
+			})
+		]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		viewBox: "0 0 36 36",
+		className,
+		"aria-hidden": "true",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "18",
+				cy: "18",
+				r: "16",
+				fill: "#164E63",
+				stroke: "#0F172A",
+				strokeWidth: "2.5"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M18 6 L21 14 L29 11 L23 18 L29 25 L21 22 L18 30 L15 22 L7 25 L13 18 L7 11 L15 14 Z",
+				fill: "#06B6D4",
+				stroke: "#0F172A",
+				strokeWidth: "1.6",
+				strokeLinejoin: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", {
+				points: "18,12 22,18 18,24 14,18",
+				fill: "#E0F2FE",
+				stroke: "#0891B2",
+				strokeWidth: "1"
 			})
 		]
 	});
@@ -12114,6 +12168,7 @@ var FIGHTERS = {
 			neutralSpecial: {
 				kind: "neutralSpecial",
 				name: "Fireball",
+				shortDesc: "Bouncing fireball",
 				windup: .13,
 				active: .08,
 				recovery: .2,
@@ -12126,15 +12181,18 @@ var FIGHTERS = {
 				offsetX: 36,
 				offsetY: -36,
 				hitstop: .045,
-				projectileSpeed: 515,
-				projectileVy: -95,
-				projectileGravity: 260,
+				projectileSpeed: 495,
+				projectileVy: -115,
+				projectileGravity: 410,
 				projectileRadius: 16,
-				projectileVisual: "fireball"
+				projectileVisual: "fireball",
+				projectileBehavior: "bounce",
+				projectileBounces: 2
 			},
 			sideSpecial: {
 				kind: "sideSpecial",
 				name: "Flame Comet",
+				shortDesc: "Explosive fire lunge",
 				windup: .1,
 				active: .24,
 				recovery: .19,
@@ -12153,6 +12211,7 @@ var FIGHTERS = {
 			upSpecial: {
 				kind: "upSpecial",
 				name: "Rising Phoenix",
+				shortDesc: "Fiery spiral uppercut",
 				windup: .07,
 				active: .28,
 				recovery: .19,
@@ -12172,6 +12231,7 @@ var FIGHTERS = {
 			downSpecial: {
 				kind: "downSpecial",
 				name: "Solar Nova",
+				shortDesc: "Heavy radial explosion",
 				windup: .14,
 				active: .16,
 				recovery: .22,
@@ -12179,8 +12239,8 @@ var FIGHTERS = {
 				baseKnockback: 245,
 				knockbackGrowth: 4.65,
 				angleDeg: 55,
-				rangeX: 136,
-				rangeY: 86,
+				rangeX: 142,
+				rangeY: 88,
 				offsetX: 0,
 				offsetY: -34,
 				hitstop: .085
@@ -12275,46 +12335,51 @@ var FIGHTERS = {
 			},
 			neutralSpecial: {
 				kind: "neutralSpecial",
-				name: "Tempest Blade",
+				name: "Tempest Boomerang",
+				shortDesc: "Returns to Gale",
 				windup: .12,
 				active: .08,
 				recovery: .21,
-				damage: 7,
-				baseKnockback: 120,
-				knockbackGrowth: 1.65,
+				damage: 8,
+				baseKnockback: 130,
+				knockbackGrowth: 1.75,
 				angleDeg: 54,
 				rangeX: 42,
 				rangeY: 36,
 				offsetX: 38,
 				offsetY: -36,
 				hitstop: .03,
-				projectileSpeed: 690,
+				projectileSpeed: 720,
 				projectileVy: 0,
 				projectileGravity: 0,
-				projectileRadius: 14,
-				projectileVisual: "windblade"
+				projectileRadius: 15,
+				projectileVisual: "windblade",
+				projectileBehavior: "boomerang"
 			},
 			sideSpecial: {
 				kind: "sideSpecial",
-				name: "Zephyr Dash",
+				name: "Crosswind Blitz",
+				shortDesc: "2-hit dash flurry",
 				windup: .09,
-				active: .2,
-				recovery: .21,
-				damage: 11,
-				baseKnockback: 185,
-				knockbackGrowth: 3.45,
-				angleDeg: 32,
-				rangeX: 76,
-				rangeY: 48,
+				active: .22,
+				recovery: .2,
+				damage: 6,
+				baseKnockback: 165,
+				knockbackGrowth: 3.15,
+				angleDeg: 34,
+				rangeX: 78,
+				rangeY: 50,
 				offsetX: 38,
 				offsetY: -34,
-				hitstop: .05,
-				selfVx: 680,
-				selfVy: -75
+				hitstop: .04,
+				selfVx: 660,
+				selfVy: -65,
+				multiHitDelay: .09
 			},
 			upSpecial: {
 				kind: "upSpecial",
 				name: "Updraft Cyclone",
+				shortDesc: "Vortex lift & pull",
 				windup: .07,
 				active: .28,
 				recovery: .19,
@@ -12322,18 +12387,20 @@ var FIGHTERS = {
 				baseKnockback: 185,
 				knockbackGrowth: 3.35,
 				angleDeg: 78,
-				rangeX: 66,
-				rangeY: 74,
-				offsetX: 14,
+				rangeX: 74,
+				rangeY: 80,
+				offsetX: 10,
 				offsetY: -46,
 				hitstop: .05,
 				selfVx: 215,
 				selfVy: -860,
-				isRecovery: true
+				isRecovery: true,
+				pullsTarget: true
 			},
 			downSpecial: {
 				kind: "downSpecial",
 				name: "Gale Reflector",
+				shortDesc: "Reflects projectiles",
 				windup: .09,
 				active: .18,
 				recovery: .23,
@@ -12438,7 +12505,8 @@ var FIGHTERS = {
 			},
 			neutralSpecial: {
 				kind: "neutralSpecial",
-				name: "Boulder Toss",
+				name: "Shatter Boulder",
+				shortDesc: "Splits on floor impact",
 				windup: .2,
 				active: .1,
 				recovery: .24,
@@ -12452,14 +12520,16 @@ var FIGHTERS = {
 				offsetY: -44,
 				hitstop: .055,
 				projectileSpeed: 420,
-				projectileVy: -290,
-				projectileGravity: 820,
+				projectileVy: -310,
+				projectileGravity: 840,
 				projectileRadius: 19,
-				projectileVisual: "boulder"
+				projectileVisual: "boulder",
+				projectileBehavior: "shatter"
 			},
 			sideSpecial: {
 				kind: "sideSpecial",
 				name: "Tectonic Ram",
+				shortDesc: "Super armor charge",
 				windup: .15,
 				active: .25,
 				recovery: .24,
@@ -12479,6 +12549,7 @@ var FIGHTERS = {
 			upSpecial: {
 				kind: "upSpecial",
 				name: "Magma Geyser",
+				shortDesc: "Armored volcano leap",
 				windup: .1,
 				active: .28,
 				recovery: .22,
@@ -12493,23 +12564,372 @@ var FIGHTERS = {
 				hitstop: .075,
 				selfVx: 170,
 				selfVy: -805,
+				superArmor: true,
 				isRecovery: true
 			},
 			downSpecial: {
 				kind: "downSpecial",
 				name: "Quake Slam",
-				windup: .21,
-				active: .17,
-				recovery: .27,
-				damage: 22,
-				baseKnockback: 255,
-				knockbackGrowth: 4.9,
+				shortDesc: "Fast dive + shockwaves",
+				windup: .14,
+				active: .24,
+				recovery: .24,
+				damage: 20,
+				baseKnockback: 245,
+				knockbackGrowth: 4.75,
 				angleDeg: 62,
-				rangeX: 168,
-				rangeY: 70,
+				rangeX: 148,
+				rangeY: 66,
 				offsetX: 0,
-				offsetY: -28,
-				hitstop: .095
+				offsetY: -26,
+				hitstop: .095,
+				slamSpeedY: 960,
+				spawnsShockwaves: true
+			}
+		}
+	},
+	volt: {
+		id: "volt",
+		name: "Volt",
+		archetype: "Lightning Speedster",
+		tagline: "Crackling thunder orbs, lightning-fast teleport dashes, and electric discharge bursts",
+		weight: .89,
+		maxSpeed: 415,
+		groundAccel: 2850,
+		airAccel: 2100,
+		jumpForce: 685,
+		doubleJumpForce: 645,
+		gravity: 1540,
+		fallSpeedMax: 700,
+		fastFallMax: 1e3,
+		width: 38,
+		height: 64,
+		primaryColor: "#8B5CF6",
+		secondaryColor: "#4C1D95",
+		accentColor: "#FACC15",
+		attacks: {
+			jab: {
+				kind: "jab",
+				name: "Spark Palm",
+				windup: .04,
+				active: .1,
+				recovery: .1,
+				damage: 6,
+				baseKnockback: 120,
+				knockbackGrowth: 1.4,
+				angleDeg: 35,
+				rangeX: 60,
+				rangeY: 42,
+				offsetX: 36,
+				offsetY: -34,
+				hitstop: .035
+			},
+			sideTilt: {
+				kind: "sideTilt",
+				name: "Volt Kick",
+				windup: .08,
+				active: .12,
+				recovery: .16,
+				damage: 13,
+				baseKnockback: 195,
+				knockbackGrowth: 3.8,
+				angleDeg: 34,
+				rangeX: 72,
+				rangeY: 50,
+				offsetX: 44,
+				offsetY: -34,
+				hitstop: .055,
+				selfVx: 180
+			},
+			upAir: {
+				kind: "upAir",
+				name: "Thunder Somersault",
+				windup: .06,
+				active: .13,
+				recovery: .14,
+				damage: 11,
+				baseKnockback: 190,
+				knockbackGrowth: 3.65,
+				angleDeg: 84,
+				rangeX: 68,
+				rangeY: 62,
+				offsetX: 6,
+				offsetY: -74,
+				hitstop: .045
+			},
+			downAir: {
+				kind: "downAir",
+				name: "Lightning Spike",
+				windup: .1,
+				active: .15,
+				recovery: .19,
+				damage: 14,
+				baseKnockback: 190,
+				knockbackGrowth: 3.75,
+				angleDeg: -80,
+				rangeX: 52,
+				rangeY: 60,
+				offsetX: 4,
+				offsetY: 4,
+				hitstop: .065,
+				isMeteor: true
+			},
+			neutralSpecial: {
+				kind: "neutralSpecial",
+				name: "Thunder Orb",
+				shortDesc: "Homing plasma sphere",
+				windup: .12,
+				active: .08,
+				recovery: .2,
+				damage: 11,
+				baseKnockback: 160,
+				knockbackGrowth: 2.4,
+				angleDeg: 48,
+				rangeX: 42,
+				rangeY: 38,
+				offsetX: 38,
+				offsetY: -36,
+				hitstop: .05,
+				projectileSpeed: 470,
+				projectileVy: 0,
+				projectileGravity: 0,
+				projectileRadius: 15,
+				projectileVisual: "thunderorb",
+				projectileBehavior: "homing"
+			},
+			sideSpecial: {
+				kind: "sideSpecial",
+				name: "Flash Blink",
+				shortDesc: "Instant lightning warp",
+				windup: .08,
+				active: .18,
+				recovery: .18,
+				damage: 14,
+				baseKnockback: 215,
+				knockbackGrowth: 4.1,
+				angleDeg: 30,
+				rangeX: 78,
+				rangeY: 52,
+				offsetX: 32,
+				offsetY: -34,
+				hitstop: .065,
+				selfVx: 720,
+				selfVy: -40,
+				teleportX: 205
+			},
+			upSpecial: {
+				kind: "upSpecial",
+				name: "Storm Warp",
+				shortDesc: "Teleport recovery",
+				windup: .06,
+				active: .26,
+				recovery: .18,
+				damage: 14,
+				baseKnockback: 210,
+				knockbackGrowth: 3.9,
+				angleDeg: 76,
+				rangeX: 68,
+				rangeY: 74,
+				offsetX: 14,
+				offsetY: -46,
+				hitstop: .06,
+				selfVx: 160,
+				selfVy: -910,
+				teleportX: 85,
+				teleportY: -200,
+				isRecovery: true
+			},
+			downSpecial: {
+				kind: "downSpecial",
+				name: "Sky Thunderbolt",
+				shortDesc: "Vertical sky lightning",
+				windup: .13,
+				active: .17,
+				recovery: .24,
+				damage: 19,
+				baseKnockback: 235,
+				knockbackGrowth: 4.55,
+				angleDeg: 72,
+				rangeX: 140,
+				rangeY: 260,
+				offsetX: 0,
+				offsetY: -135,
+				hitstop: .08,
+				skyBolt: true
+			}
+		}
+	},
+	frost: {
+		id: "frost",
+		name: "Frost",
+		archetype: "Glacial Tactician",
+		tagline: "Piercing ice shards, glacial slide dashes, and defensive permafrost pillars",
+		weight: .98,
+		maxSpeed: 380,
+		groundAccel: 2650,
+		airAccel: 1650,
+		jumpForce: 635,
+		doubleJumpForce: 595,
+		gravity: 1620,
+		fallSpeedMax: 720,
+		fastFallMax: 1020,
+		width: 38,
+		height: 64,
+		primaryColor: "#06B6D4",
+		secondaryColor: "#164E63",
+		accentColor: "#E0F2FE",
+		attacks: {
+			jab: {
+				kind: "jab",
+				name: "Chill Thrust",
+				windup: .05,
+				active: .1,
+				recovery: .11,
+				damage: 7,
+				baseKnockback: 125,
+				knockbackGrowth: 1.5,
+				angleDeg: 34,
+				rangeX: 62,
+				rangeY: 42,
+				offsetX: 38,
+				offsetY: -34,
+				hitstop: .035
+			},
+			sideTilt: {
+				kind: "sideTilt",
+				name: "Glacial Slash",
+				windup: .09,
+				active: .13,
+				recovery: .18,
+				damage: 14,
+				baseKnockback: 195,
+				knockbackGrowth: 3.9,
+				angleDeg: 36,
+				rangeX: 74,
+				rangeY: 52,
+				offsetX: 44,
+				offsetY: -34,
+				hitstop: .06,
+				selfVx: 150
+			},
+			upAir: {
+				kind: "upAir",
+				name: "Icicle Crescent",
+				windup: .07,
+				active: .13,
+				recovery: .15,
+				damage: 12,
+				baseKnockback: 195,
+				knockbackGrowth: 3.8,
+				angleDeg: 83,
+				rangeX: 70,
+				rangeY: 62,
+				offsetX: 6,
+				offsetY: -74,
+				hitstop: .05
+			},
+			downAir: {
+				kind: "downAir",
+				name: "Hail Stomp",
+				windup: .11,
+				active: .15,
+				recovery: .2,
+				damage: 15,
+				baseKnockback: 195,
+				knockbackGrowth: 3.85,
+				angleDeg: -82,
+				rangeX: 56,
+				rangeY: 60,
+				offsetX: 4,
+				offsetY: 4,
+				hitstop: .07,
+				isMeteor: true
+			},
+			neutralSpecial: {
+				kind: "neutralSpecial",
+				name: "Ice Shard Volley",
+				shortDesc: "3-shard chill fan",
+				windup: .13,
+				active: .08,
+				recovery: .21,
+				damage: 6,
+				baseKnockback: 140,
+				knockbackGrowth: 2.1,
+				angleDeg: 44,
+				rangeX: 42,
+				rangeY: 36,
+				offsetX: 38,
+				offsetY: -36,
+				hitstop: .04,
+				projectileSpeed: 640,
+				projectileVy: 0,
+				projectileGravity: 40,
+				projectileRadius: 12,
+				projectileVisual: "iceshard",
+				projectileCount: 3,
+				projectileSpreadDeg: 14,
+				chillsTarget: true
+			},
+			sideSpecial: {
+				kind: "sideSpecial",
+				name: "Glacial Slide",
+				shortDesc: "Chilling pop-up slide",
+				windup: .1,
+				active: .23,
+				recovery: .2,
+				damage: 15,
+				baseKnockback: 215,
+				knockbackGrowth: 4.15,
+				angleDeg: 72,
+				rangeX: 72,
+				rangeY: 52,
+				offsetX: 36,
+				offsetY: -34,
+				hitstop: .065,
+				selfVx: 610,
+				selfVy: -80,
+				chillsTarget: true
+			},
+			upSpecial: {
+				kind: "upSpecial",
+				name: "Permafrost Spire",
+				shortDesc: "Ice pillar eruption",
+				windup: .08,
+				active: .28,
+				recovery: .2,
+				damage: 15,
+				baseKnockback: 215,
+				knockbackGrowth: 4,
+				angleDeg: 77,
+				rangeX: 78,
+				rangeY: 105,
+				offsetX: 8,
+				offsetY: -35,
+				hitstop: .065,
+				selfVx: 190,
+				selfVy: -865,
+				isRecovery: true,
+				chillsTarget: true
+			},
+			downSpecial: {
+				kind: "downSpecial",
+				name: "Glacial Counter",
+				shortDesc: "Melee counter & reflect",
+				windup: .05,
+				active: .34,
+				recovery: .2,
+				damage: 19,
+				baseKnockback: 235,
+				knockbackGrowth: 4.5,
+				angleDeg: 54,
+				rangeX: 132,
+				rangeY: 80,
+				offsetX: 0,
+				offsetY: -34,
+				hitstop: .075,
+				reflectsProjectiles: true,
+				isCounter: true,
+				chillsTarget: true
 			}
 		}
 	}
@@ -12517,7 +12937,9 @@ var FIGHTERS = {
 var FIGHTER_LIST = [
 	FIGHTERS.blaze,
 	FIGHTERS.gale,
-	FIGHTERS.titan
+	FIGHTERS.titan,
+	FIGHTERS.volt,
+	FIGHTERS.frost
 ];
 // src/game/hotkeys.ts
 var HOTKEY_ACTION_LABELS = [
@@ -12920,7 +13342,8 @@ function serializeFighterState(f) {
 		walkPhase: r2(f.walkPhase),
 		attackKind: f.attack ? f.attack.kind : null,
 		attackElapsed: f.attack ? r2(f.attack.elapsed) : 0,
-		ledgeGrab: f.ledgeGrab ? { ...f.ledgeGrab } : null
+		ledgeGrab: f.ledgeGrab ? { ...f.ledgeGrab } : null,
+		...f.chillTimer > 0 ? { chillTimer: r2(f.chillTimer) } : {}
 	};
 }
 function applyFighterState(target, snap) {
@@ -12945,6 +13368,7 @@ function applyFighterState(target, snap) {
 	target.squashY = snap.squashY;
 	target.walkPhase = snap.walkPhase;
 	target.ledgeGrab = snap.ledgeGrab ? { ...snap.ledgeGrab } : null;
+	target.chillTimer = snap.chillTimer ?? 0;
 	if (snap.attackKind) {
 		const spec = target.spec.attacks[snap.attackKind];
 		target.attack = {
@@ -13219,14 +13643,13 @@ function getStatusText(online, onlineTab, quickMatchStatus, quickMatchError) {
 		default: return "Ready to connect.";
 	}
 }
-function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControls, gamepadCount, menuView, onlineTab, joinCode, onlineState, quickFighter, quickMatchStatus, quickMatchError, onChangeMenuView, onChangeOnlineTab, onChangeJoinCode, onChangeConfig, onChangeHotkeys, onChangeTouchMode, onChangeTouchLayout, onResetTouchLayout, onStartTouchEditMatch, onChangeQuickFighter, onStartMatch, onQuickPlayOnline, onStartQuickMatch, onCancelQuickMatch, onHostOnline, onJoinOnline, onLeaveOnline, onGuestChoice, onStartOnlineMatch }) {
+function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouchControls, gamepadCount, menuView, onlineTab, joinCode, onlineState, quickFighter, quickMatchStatus, quickMatchError, onChangeMenuView, onChangeOnlineTab, onChangeJoinCode, onChangeConfig, onChangeHotkeys, onToggleMute, onChangeTouchMode, onChangeTouchLayout, onResetTouchLayout, onChangeQuickFighter, onStartMatch, onQuickPlayOnline, onStartQuickMatch, onCancelQuickMatch, onHostOnline, onJoinOnline, onLeaveOnline, onGuestChoice, onStartOnlineMatch }) {
 	const [copiedType, setCopiedType] = (0, import_react.useState)(null);
-	const [setupTab, setSetupTab] = (0, import_react.useState)("match");
 	const [hotkeyScopeTab, setHotkeyScopeTab] = (0, import_react.useState)(() => config.mode === "local" ? "local" : "single");
 	const [listeningTarget, setListeningTarget] = (0, import_react.useState)(null);
 	(0, import_react.useEffect)(() => {
-		if (menuView !== "setup" || setupTab !== "hotkeys") setListeningTarget(null);
-	}, [menuView, setupTab]);
+		if (menuView !== "settings") setListeningTarget(null);
+	}, [menuView]);
 	(0, import_react.useEffect)(() => {
 		if (!listeningTarget) return;
 		const onCaptureKey = (e) => {
@@ -13275,14 +13698,13 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 			...patch
 		});
 	};
-	const quickPlay = (mode) => {
-		const next = {
+	const openModeSetup = (mode) => {
+		onChangeConfig({
 			...config,
 			mode,
 			onlineRole: void 0
-		};
-		onChangeConfig(next);
-		onStartMatch(next);
+		});
+		onChangeMenuView("setup");
 	};
 	const openOnlineMenu = () => {
 		onChangeMenuView("online");
@@ -13367,7 +13789,7 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 							"data-start": "true",
 							onClick: (e) => {
 								e.currentTarget.blur();
-								quickPlay("cpu");
+								openModeSetup("cpu");
 							},
 							className: "w-full py-2.5 px-6 rounded-lg bg-amber-500 hover:bg-amber-400 active:translate-y-0.5 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_5px_0_#92400E] transition-colors cursor-pointer whitespace-nowrap",
 							children: "Play vs CPU"
@@ -13385,7 +13807,7 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 							type: "button",
 							onClick: (e) => {
 								e.currentTarget.blur();
-								quickPlay("local");
+								openModeSetup("local");
 							},
 							className: "w-full py-2 px-6 rounded-lg bg-slate-900/92 hover:bg-slate-800 text-slate-100 font-display text-xl font-bold uppercase tracking-wide border border-slate-700 transition-colors cursor-pointer whitespace-nowrap",
 							children: "2P Local"
@@ -13401,9 +13823,12 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
-							onClick: () => onChangeMenuView("setup"),
+							onClick: () => {
+								setHotkeyScopeTab(config.mode === "local" ? "local" : "single");
+								onChangeMenuView("settings");
+							},
 							className: "w-full py-2 px-6 rounded-lg bg-slate-950/90 hover:bg-slate-900 text-slate-300 hover:text-white font-semibold text-sm border border-slate-800 transition-colors cursor-pointer whitespace-nowrap",
-							children: "Match Setup"
+							children: "Settings"
 						})
 					]
 				})]
@@ -13411,40 +13836,19 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 			menuView === "setup" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				"aria-label": "Match setup",
 				className: "pointer-events-auto mx-auto my-auto w-full max-w-[470px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap",
-						children: "Match Setup"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-1 p-0.5 rounded-lg bg-slate-900 border border-slate-800",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setSetupTab("match"),
-								className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${setupTab === "match" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:text-white"}`,
-								children: "Match"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => {
-									setHotkeyScopeTab(config.mode === "local" ? "local" : "single");
-									setSetupTab("hotkeys");
-								},
-								className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${setupTab === "hotkeys" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:text-white"}`,
-								children: "Hotkeys"
-							})]
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap",
+							children: config.mode === "local" ? "2P Local Setup" : "Play vs CPU"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
-							onClick: () => {
-								setListeningTarget(null);
-								onChangeMenuView("main");
-							},
+							onClick: () => onChangeMenuView("main"),
 							className: "px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
 							children: "Back"
 						})]
-					})]
-				}), setupTab === "match" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-wrap items-center justify-between gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -13530,6 +13934,103 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 							})
 						})] })]
 					}),
+					(() => {
+						const spec = FIGHTERS[config.p1Fighter];
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-3 rounded-lg bg-slate-900/90 border border-slate-800 flex flex-col gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+										id: spec.id,
+										className: "w-6 h-6 shrink-0"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-extrabold text-white tracking-wide uppercase",
+										children: spec.name
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] text-slate-400 ml-2",
+										children: spec.archetype
+									})] })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[11px] font-mono-tabular text-slate-400",
+									children: [
+										"Weight: ",
+										spec.weight.toFixed(2),
+										"x"
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400 font-bold uppercase text-[10px]",
+												children: "Neutral"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-100 font-semibold truncate",
+												children: spec.attacks.neutralSpecial.name
+											})]
+										}), spec.attacks.neutralSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[10px] text-slate-400 truncate",
+											children: spec.attacks.neutralSpecial.shortDesc
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400 font-bold uppercase text-[10px]",
+												children: "Side"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-100 font-semibold truncate",
+												children: spec.attacks.sideSpecial.name
+											})]
+										}), spec.attacks.sideSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[10px] text-slate-400 truncate",
+											children: spec.attacks.sideSpecial.shortDesc
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400 font-bold uppercase text-[10px]",
+												children: "Up"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-100 font-semibold truncate",
+												children: spec.attacks.upSpecial.name
+											})]
+										}), spec.attacks.upSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[10px] text-slate-400 truncate",
+											children: spec.attacks.upSpecial.shortDesc
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400 font-bold uppercase text-[10px]",
+												children: "Down"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-100 font-semibold truncate",
+												children: spec.attacks.downSpecial.name
+											})]
+										}), spec.attacks.downSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[10px] text-slate-400 truncate",
+											children: spec.attacks.downSpecial.shortDesc
+										})]
+									})
+								]
+							})]
+						});
+					})(),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -13564,317 +14065,346 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 						className: "w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#92400E] transition-colors cursor-pointer",
 						children: "Start Match"
 					})
-				] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col gap-2.5",
-					"aria-label": "Hotkey bindings",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => {
-										setListeningTarget(null);
-										setHotkeyScopeTab("single");
-									},
-									className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${hotkeyScopeTab === "single" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-									children: "1P / Online"
+				]
+			}),
+			menuView === "settings" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				"aria-label": "Settings",
+				className: "pointer-events-auto mx-auto my-auto w-full max-w-[470px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap",
+							children: "Settings"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => {
+								setListeningTarget(null);
+								onChangeMenuView("main");
+							},
+							className: "px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
+							children: "Back"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-xs font-semibold text-slate-200",
+							children: "Sound Effects"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							"aria-pressed": !muted,
+							onClick: onToggleMute,
+							className: `px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${!muted ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 border border-slate-700"}`,
+							children: muted ? "Muted" : "On"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col gap-2.5",
+						"aria-label": "Hotkey bindings",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setListeningTarget(null);
+											setHotkeyScopeTab("single");
+										},
+										className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${hotkeyScopeTab === "single" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+										children: "1P / Online"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setListeningTarget(null);
+											setHotkeyScopeTab("local");
+										},
+										className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${hotkeyScopeTab === "local" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+										children: "2P Local"
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => {
 										setListeningTarget(null);
-										setHotkeyScopeTab("local");
+										onChangeHotkeys(createDefaultHotkeys());
 									},
-									className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${hotkeyScopeTab === "local" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-									children: "2P Local"
+									className: "px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
+									children: "Reset Defaults"
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => {
-									setListeningTarget(null);
-									onChangeHotkeys(createDefaultHotkeys());
-								},
-								className: "px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
-								children: "Reset Defaults"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-testid": "hotkey-status-hint",
-							className: `text-xs ${listeningTarget ? "text-amber-300 font-semibold" : "text-slate-400"}`,
-							children: listeningTarget ? listeningTarget.scope === "singleSecondary" ? "Press any key to bind (Esc cancels, Backspace clears)..." : "Press any key to bind (Esc cancels)..." : "Click a key button to rebind. Duplicate keys swap automatically."
-						}),
-						hotkeyScopeTab === "single" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-[1fr_92px_92px] gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Action" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-center",
-										children: "Primary"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-center",
-										children: "Alt"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								"data-testid": "hotkey-status-hint",
+								className: `text-xs ${listeningTarget ? "text-amber-300 font-semibold" : "text-slate-400"}`,
+								children: listeningTarget ? listeningTarget.scope === "singleSecondary" ? "Press any key to bind (Esc cancels, Backspace clears)..." : "Press any key to bind (Esc cancels)..." : "Click a key button to rebind. Duplicate keys swap automatically."
+							}),
+							hotkeyScopeTab === "single" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-[1fr_92px_92px] gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Action" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-center",
+											children: "Primary"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-center",
+											children: "Alt"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-col gap-1",
+									children: HOTKEY_ACTION_LABELS.map(({ action, label }) => {
+										const primTarget = {
+											scope: "singlePrimary",
+											action
+										};
+										const altTarget = {
+											scope: "singleSecondary",
+											action
+										};
+										const primActive = isListening(primTarget);
+										const altActive = isListening(altTarget);
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "grid grid-cols-[1fr_92px_92px] items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/75 border border-slate-800/80",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-semibold text-slate-200",
+													children: label
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													"aria-label": `${label} primary hotkey`,
+													onClick: () => setListeningTarget(primActive ? null : primTarget),
+													className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${primActive ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700"}`,
+													children: primActive ? "Press key..." : formatKeyCode(hotkeys.singlePrimary[action])
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													"aria-label": `${label} alternate hotkey`,
+													onClick: () => setListeningTarget(altActive ? null : altTarget),
+													className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${altActive ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-800"}`,
+													children: altActive ? "Press key..." : formatKeyCode(hotkeys.singleSecondary[action])
+												})
+											]
+										}, `hk-single-${action}`);
 									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex flex-col gap-1",
-								children: HOTKEY_ACTION_LABELS.map(({ action, label }) => {
-									const primTarget = {
-										scope: "singlePrimary",
-										action
-									};
-									const altTarget = {
-										scope: "singleSecondary",
-										action
-									};
-									const primActive = isListening(primTarget);
-									const altActive = isListening(altTarget);
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "grid grid-cols-[1fr_92px_92px] items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/75 border border-slate-800/80",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-xs font-semibold text-slate-200",
-												children: label
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												"aria-label": `${label} primary hotkey`,
-												onClick: () => setListeningTarget(primActive ? null : primTarget),
-												className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${primActive ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700"}`,
-												children: primActive ? "Press key..." : formatKeyCode(hotkeys.singlePrimary[action])
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												"aria-label": `${label} alternate hotkey`,
-												onClick: () => setListeningTarget(altActive ? null : altTarget),
-												className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${altActive ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-800"}`,
-												children: altActive ? "Press key..." : formatKeyCode(hotkeys.singleSecondary[action])
-											})
-										]
-									}, `hk-single-${action}`);
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between pt-1.5 border-t border-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-medium text-slate-300",
+										children: "Tap Up to Jump"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										"aria-pressed": hotkeys.singleTapJump,
+										onClick: () => onChangeHotkeys({
+											...hotkeys,
+											singleTapJump: !hotkeys.singleTapJump
+										}),
+										className: `px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${hotkeys.singleTapJump ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 border border-slate-700"}`,
+										children: hotkeys.singleTapJump ? "ON" : "OFF"
+									})]
 								})
-							}),
+							] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-[1fr_92px_92px] gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Action" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-center text-red-400",
+											children: "Player 1"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-center text-blue-400",
+											children: "Player 2"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-col gap-1",
+									children: HOTKEY_ACTION_LABELS.map(({ action, label }) => {
+										const p1Target = {
+											scope: "localP1",
+											action
+										};
+										const p2Target = {
+											scope: "localP2",
+											action
+										};
+										const p1Active = isListening(p1Target);
+										const p2Active = isListening(p2Target);
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "grid grid-cols-[1fr_92px_92px] items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/75 border border-slate-800/80",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-semibold text-slate-200",
+													children: label
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													"aria-label": `P1 ${label} hotkey`,
+													onClick: () => setListeningTarget(p1Active ? null : p1Target),
+													className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${p1Active ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-red-500/40"}`,
+													children: p1Active ? "Press key..." : formatKeyCode(hotkeys.localP1[action])
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													"aria-label": `P2 ${label} hotkey`,
+													onClick: () => setListeningTarget(p2Active ? null : p2Target),
+													className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${p2Active ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-blue-500/40"}`,
+													children: p2Active ? "Press key..." : formatKeyCode(hotkeys.localP2[action])
+												})
+											]
+										}, `hk-local-${action}`);
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										"aria-pressed": hotkeys.localP1TapJump,
+										onClick: () => onChangeHotkeys({
+											...hotkeys,
+											localP1TapJump: !hotkeys.localP1TapJump
+										}),
+										className: `flex-1 py-1 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${hotkeys.localP1TapJump ? "bg-slate-800 border-red-500/50 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`,
+										children: ["P1 Tap Up Jump: ", hotkeys.localP1TapJump ? "ON" : "OFF"]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										"aria-pressed": hotkeys.localP2TapJump,
+										onClick: () => onChangeHotkeys({
+											...hotkeys,
+											localP2TapJump: !hotkeys.localP2TapJump
+										}),
+										className: `flex-1 py-1 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${hotkeys.localP2TapJump ? "bg-slate-800 border-blue-500/50 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`,
+										children: ["P2 Tap Up Jump: ", hotkeys.localP2TapJump ? "ON" : "OFF"]
+									})]
+								})
+							] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between pt-1.5 border-t border-slate-800",
+								className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-xs font-medium text-slate-300",
-									children: "Tap Up to Jump"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									"aria-pressed": hotkeys.singleTapJump,
-									onClick: () => onChangeHotkeys({
-										...hotkeys,
-										singleTapJump: !hotkeys.singleTapJump
-									}),
-									className: `px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${hotkeys.singleTapJump ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 border border-slate-700"}`,
-									children: hotkeys.singleTapJump ? "ON" : "OFF"
+									children: "On-Screen Touch Pad"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex items-center gap-1 p-0.5 rounded-lg bg-slate-900 border border-slate-800",
+									children: [
+										["auto", "Auto"],
+										["on", "Always On"],
+										["off", "Off"]
+									].map(([modeVal, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										"aria-pressed": touchMode === modeVal,
+										onClick: () => onChangeTouchMode(modeVal),
+										className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${touchMode === modeVal ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"}`,
+										children: label
+									}, `touch-mode-${modeVal}`))
 								})]
-							})
-						] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-[1fr_92px_92px] gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400",
+								className: "flex flex-col gap-2 p-3 rounded-lg bg-slate-900/90 border border-slate-800",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Action" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-center text-red-400",
-										children: "Player 1"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs font-bold text-slate-200 uppercase tracking-wider",
+										children: "Touch HUD Layout & Style"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-center text-blue-400",
-										children: "Player 2"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs text-slate-300",
+											children: "Layout Preset"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex items-center gap-1 p-0.5 rounded bg-slate-950 border border-slate-800",
+											children: [
+												["standard", "Standard"],
+												["lefty", "Lefty Swap"],
+												["compact", "Compact"]
+											].map(([preset, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => onChangeTouchLayout({
+													...touchLayout,
+													layoutPreset: preset,
+													stickSide: preset === "lefty" ? "right" : "left"
+												}),
+												className: `px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${touchLayout.layoutPreset === preset ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+												children: label
+											}, `preset-${preset}`))
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "text-xs text-slate-300",
+											children: [
+												"Size / Scale (",
+												Math.round(touchLayout.scale * 100),
+												"%)"
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "range",
+											min: "0.75",
+											max: "1.35",
+											step: "0.05",
+											value: touchLayout.scale,
+											onChange: (e) => onChangeTouchLayout({
+												...touchLayout,
+												scale: parseFloat(e.target.value)
+											}),
+											className: "w-32 accent-amber-500 cursor-pointer"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "text-xs text-slate-300",
+											children: [
+												"Opacity (",
+												Math.round(touchLayout.opacity * 100),
+												"%)"
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "range",
+											min: "0.4",
+											max: "1.0",
+											step: "0.05",
+											value: touchLayout.opacity,
+											onChange: (e) => onChangeTouchLayout({
+												...touchLayout,
+												opacity: parseFloat(e.target.value)
+											}),
+											className: "w-32 accent-amber-500 cursor-pointer"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onChangeMenuView("hud_editor"),
+										className: "w-full mt-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-display text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer shadow",
+										children: "Open Touch HUD Editor Page"
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex flex-col gap-1",
-								children: HOTKEY_ACTION_LABELS.map(({ action, label }) => {
-									const p1Target = {
-										scope: "localP1",
-										action
-									};
-									const p2Target = {
-										scope: "localP2",
-										action
-									};
-									const p1Active = isListening(p1Target);
-									const p2Active = isListening(p2Target);
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "grid grid-cols-[1fr_92px_92px] items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/75 border border-slate-800/80",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-xs font-semibold text-slate-200",
-												children: label
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												"aria-label": `P1 ${label} hotkey`,
-												onClick: () => setListeningTarget(p1Active ? null : p1Target),
-												className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${p1Active ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-red-500/40"}`,
-												children: p1Active ? "Press key..." : formatKeyCode(hotkeys.localP1[action])
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												"aria-label": `P2 ${label} hotkey`,
-												onClick: () => setListeningTarget(p2Active ? null : p2Target),
-												className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${p2Active ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-blue-500/40"}`,
-												children: p2Active ? "Press key..." : formatKeyCode(hotkeys.localP2[action])
-											})
-										]
-									}, `hk-local-${action}`);
-								})
-							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"aria-pressed": hotkeys.localP1TapJump,
-									onClick: () => onChangeHotkeys({
-										...hotkeys,
-										localP1TapJump: !hotkeys.localP1TapJump
-									}),
-									className: `flex-1 py-1 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${hotkeys.localP1TapJump ? "bg-slate-800 border-red-500/50 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`,
-									children: ["P1 Tap Up Jump: ", hotkeys.localP1TapJump ? "ON" : "OFF"]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"aria-pressed": hotkeys.localP2TapJump,
-									onClick: () => onChangeHotkeys({
-										...hotkeys,
-										localP2TapJump: !hotkeys.localP2TapJump
-									}),
-									className: `flex-1 py-1 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${hotkeys.localP2TapJump ? "bg-slate-800 border-blue-500/50 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`,
-									children: ["P2 Tap Up Jump: ", hotkeys.localP2TapJump ? "ON" : "OFF"]
+								className: "rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-2 flex flex-col gap-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-[11px] font-semibold",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-300 uppercase tracking-wider",
+										children: "Gamepad Support"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: gamepadCount > 0 ? "text-emerald-400" : "text-slate-400",
+										children: gamepadCount > 0 ? `${gamepadCount} Connected` : "Plug & Play"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[11px] text-slate-400 leading-snug",
+									children: "Stick / D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB/Triggers Shield · Start Pause"
 								})]
 							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs font-medium text-slate-300",
-								children: "On-Screen Touch Pad"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex items-center gap-1 p-0.5 rounded-lg bg-slate-900 border border-slate-800",
-								children: [
-									["auto", "Auto"],
-									["on", "Always On"],
-									["off", "Off"]
-								].map(([modeVal, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									"aria-pressed": touchMode === modeVal,
-									onClick: () => onChangeTouchMode(modeVal),
-									className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${touchMode === modeVal ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"}`,
-									children: label
-								}, `touch-mode-${modeVal}`))
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col gap-2 p-3 rounded-lg bg-slate-900/90 border border-slate-800",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs font-bold text-slate-200 uppercase tracking-wider",
-									children: "Touch HUD Layout & Style"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs text-slate-300",
-										children: "Layout Preset"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex items-center gap-1 p-0.5 rounded bg-slate-950 border border-slate-800",
-										children: [
-											["standard", "Standard"],
-											["lefty", "Lefty Swap"],
-											["compact", "Compact"]
-										].map(([preset, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => onChangeTouchLayout({
-												...touchLayout,
-												layoutPreset: preset,
-												stickSide: preset === "lefty" ? "right" : "left"
-											}),
-											className: `px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${touchLayout.layoutPreset === preset ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-											children: label
-										}, `preset-${preset}`))
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-xs text-slate-300",
-										children: [
-											"Size / Scale (",
-											Math.round(touchLayout.scale * 100),
-											"%)"
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "range",
-										min: "0.75",
-										max: "1.35",
-										step: "0.05",
-										value: touchLayout.scale,
-										onChange: (e) => onChangeTouchLayout({
-											...touchLayout,
-											scale: parseFloat(e.target.value)
-										}),
-										className: "w-32 accent-amber-500 cursor-pointer"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-xs text-slate-300",
-										children: [
-											"Opacity (",
-											Math.round(touchLayout.opacity * 100),
-											"%)"
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "range",
-										min: "0.4",
-										max: "1.0",
-										step: "0.05",
-										value: touchLayout.opacity,
-										onChange: (e) => onChangeTouchLayout({
-											...touchLayout,
-											opacity: parseFloat(e.target.value)
-										}),
-										className: "w-32 accent-amber-500 cursor-pointer"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: onStartTouchEditMatch,
-									className: "w-full mt-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-display text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer shadow",
-									children: "Edit & Test Touch HUD Layout"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => onChangeMenuView("hud_editor"),
-									className: "w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-display text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer shadow",
-									children: "Open Touch HUD Editor Page"
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-2 flex flex-col gap-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between text-[11px] font-semibold",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-300 uppercase tracking-wider",
-									children: "Gamepad Support"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: gamepadCount > 0 ? "text-emerald-400" : "text-slate-400",
-									children: gamepadCount > 0 ? `${gamepadCount} Connected` : "Plug & Play"
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-[11px] text-slate-400 leading-snug",
-								children: "Stick / D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB/Triggers Shield · Start Pause"
-							})]
-						})
-					]
-				})]
+						]
+					})
+				]
 			}),
 			menuView === "online" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				"aria-label": "Online 1v1 Lobby",
@@ -13956,29 +14486,106 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 								})]
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-xs font-semibold text-slate-300 mb-2",
-							children: "Your Fighter"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "grid grid-cols-3 gap-2",
-							children: FIGHTER_LIST.map((f) => {
-								const selected = quickFighter === f.id;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: quickMatchStatus === "matched",
-									"aria-label": `Quick match select ${f.name}`,
-									onClick: () => onChangeQuickFighter(f.id),
-									className: `flex flex-col items-center gap-1.5 p-2.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${selected ? "bg-slate-800 border-emerald-400 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-										id: f.id,
-										className: "w-9 h-9"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-sm font-bold",
-										children: f.name
-									})]
-								}, `qm-${f.id}`);
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-xs font-semibold text-slate-300 mb-2",
+								children: "Your Fighter"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid grid-cols-5 gap-1.5 sm:gap-2",
+								children: FIGHTER_LIST.map((f) => {
+									const selected = quickFighter === f.id;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
+										"aria-label": `Quick match select ${f.name}`,
+										onClick: () => onChangeQuickFighter(f.id),
+										className: `flex flex-col items-center gap-1.5 p-2.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${selected ? "bg-slate-800 border-emerald-400 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: f.id,
+											className: "w-9 h-9"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-sm font-bold",
+											children: f.name
+										})]
+									}, `qm-${f.id}`);
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-2 p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 grid grid-cols-2 gap-1.5 text-[11px]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-amber-400 font-bold text-[10px]",
+											children: "N"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-200 truncate",
+											children: FIGHTERS[quickFighter].attacks.neutralSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.neutralSpecial.name
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-amber-400 font-bold text-[10px]",
+											children: "SIDE"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-200 truncate",
+											children: FIGHTERS[quickFighter].attacks.sideSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.sideSpecial.name
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-amber-400 font-bold text-[10px]",
+											children: "UP"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-200 truncate",
+											children: FIGHTERS[quickFighter].attacks.upSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.upSpecial.name
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-amber-400 font-bold text-[10px]",
+											children: "DOWN"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-200 truncate",
+											children: FIGHTERS[quickFighter].attacks.downSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.downSpecial.name
+										})]
+									})
+								]
 							})
-						})] }),
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center gap-1.5",
+								children: STAGE_LIST.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
+									onClick: () => setStage(st.id),
+									className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${config.stage === st.id ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
+									children: st.name
+								}, `qm-st-${st.id}`))
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-medium text-slate-400",
+									children: "Stocks"
+								}), [
+									2,
+									3,
+									5
+								].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
+									onClick: () => setStocks(n),
+									className: `w-7 h-7 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${config.stocks === n ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
+									children: n
+								}, `qm-stk-${n}`))]
+							})]
+						}),
 						quickMatchStatus === "searching" || quickMatchStatus === "matched" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: onCancelQuickMatch,
@@ -14202,7 +14809,7 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 						children: "Drag any touch button or joystick directly on the screen to reposition it."
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
-						onClick: () => onChangeMenuView("setup"),
+						onClick: () => onChangeMenuView("settings"),
 						className: "px-4 py-2 rounded-lg text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 transition-colors cursor-pointer shadow whitespace-nowrap",
 						children: "Save & Exit"
 					})]
@@ -14285,7 +14892,7 @@ function TitleScreen({ config, hotkeys, touchMode, touchLayout, showTouchControl
 								children: "Reset Default Positions"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => onChangeMenuView("setup"),
+								onClick: () => onChangeMenuView("settings"),
 								className: "flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow",
 								children: "Save Layout"
 							})]
@@ -14717,21 +15324,19 @@ function TouchControls({ touchInput, layout, isEditing = false, onUpdateLayout, 
 		const scale = layout.scale || 1;
 		const dx = (e.clientX - dragStartRef.current.x) / scale;
 		const dy = (e.clientY - dragStartRef.current.y) / scale;
+		const target = dragTargetRef.current;
 		const nextOffset = {
 			x: dragStartRef.current.startOffsetX + dx,
-			y: dragStartRef.current.startOffsetY + dy
+			y: target === "stick" ? dragStartRef.current.startOffsetY + dy : dragStartRef.current.startOffsetY - dy
 		};
-		if (onUpdateLayout) {
-			const target = dragTargetRef.current;
-			onUpdateLayout({
-				...layout,
-				...target === "stick" ? { stickOffset: nextOffset } : {},
-				...target === "jump" ? { jumpOffset: nextOffset } : {},
-				...target === "attack" ? { attackOffset: nextOffset } : {},
-				...target === "special" ? { specialOffset: nextOffset } : {},
-				...target === "shield" ? { shieldOffset: nextOffset } : {}
-			});
-		}
+		if (onUpdateLayout) onUpdateLayout({
+			...layout,
+			...target === "stick" ? { stickOffset: nextOffset } : {},
+			...target === "jump" ? { jumpOffset: nextOffset } : {},
+			...target === "attack" ? { attackOffset: nextOffset } : {},
+			...target === "special" ? { specialOffset: nextOffset } : {},
+			...target === "shield" ? { shieldOffset: nextOffset } : {}
+		});
 	};
 	const endDragging = (e) => {
 		if (dragPointerIdRef.current !== e.pointerId) return;
@@ -14869,7 +15474,7 @@ function TouchControls({ touchInput, layout, isEditing = false, onUpdateLayout, 
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "absolute pointer-events-auto touch-none",
 				style: {
-					left: isLefty ? "16px" : void 0,
+					left: isLefty ? "240px" : void 0,
 					right: isLefty ? void 0 : "16px",
 					bottom: "16px",
 					opacity: layout.opacity,
@@ -15398,6 +16003,13 @@ function computeCpuInput(cpu, opponent, stage, difficulty, brain, dt, platformsO
 	const dy = opponent.y - cpu.y;
 	const dist = Math.hypot(dx, dy);
 	if (cpu.grounded && opponent.attack && dist < 115 && brain.decisionTimer <= 0 && difficulty !== "chill") {
+		if (cpu.spec.id === "frost" && !cpu.attack && dist < 95 && Math.random() < (difficulty === "fierce" ? .35 : .18)) {
+			brain.decisionTimer = reactionCadence;
+			brain.attackCooldown = attackCadence * 1.3;
+			input.down = true;
+			input.specialJustPressed = true;
+			return input;
+		}
 		if (Math.random() < (difficulty === "fierce" ? .45 : .25)) {
 			brain.shieldTimer = .28;
 			brain.decisionTimer = reactionCadence;
@@ -15422,6 +16034,12 @@ function computeCpuInput(cpu, opponent, stage, difficulty, brain, dt, platformsO
 		input.jumpHeld = true;
 	} else if (dy > 75 && cpu.grounded && cpu.onPassThrough) input.down = true;
 	if (brain.attackCooldown <= 0 && !cpu.attack) {
+		if (cpu.spec.id === "volt" && cpu.grounded && dy < -70 && dy > -230 && Math.abs(dx) < 82 && difficulty !== "chill" && Math.random() < .4) {
+			input.down = true;
+			input.specialJustPressed = true;
+			brain.attackCooldown = attackCadence * 1.4;
+			return input;
+		}
 		if (dist < 88) {
 			if (dy < -42) {
 				input.up = true;
@@ -15429,6 +16047,9 @@ function computeCpuInput(cpu, opponent, stage, difficulty, brain, dt, platformsO
 			} else if (!cpu.grounded && dy > 32) {
 				input.down = true;
 				input.attackJustPressed = true;
+			} else if (cpu.spec.id === "titan" && cpu.grounded && Math.random() < .26) {
+				input.down = true;
+				input.specialJustPressed = true;
 			} else if (opponent.damage > 75 || Math.random() < .35) {
 				if (dx !== 0) {
 					input.left = dx < 0;
@@ -15495,6 +16116,7 @@ function createFighterRuntime(slot, spec, isCpu, stage, stocks) {
 		smokeTimer: 0,
 		rangedHeat: 0,
 		rangedDecayDelay: 0,
+		chillTimer: 0,
 		kos: 0,
 		deaths: 0,
 		damageDealt: 0,
@@ -15590,7 +16212,7 @@ function isAttackActive(attack) {
 function getAttackTotalDuration(spec) {
 	return spec.windup + spec.active + spec.recovery;
 }
-function applyHit(attacker, attackerSlot, attackerFacing, target, damage, baseKnockback, knockbackGrowth, angleDeg, hitstop) {
+function applyHit(attacker, attackerSlot, attackerFacing, target, damage, baseKnockback, knockbackGrowth, angleDeg, hitstop, chillsTarget) {
 	const impactX = target.x;
 	const impactY = target.y - target.spec.height * .52;
 	if (target.invulnTimer > 0 || target.dodgeTimer > 0 || target.respawnTimer > 0) return {
@@ -15604,6 +16226,23 @@ function applyHit(attacker, attackerSlot, attackerFacing, target, damage, baseKn
 		impactX,
 		impactY
 	};
+	if (target.attack && target.attack.spec.isCounter && isAttackActive(target.attack) && !target.attack.hasHit) {
+		target.attack.hasHit = true;
+		target.invulnTimer = Math.max(target.invulnTimer, .28);
+		target.hitFlashTimer = .08;
+		return {
+			connected: true,
+			blocked: false,
+			countered: true,
+			shieldBroken: false,
+			knockbackMagnitude: 0,
+			launchVx: target.vx,
+			launchVy: target.vy,
+			hitstop: .08,
+			impactX,
+			impactY
+		};
+	}
 	if (target.shielding && target.shieldHealth > 0) {
 		target.shieldHealth = Math.max(0, target.shieldHealth - damage * 2.4);
 		target.vx = attackerFacing * (180 + damage * 8);
@@ -15641,6 +16280,7 @@ function applyHit(attacker, attackerSlot, attackerFacing, target, damage, baseKn
 	target.peakDamage = Math.max(target.peakDamage, target.damage);
 	target.lastHitBySlot = attackerSlot;
 	if (attacker) attacker.damageDealt += damage;
+	if (chillsTarget) target.chillTimer = Math.max(target.chillTimer, 2.4);
 	if (target.attack && target.attack.spec.superArmor && isAttackActive(target.attack)) {
 		target.hitFlashTimer = .06;
 		return {
@@ -15721,6 +16361,7 @@ function respawnFighter(fighter, stage) {
 	fighter.respawnTimer = 1.35;
 	fighter.rangedHeat = 0;
 	fighter.rangedDecayDelay = 0;
+	fighter.chillTimer = 0;
 	fighter.lastHitBySlot = null;
 }
 function checkProjectileHit(proj, target, attacker) {
@@ -15732,7 +16373,7 @@ function checkProjectileHit(proj, target, attacker) {
 		bottom: proj.y + proj.radius
 	}, getHurtbox(target))) return null;
 	const facing = proj.vx >= 0 ? 1 : -1;
-	return applyHit(attacker, proj.ownerSlot, facing, target, proj.damage, proj.baseKnockback, proj.knockbackGrowth, proj.angleDeg, .04);
+	return applyHit(attacker, proj.ownerSlot, facing, target, proj.damage, proj.baseKnockback, proj.knockbackGrowth, proj.angleDeg, .04, proj.chillsTarget);
 }
 function tryReflectProjectiles(reflector, projectiles) {
 	if (!reflector.attack || !reflector.attack.spec.reflectsProjectiles || !isAttackActive(reflector.attack)) return 0;
@@ -15749,6 +16390,7 @@ function tryReflectProjectiles(reflector, projectiles) {
 			proj.ownerSlot = reflector.slot;
 			proj.vx = -proj.vx * 1.45;
 			proj.vy = proj.vy !== 0 ? proj.vy * .85 : 0;
+			proj.originDir = proj.vx >= 0 ? 1 : -1;
 			proj.damage = Math.round(proj.damage * 1.35);
 			proj.life = 0;
 			proj.color = reflector.spec.accentColor;
@@ -16034,13 +16676,16 @@ function stepFighterPhysics(fighter, input, stage, dt, platformsOverride) {
 		dodged: false,
 		grabbedLedge: null,
 		startedAttack: null,
-		spawnedProjectile: false
+		spawnedProjectile: false,
+		teleported: null,
+		spawnedShockwaves: null
 	};
 	if (fighter.hitFlashTimer > 0) fighter.hitFlashTimer = Math.max(0, fighter.hitFlashTimer - dt);
 	if (fighter.invulnTimer > 0) fighter.invulnTimer = Math.max(0, fighter.invulnTimer - dt);
 	if (fighter.ledgeCooldown > 0) fighter.ledgeCooldown = Math.max(0, fighter.ledgeCooldown - dt);
 	if (fighter.dropThroughTimer > 0) fighter.dropThroughTimer = Math.max(0, fighter.dropThroughTimer - dt);
 	if (fighter.dodgeTimer > 0) fighter.dodgeTimer = Math.max(0, fighter.dodgeTimer - dt);
+	if (fighter.chillTimer > 0) fighter.chillTimer = Math.max(0, fighter.chillTimer - dt);
 	if (fighter.rangedDecayDelay > 0) fighter.rangedDecayDelay = Math.max(0, fighter.rangedDecayDelay - dt);
 	else if (fighter.rangedHeat > 0) fighter.rangedHeat = Math.max(0, fighter.rangedHeat - RANGED_DECAY_RATE_PER_SEC * dt);
 	const squashRate = 1 - Math.exp(-16 * dt);
@@ -16156,18 +16801,69 @@ function stepFighterPhysics(fighter, input, stage, dt, platformsOverride) {
 			}
 		}
 	}
+	const activePlatforms = platformsOverride ?? stage.platforms;
 	if (fighter.attack) {
 		const prevElapsed = fighter.attack.elapsed;
 		fighter.attack.elapsed += dt;
 		const spec = fighter.attack.spec;
 		if (spec.projectileSpeed && prevElapsed < spec.windup && fighter.attack.elapsed >= spec.windup) events.spawnedProjectile = true;
+		if ((spec.teleportX || spec.teleportY) && prevElapsed < spec.windup && fighter.attack.elapsed >= spec.windup) {
+			const fromX = fighter.x;
+			const fromY = fighter.y;
+			let toX = fromX + (spec.teleportX ?? 0) * fighter.facing;
+			let toY = fromY + (spec.teleportY ?? 0);
+			toX = Math.max(stage.blastZones.left + 80, Math.min(stage.blastZones.right - 80, toX));
+			toY = Math.max(stage.blastZones.top + 110, Math.min(stage.blastZones.bottom - 60, toY));
+			const halfW = fighter.spec.width * .5;
+			for (const plat of activePlatforms) {
+				if (plat.passThrough || !isPlatformActive(plat)) continue;
+				const overlapX = toX + halfW > plat.x && toX - halfW < plat.x + plat.width;
+				const overlapY = toY > plat.y + 6 && toY - fighter.spec.height < plat.y + plat.height;
+				if (overlapX && overlapY) {
+					if (fromY <= plat.y + 12) toY = plat.y;
+					else if (fromX < plat.x) toX = plat.x - halfW;
+					else toX = plat.x + plat.width + halfW;
+				}
+			}
+			fighter.x = toX;
+			fighter.y = toY;
+			if (spec.teleportY && spec.teleportY < 0) {
+				fighter.grounded = false;
+				fighter.onPassThrough = false;
+				fighter.groundedPlatformId = null;
+			}
+			fighter.invulnTimer = Math.max(fighter.invulnTimer, .14);
+			events.teleported = {
+				fromX,
+				fromY,
+				toX,
+				toY
+			};
+		}
+		if (spec.multiHitDelay !== void 0 && fighter.attack.hasHit && !fighter.attack.multiHitUsed && fighter.attack.elapsed >= spec.windup + spec.multiHitDelay) {
+			fighter.attack.hasHit = false;
+			fighter.attack.multiHitUsed = true;
+		}
+		if (spec.slamSpeedY && !fighter.grounded && !fighter.attack.specialTriggered) {
+			fighter.vy = Math.max(fighter.vy, spec.slamSpeedY);
+			fighter.vx *= Math.pow(.2, dt);
+			if (fighter.attack.elapsed >= spec.windup) fighter.attack.elapsed = Math.min(fighter.attack.elapsed, spec.windup + .04);
+		}
+		if (spec.spawnsShockwaves && fighter.grounded && !fighter.attack.specialTriggered && fighter.attack.elapsed >= spec.windup) {
+			fighter.attack.specialTriggered = true;
+			events.spawnedShockwaves = {
+				x: fighter.x,
+				y: fighter.y
+			};
+		}
 		if (fighter.attack.elapsed >= getAttackTotalDuration(spec)) fighter.attack = null;
 	}
+	const chillScale = fighter.chillTimer > 0 ? .7 : 1;
 	if (!fighter.shielding) {
-		const accel = fighter.grounded ? fighter.spec.groundAccel : fighter.spec.airAccel;
+		const accel = (fighter.grounded ? fighter.spec.groundAccel : fighter.spec.airAccel) * chillScale;
 		const attackControlScale = fighter.attack ? fighter.attack.spec.isRecovery ? .95 : fighter.grounded ? .2 : .6 : 1;
 		if (moveDir !== 0) {
-			const targetVx = moveDir * fighter.spec.maxSpeed;
+			const targetVx = moveDir * fighter.spec.maxSpeed * chillScale;
 			const step = accel * attackControlScale * dt;
 			if (fighter.vx < targetVx) fighter.vx = Math.min(targetVx, fighter.vx + step);
 			else if (fighter.vx > targetVx) fighter.vx = Math.max(targetVx, fighter.vx - step);
@@ -16179,14 +16875,23 @@ function stepFighterPhysics(fighter, input, stage, dt, platformsOverride) {
 	}
 	if (fighter.grounded && Math.abs(fighter.vx) > 20 && !fighter.attack) fighter.walkPhase += Math.abs(fighter.vx) * dt * .042;
 	if (!fighter.grounded) {
-		const gravScale = fighter.attack?.kind === "upSpecial" && fighter.attack.elapsed < fighter.attack.spec.windup + fighter.attack.spec.active ? .48 : 1;
+		const isUpSpecialRise = fighter.attack?.kind === "upSpecial" && fighter.attack.elapsed < fighter.attack.spec.windup + fighter.attack.spec.active;
+		const isSlamDive = Boolean(fighter.attack?.spec.slamSpeedY);
+		const gravScale = isUpSpecialRise ? .48 : 1;
 		fighter.vy += fighter.spec.gravity * gravScale * dt;
-		const maxFall = input.down && !fighter.attack ? fighter.spec.fastFallMax : fighter.spec.fallSpeedMax;
+		const maxFall = isSlamDive ? Math.max(fighter.spec.fastFallMax, fighter.attack.spec.slamSpeedY ?? 960) : input.down && !fighter.attack ? fighter.spec.fastFallMax : fighter.spec.fallSpeedMax;
 		if (fighter.vy > maxFall) fighter.vy = maxFall;
 	}
-	const activePlatforms = platformsOverride ?? stage.platforms;
 	applyMovementAndPlatforms(fighter, activePlatforms, dt, events);
 	tryGrabLedge(fighter, activePlatforms, input, events);
+	if (fighter.attack && fighter.attack.spec.spawnsShockwaves && fighter.grounded && !fighter.attack.specialTriggered) {
+		fighter.attack.specialTriggered = true;
+		fighter.attack.elapsed = Math.max(fighter.attack.elapsed, fighter.attack.spec.windup);
+		events.spawnedShockwaves = {
+			x: fighter.x,
+			y: fighter.y
+		};
+	}
 	return events;
 }
 function stepLedgeHang(fighter, input, dt, events) {
@@ -16648,7 +17353,9 @@ function drawFighter(ctx, f, time, isTitleTour) {
 	const idleBob = f.grounded && Math.abs(f.vx) <= 25 ? Math.sin(time * 4.5 + f.slot) * 1.8 : 0;
 	if (f.spec.id === "blaze") drawBlazeSprite(ctx, f, time, stride, idleBob, isHitFlash);
 	else if (f.spec.id === "gale") drawGaleSprite(ctx, f, time, stride, idleBob, isHitFlash);
-	else drawTitanSprite(ctx, f, time, stride, idleBob, isHitFlash);
+	else if (f.spec.id === "titan") drawTitanSprite(ctx, f, time, stride, idleBob, isHitFlash);
+	else if (f.spec.id === "volt") drawVoltSprite(ctx, f, time, stride, idleBob, isHitFlash);
+	else drawFrostSprite(ctx, f, time, stride, idleBob, isHitFlash);
 	if (f.ledgeGrab) {
 		ctx.save();
 		ctx.fillStyle = f.spec.accentColor;
@@ -16671,6 +17378,17 @@ function drawFighter(ctx, f, time, isTitleTour) {
 		ctx.arc(0, -f.spec.height * .5, shieldR, 0, Math.PI * 2);
 		ctx.fill();
 		ctx.stroke();
+	}
+	if (f.chillTimer > 0) {
+		ctx.save();
+		ctx.strokeStyle = "#67E8F9";
+		ctx.fillStyle = "rgba(186, 230, 253, 0.22)";
+		ctx.lineWidth = 2;
+		ctx.beginPath();
+		ctx.ellipse(0, -f.spec.height * .5, f.spec.width * .62, f.spec.height * .54, 0, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.stroke();
+		ctx.restore();
 	}
 	if (f.shieldBrokenTimer > 0) {
 		ctx.fillStyle = "#FACC15";
@@ -16931,6 +17649,192 @@ function drawTitanSprite(ctx, f, time, stride, idleBob, flash) {
 		ctx.stroke();
 	}
 }
+function drawVoltSprite(ctx, f, time, stride, idleBob, flash) {
+	const mainCol = flash ? "#FFFFFF" : "#8B5CF6";
+	const darkCol = flash ? "#FFFFFF" : "#4C1D95";
+	const sparkCol = flash ? "#FFFFFF" : "#FACC15";
+	const suitCol = flash ? "#FFFFFF" : "#1E1B4B";
+	ctx.strokeStyle = "#0F172A";
+	ctx.lineWidth = 2.8;
+	const legF = f.grounded ? stride * 9 : 4;
+	const legB = f.grounded ? -stride * 9 : -4;
+	ctx.fillStyle = darkCol;
+	ctx.beginPath();
+	ctx.roundRect(-9 + legB, -24, 8, 24, 3);
+	ctx.fill();
+	ctx.stroke();
+	ctx.beginPath();
+	ctx.roundRect(1 + legF, -24, 8, 24, 3);
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = sparkCol;
+	ctx.fillRect(-8 + legB, -12, 6, 3);
+	ctx.fillRect(2 + legF, -12, 6, 3);
+	ctx.fillStyle = suitCol;
+	ctx.beginPath();
+	ctx.roundRect(-12, -50 + idleBob, 24, 28, 4);
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = mainCol;
+	ctx.beginPath();
+	ctx.moveTo(-11, -50 + idleBob);
+	ctx.lineTo(11, -50 + idleBob);
+	ctx.lineTo(5, -24 + idleBob);
+	ctx.lineTo(-5, -24 + idleBob);
+	ctx.closePath();
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = sparkCol;
+	ctx.beginPath();
+	ctx.moveTo(3, -45 + idleBob);
+	ctx.lineTo(-4, -37 + idleBob);
+	ctx.lineTo(1, -37 + idleBob);
+	ctx.lineTo(-2, -28 + idleBob);
+	ctx.lineTo(5, -35 + idleBob);
+	ctx.lineTo(0, -35 + idleBob);
+	ctx.closePath();
+	ctx.fill();
+	const headY = -54 + idleBob;
+	ctx.fillStyle = darkCol;
+	ctx.beginPath();
+	ctx.roundRect(-9, headY - 14, 18, 16, 4);
+	ctx.fill();
+	ctx.stroke();
+	const flutter = Math.sin(time * 12) * 4;
+	ctx.fillStyle = mainCol;
+	ctx.beginPath();
+	ctx.moveTo(-9, headY - 6);
+	ctx.quadraticCurveTo(-18, headY - 10 + flutter, -26, headY - 4 + flutter);
+	ctx.lineTo(-24, headY + flutter);
+	ctx.quadraticCurveTo(-16, headY - 4 + flutter, -9, headY - 2);
+	ctx.closePath();
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = sparkCol;
+	ctx.beginPath();
+	ctx.moveTo(-6, headY - 7);
+	ctx.lineTo(8, -6 + headY);
+	ctx.lineTo(6, -3 + headY);
+	ctx.lineTo(-6, -4 + headY);
+	ctx.closePath();
+	ctx.fill();
+	if (!f.attack) {
+		ctx.save();
+		ctx.translate(11, -32 + idleBob);
+		ctx.rotate(.35 + stride * .06);
+		ctx.fillStyle = sparkCol;
+		ctx.strokeStyle = "#0F172A";
+		ctx.lineWidth = 1.8;
+		ctx.beginPath();
+		ctx.moveTo(0, -1);
+		ctx.lineTo(14, -8);
+		ctx.lineTo(11, 0);
+		ctx.lineTo(14, 8);
+		ctx.closePath();
+		ctx.fill();
+		ctx.stroke();
+		ctx.fillStyle = "#FFFFFF";
+		ctx.beginPath();
+		ctx.arc(6, 0, 2, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.restore();
+	}
+}
+function drawFrostSprite(ctx, f, time, stride, idleBob, flash) {
+	const coatCol = flash ? "#FFFFFF" : "#06B6D4";
+	const navyCol = flash ? "#FFFFFF" : "#164E63";
+	const iceCol = flash ? "#FFFFFF" : "#E0F2FE";
+	const trimCol = flash ? "#FFFFFF" : "#BAE6FD";
+	ctx.strokeStyle = "#0F172A";
+	ctx.lineWidth = 2.8;
+	const legF = f.grounded ? stride * 8 : 4;
+	const legB = f.grounded ? -stride * 8 : -4;
+	ctx.fillStyle = navyCol;
+	ctx.beginPath();
+	ctx.roundRect(-9 + legB, -24, 8, 24, 3);
+	ctx.fill();
+	ctx.stroke();
+	ctx.beginPath();
+	ctx.roundRect(1 + legF, -24, 8, 24, 3);
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = iceCol;
+	ctx.fillRect(-9 + legB, -8, 8, 4);
+	ctx.fillRect(1 + legF, -8, 8, 4);
+	const coatWave = Math.sin(time * 6 + f.vx * .01) * 3;
+	ctx.fillStyle = coatCol;
+	ctx.beginPath();
+	ctx.moveTo(-12, -49 + idleBob);
+	ctx.lineTo(12, -49 + idleBob);
+	ctx.lineTo(15, -16 + idleBob);
+	ctx.lineTo(-18 + coatWave, -14 + idleBob);
+	ctx.closePath();
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = iceCol;
+	ctx.beginPath();
+	ctx.moveTo(-19 + coatWave, -14 + idleBob);
+	ctx.lineTo(15, -16 + idleBob);
+	ctx.lineTo(15, -12 + idleBob);
+	ctx.lineTo(-20 + coatWave, -10 + idleBob);
+	ctx.closePath();
+	ctx.fill();
+	ctx.fillStyle = navyCol;
+	ctx.fillRect(-6, -46 + idleBob, 12, 16);
+	ctx.fillStyle = iceCol;
+	ctx.beginPath();
+	ctx.moveTo(0, -44 + idleBob);
+	ctx.lineTo(4, -39 + idleBob);
+	ctx.lineTo(0, -34 + idleBob);
+	ctx.lineTo(-4, -39 + idleBob);
+	ctx.closePath();
+	ctx.fill();
+	const headY = -54 + idleBob;
+	ctx.fillStyle = trimCol;
+	ctx.beginPath();
+	ctx.roundRect(-9, headY - 13, 18, 15, 4);
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = iceCol;
+	ctx.strokeStyle = "#0F172A";
+	ctx.lineWidth = 1.8;
+	ctx.beginPath();
+	ctx.moveTo(-8, headY - 12);
+	ctx.lineTo(-6, headY - 21);
+	ctx.lineTo(-2, headY - 14);
+	ctx.lineTo(0, headY - 23);
+	ctx.lineTo(2, headY - 14);
+	ctx.lineTo(6, headY - 21);
+	ctx.lineTo(8, headY - 12);
+	ctx.closePath();
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = "#0891B2";
+	ctx.fillRect(-4, headY - 6, 3, 3);
+	ctx.fillRect(3, headY - 6, 3, 3);
+	if (!f.attack) {
+		ctx.save();
+		ctx.translate(10, -33 + idleBob);
+		ctx.rotate(-.4 + stride * .05);
+		ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+		ctx.strokeStyle = "#0284C7";
+		ctx.lineWidth = 1.6;
+		ctx.beginPath();
+		ctx.moveTo(0, -2);
+		ctx.lineTo(26, -3);
+		ctx.lineTo(30, 0);
+		ctx.lineTo(26, 3);
+		ctx.lineTo(0, 2);
+		ctx.closePath();
+		ctx.fill();
+		ctx.stroke();
+		ctx.fillStyle = coatCol;
+		ctx.beginPath();
+		ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.restore();
+	}
+}
 function drawAttackEffects(ctx, f, time) {
 	const atk = f.attack;
 	if (!atk) return;
@@ -17010,6 +17914,21 @@ function drawAttackEffects(ctx, f, time) {
 				ctx.ellipse(8, -14 - i * 20, 28 - i * 4, 8, 0, 0, Math.PI * 2);
 				ctx.stroke();
 			}
+		} else if (atk.kind === "sideSpecial") {
+			ctx.strokeStyle = "#67E8F9";
+			ctx.lineWidth = 7;
+			ctx.lineCap = "round";
+			ctx.beginPath();
+			ctx.ellipse(cx - 10, cy - 6, atk.spec.rangeX * .58, atk.spec.rangeY * .42, -.18, -1.1, 1.1);
+			ctx.stroke();
+			ctx.beginPath();
+			ctx.ellipse(cx - 2, cy + 6, atk.spec.rangeX * .54, atk.spec.rangeY * .4, .18, -1, 1);
+			ctx.stroke();
+			ctx.strokeStyle = "#FFFFFF";
+			ctx.lineWidth = 2.5;
+			ctx.beginPath();
+			ctx.ellipse(cx - 6, cy, atk.spec.rangeX * .54, atk.spec.rangeY * .36, 0, -.9, .9);
+			ctx.stroke();
 		} else {
 			ctx.strokeStyle = "#67E8F9";
 			ctx.lineWidth = 8;
@@ -17023,39 +17942,188 @@ function drawAttackEffects(ctx, f, time) {
 			ctx.ellipse(cx - 8, cy, atk.spec.rangeX * .54, atk.spec.rangeY * .42, 0, -.95, .95);
 			ctx.stroke();
 		}
-	} else if (atk.kind === "downSpecial") {
-		ctx.fillStyle = "#94A3B8";
-		ctx.strokeStyle = "#0F172A";
-		ctx.lineWidth = 2.5;
-		for (const dir of [-1, 1]) for (let i = 1; i <= 3; i++) {
-			const sx = dir * (22 * i);
-			const sh = 46 - i * 8;
+	} else if (f.spec.id === "titan") {
+		if (atk.kind === "downSpecial") {
+			ctx.fillStyle = "#94A3B8";
+			ctx.strokeStyle = "#0F172A";
+			ctx.lineWidth = 2.5;
+			for (const dir of [-1, 1]) for (let i = 1; i <= 3; i++) {
+				const sx = dir * (22 * i);
+				const sh = 46 - i * 8;
+				ctx.beginPath();
+				ctx.moveTo(sx - 11, 0);
+				ctx.lineTo(sx, -sh);
+				ctx.lineTo(sx + 11, 0);
+				ctx.closePath();
+				ctx.fill();
+				ctx.stroke();
+			}
+		} else if (atk.kind === "sideSpecial") {
+			ctx.fillStyle = "rgba(254, 240, 138, 0.42)";
+			ctx.strokeStyle = "#FACC15";
+			ctx.lineWidth = 4;
 			ctx.beginPath();
-			ctx.moveTo(sx - 11, 0);
-			ctx.lineTo(sx, -sh);
-			ctx.lineTo(sx + 11, 0);
+			ctx.moveTo(10, -70);
+			ctx.lineTo(42, -38);
+			ctx.lineTo(10, -4);
+			ctx.closePath();
+			ctx.fill();
+			ctx.stroke();
+		} else {
+			ctx.fillStyle = "#F59E0B";
+			ctx.strokeStyle = "#FEF08A";
+			ctx.lineWidth = 3;
+			ctx.beginPath();
+			ctx.roundRect(cx - atk.spec.rangeX * .45, cy - atk.spec.rangeY * .4, atk.spec.rangeX * .9, atk.spec.rangeY * .8, 8);
+			ctx.fill();
+			ctx.stroke();
+		}
+	} else if (f.spec.id === "volt") {
+		if (atk.kind === "downSpecial") {
+			ctx.fillStyle = "rgba(139, 92, 246, 0.34)";
+			ctx.fillRect(-44, -360, 88, 365);
+			ctx.strokeStyle = "#FACC15";
+			ctx.lineWidth = 8;
+			ctx.lineCap = "round";
+			ctx.beginPath();
+			ctx.moveTo(4, -360);
+			ctx.lineTo(-22, -260);
+			ctx.lineTo(18, -170);
+			ctx.lineTo(-14, -85);
+			ctx.lineTo(4, 0);
+			ctx.stroke();
+			ctx.strokeStyle = "#FFFFFF";
+			ctx.lineWidth = 3.5;
+			ctx.beginPath();
+			ctx.moveTo(4, -360);
+			ctx.lineTo(-22, -260);
+			ctx.lineTo(18, -170);
+			ctx.lineTo(-14, -85);
+			ctx.lineTo(4, 0);
+			ctx.stroke();
+			ctx.strokeStyle = "#FACC15";
+			ctx.lineWidth = 3;
+			ctx.beginPath();
+			ctx.ellipse(0, -4, 54, 14, 0, 0, Math.PI * 2);
+			ctx.stroke();
+		} else if (atk.kind === "upSpecial") {
+			ctx.strokeStyle = "#FACC15";
+			ctx.lineWidth = 5;
+			ctx.lineCap = "round";
+			ctx.beginPath();
+			ctx.moveTo(0, 0);
+			ctx.lineTo(14, -30);
+			ctx.lineTo(-10, -55);
+			ctx.lineTo(16, -85);
+			ctx.stroke();
+			ctx.strokeStyle = "#FFFFFF";
+			ctx.lineWidth = 2.5;
+			ctx.beginPath();
+			ctx.moveTo(0, 0);
+			ctx.lineTo(14, -30);
+			ctx.lineTo(-10, -55);
+			ctx.lineTo(16, -85);
+			ctx.stroke();
+		} else if (atk.kind === "sideSpecial") {
+			ctx.strokeStyle = "#FACC15";
+			ctx.lineWidth = 4;
+			ctx.fillStyle = "rgba(139, 92, 246, 0.4)";
+			ctx.beginPath();
+			ctx.moveTo(-35, -34);
+			ctx.lineTo(cx, cy - 14);
+			ctx.lineTo(cx + 25, cy);
+			ctx.lineTo(cx, cy + 14);
+			ctx.closePath();
+			ctx.fill();
+			ctx.stroke();
+		} else {
+			ctx.strokeStyle = "#FACC15";
+			ctx.lineWidth = 6;
+			ctx.lineCap = "round";
+			ctx.beginPath();
+			ctx.ellipse(cx - 6, cy, atk.spec.rangeX * .52, atk.spec.rangeY * .44, 0, -1.2, 1.2);
+			ctx.stroke();
+			ctx.strokeStyle = "#A855F7";
+			ctx.lineWidth = 2.5;
+			ctx.beginPath();
+			ctx.ellipse(cx - 4, cy, atk.spec.rangeX * .48, atk.spec.rangeY * .4, 0, -1, 1);
+			ctx.stroke();
+		}
+	} else if (atk.kind === "downSpecial") {
+		ctx.strokeStyle = "#E0F2FE";
+		ctx.lineWidth = 3.2;
+		ctx.fillStyle = "rgba(6, 182, 212, 0.26)";
+		ctx.beginPath();
+		for (let i = 0; i < 6; i++) {
+			const ang = i * Math.PI / 3 + time * 2.5;
+			const px = Math.cos(ang) * 44;
+			const py = -34 + Math.sin(ang) * 44;
+			if (i === 0) ctx.moveTo(px, py);
+			else ctx.lineTo(px, py);
+		}
+		ctx.closePath();
+		ctx.fill();
+		ctx.stroke();
+		ctx.fillStyle = "#E0F2FE";
+		ctx.strokeStyle = "#0284C7";
+		ctx.lineWidth = 1.6;
+		for (let i = 0; i < 4; i++) {
+			const ang = time * 6 + i * Math.PI / 2;
+			const dist = 34;
+			const px = Math.cos(ang) * dist;
+			const py = -34 + Math.sin(ang) * dist;
+			ctx.beginPath();
+			ctx.moveTo(px, py - 8);
+			ctx.lineTo(px + 5, py);
+			ctx.lineTo(px, py + 8);
+			ctx.lineTo(px - 5, py);
 			ctx.closePath();
 			ctx.fill();
 			ctx.stroke();
 		}
-	} else if (atk.kind === "sideSpecial") {
-		ctx.fillStyle = "rgba(254, 240, 138, 0.42)";
-		ctx.strokeStyle = "#FACC15";
-		ctx.lineWidth = 4;
+	} else if (atk.kind === "upSpecial") {
+		ctx.fillStyle = "#06B6D4";
+		ctx.strokeStyle = "#E0F2FE";
+		ctx.lineWidth = 2.5;
 		ctx.beginPath();
-		ctx.moveTo(10, -70);
-		ctx.lineTo(42, -38);
-		ctx.lineTo(10, -4);
+		ctx.moveTo(-16, 0);
+		ctx.lineTo(-12, -50);
+		ctx.lineTo(0, -90);
+		ctx.lineTo(12, -50);
+		ctx.lineTo(16, 0);
+		ctx.closePath();
+		ctx.fill();
+		ctx.stroke();
+		ctx.fillStyle = "#FFFFFF";
+		ctx.beginPath();
+		ctx.moveTo(-4, -20);
+		ctx.lineTo(0, -82);
+		ctx.lineTo(4, -20);
+		ctx.closePath();
+		ctx.fill();
+	} else if (atk.kind === "sideSpecial") {
+		ctx.fillStyle = "rgba(224, 242, 254, 0.6)";
+		ctx.strokeStyle = "#06B6D4";
+		ctx.lineWidth = 3;
+		ctx.beginPath();
+		ctx.moveTo(-28, 0);
+		ctx.lineTo(cx + 20, 0);
+		ctx.lineTo(cx + 10, -18);
+		ctx.lineTo(cx - 15, -4);
 		ctx.closePath();
 		ctx.fill();
 		ctx.stroke();
 	} else {
-		ctx.fillStyle = "#F59E0B";
-		ctx.strokeStyle = "#FEF08A";
-		ctx.lineWidth = 3;
+		ctx.strokeStyle = "#06B6D4";
+		ctx.lineWidth = 7;
+		ctx.lineCap = "round";
 		ctx.beginPath();
-		ctx.roundRect(cx - atk.spec.rangeX * .45, cy - atk.spec.rangeY * .4, atk.spec.rangeX * .9, atk.spec.rangeY * .8, 8);
-		ctx.fill();
+		ctx.ellipse(cx - 8, cy, atk.spec.rangeX * .54, atk.spec.rangeY * .44, 0, -1.15, 1.15);
+		ctx.stroke();
+		ctx.strokeStyle = "#E0F2FE";
+		ctx.lineWidth = 2.8;
+		ctx.beginPath();
+		ctx.ellipse(cx - 6, cy, atk.spec.rangeX * .5, atk.spec.rangeY * .4, 0, -.95, .95);
 		ctx.stroke();
 	}
 	ctx.restore();
@@ -17094,7 +18162,7 @@ function drawProjectile(ctx, p, time) {
 		ctx.beginPath();
 		ctx.arc(0, 0, p.radius * .72, 1.8, 4.4);
 		ctx.stroke();
-	} else {
+	} else if (p.visual === "boulder") {
 		ctx.rotate(time * 8 * (p.vx >= 0 ? 1 : -1));
 		ctx.fillStyle = "#78350F";
 		ctx.strokeStyle = "#0F172A";
@@ -17113,6 +18181,91 @@ function drawProjectile(ctx, p, time) {
 		ctx.fillStyle = "#F59E0B";
 		ctx.beginPath();
 		ctx.arc(-3, -3, p.radius * .3, 0, Math.PI * 2);
+		ctx.fill();
+	} else if (p.visual === "thunderorb") {
+		ctx.rotate(time * 14 * (p.vx >= 0 ? 1 : -1));
+		ctx.fillStyle = "rgba(139, 92, 246, 0.45)";
+		ctx.beginPath();
+		ctx.arc(0, 0, p.radius * 1.35, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = "#8B5CF6";
+		ctx.beginPath();
+		ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = "#FACC15";
+		ctx.beginPath();
+		ctx.arc(0, 0, p.radius * .6, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.strokeStyle = "#FEF08A";
+		ctx.lineWidth = 2.5;
+		for (let i = 0; i < 4; i++) {
+			const ang = i * Math.PI / 2 + Math.sin(time * 20 + i) * .3;
+			ctx.beginPath();
+			ctx.moveTo(Math.cos(ang) * (p.radius * .4), Math.sin(ang) * (p.radius * .4));
+			ctx.lineTo(Math.cos(ang + .3) * (p.radius * .9), Math.sin(ang + .3) * (p.radius * .9));
+			ctx.lineTo(Math.cos(ang) * (p.radius * 1.4), Math.sin(ang) * (p.radius * 1.4));
+			ctx.stroke();
+		}
+	} else if (p.visual === "rockshard") {
+		ctx.rotate(time * 12 * (p.vx >= 0 ? 1 : -1));
+		ctx.fillStyle = "#92400E";
+		ctx.strokeStyle = "#0F172A";
+		ctx.lineWidth = 2.2;
+		ctx.beginPath();
+		ctx.moveTo(0, -p.radius);
+		ctx.lineTo(p.radius * .9, -p.radius * .2);
+		ctx.lineTo(p.radius * .5, p.radius * .9);
+		ctx.lineTo(-p.radius * .85, p.radius * .4);
+		ctx.closePath();
+		ctx.fill();
+		ctx.stroke();
+		ctx.fillStyle = "#F59E0B";
+		ctx.beginPath();
+		ctx.arc(0, 0, p.radius * .35, 0, Math.PI * 2);
+		ctx.fill();
+	} else if (p.visual === "shockwave") {
+		const dir = p.vx >= 0 ? 1 : -1;
+		ctx.scale(dir, 1);
+		ctx.fillStyle = "#D97706";
+		ctx.strokeStyle = "#FEF08A";
+		ctx.lineWidth = 2.5;
+		ctx.beginPath();
+		ctx.moveTo(-p.radius, p.radius * .8);
+		ctx.lineTo(0, -p.radius * 1.15);
+		ctx.lineTo(p.radius * 1.25, p.radius * .8);
+		ctx.closePath();
+		ctx.fill();
+		ctx.stroke();
+		ctx.fillStyle = "#FEF08A";
+		ctx.beginPath();
+		ctx.moveTo(-p.radius * .45, p.radius * .8);
+		ctx.lineTo(0, -p.radius * .5);
+		ctx.lineTo(p.radius * .65, p.radius * .8);
+		ctx.closePath();
+		ctx.fill();
+	} else {
+		const dir = p.vx >= 0 ? 1 : -1;
+		ctx.scale(dir, 1);
+		ctx.rotate(p.vy / (Math.abs(p.vx) + 1) * .5);
+		ctx.fillStyle = "#06B6D4";
+		ctx.strokeStyle = "#E0F2FE";
+		ctx.lineWidth = 2.2;
+		ctx.beginPath();
+		ctx.moveTo(p.radius * 1.8, 0);
+		ctx.lineTo(0, -p.radius * .7);
+		ctx.lineTo(-p.radius * 1.4, -p.radius * .4);
+		ctx.lineTo(-p.radius * 1.1, 0);
+		ctx.lineTo(-p.radius * 1.4, p.radius * .4);
+		ctx.lineTo(0, p.radius * .7);
+		ctx.closePath();
+		ctx.fill();
+		ctx.stroke();
+		ctx.fillStyle = "#FFFFFF";
+		ctx.beginPath();
+		ctx.moveTo(p.radius * 1.3, 0);
+		ctx.lineTo(0, -p.radius * .3);
+		ctx.lineTo(-p.radius * .7, 0);
+		ctx.closePath();
 		ctx.fill();
 	}
 	ctx.restore();
@@ -17780,30 +18933,100 @@ var GameEngine = class {
 			if (ev.spawnedProjectile && f.attack) {
 				const spec = f.attack.spec;
 				const scaled = consumeRangedSpecialShot(f, spec);
-				this.projectiles.push({
+				const count = Math.max(1, spec.projectileCount ?? 1);
+				const spreadDeg = spec.projectileSpreadDeg ?? 0;
+				for (let k = 0; k < count; k++) {
+					const offsetAngleRad = count > 1 ? (k - (count - 1) / 2) * spreadDeg * Math.PI / 180 : 0;
+					const speedMag = scaled.speed;
+					const vx = Math.cos(offsetAngleRad) * speedMag * f.facing;
+					const vy = scaled.vy + Math.sin(offsetAngleRad) * speedMag;
+					this.projectiles.push({
+						id: this.nextProjId++,
+						ownerSlot: f.slot,
+						visual: spec.projectileVisual ?? "fireball",
+						x: f.x + spec.offsetX * f.facing,
+						y: f.y + spec.offsetY,
+						vx,
+						vy,
+						gravity: scaled.gravity,
+						radius: scaled.radius,
+						damage: scaled.damage,
+						baseKnockback: scaled.baseKnockback,
+						knockbackGrowth: scaled.knockbackGrowth,
+						angleDeg: spec.angleDeg,
+						color: f.spec.accentColor,
+						life: 0,
+						maxLife: scaled.maxLife,
+						powerScale: scaled.powerScale,
+						behavior: spec.projectileBehavior ?? "standard",
+						bouncesLeft: spec.projectileBounces ?? 0,
+						originDir: f.facing,
+						chillsTarget: spec.chillsTarget
+					});
+				}
+			}
+			if (ev.teleported) {
+				const { fromX, fromY, toX, toY } = ev.teleported;
+				this.particles.spawnRing(fromX, fromY - 34, "#FACC15", 10, 180);
+				this.particles.spawnBurst(fromX, fromY - 34, 8, 220, "#8B5CF6", "spark");
+				this.particles.spawnRing(toX, toY - 34, "#FACC15", 14, 240);
+				this.particles.spawnBurst(toX, toY - 34, 10, 280, "#FEF08A", "spark");
+				this.audio.playSwing(true);
+			}
+			if (ev.spawnedShockwaves) {
+				const { x, y } = ev.spawnedShockwaves;
+				this.audio.playHit(true, 18);
+				this.trauma = Math.min(1, this.trauma + .34);
+				this.particles.spawnDust(x, y, 0, 10);
+				this.particles.spawnRing(x, y - 6, "#FACC15", 14, 240);
+				for (const dir of [-1, 1]) this.projectiles.push({
 					id: this.nextProjId++,
 					ownerSlot: f.slot,
-					visual: spec.projectileVisual ?? "fireball",
-					x: f.x + spec.offsetX * f.facing,
-					y: f.y + spec.offsetY,
-					vx: scaled.speed * f.facing,
-					vy: scaled.vy,
-					gravity: scaled.gravity,
-					radius: scaled.radius,
-					damage: scaled.damage,
-					baseKnockback: scaled.baseKnockback,
-					knockbackGrowth: scaled.knockbackGrowth,
-					angleDeg: spec.angleDeg,
-					color: f.spec.accentColor,
+					visual: "shockwave",
+					x: x + dir * 24,
+					y: y - 14,
+					vx: dir * 500,
+					vy: 0,
+					gravity: 0,
+					radius: 17,
+					damage: 11,
+					baseKnockback: 195,
+					knockbackGrowth: 3.4,
+					angleDeg: 58,
+					color: "#F59E0B",
 					life: 0,
-					maxLife: scaled.maxLife,
-					powerScale: scaled.powerScale
+					maxLife: .65,
+					powerScale: 1,
+					behavior: "shockwave",
+					originDir: dir
 				});
 			}
+			if (f.attack && isAttackActive(f.attack)) {
+				const spec = f.attack.spec;
+				if (spec.pullsTarget) {
+					const opp = this.fighters[f.slot === 0 ? 1 : 0];
+					if (opp.stocks > 0 && opp.respawnTimer <= 0 && !opp.shielding && opp.invulnTimer <= 0) {
+						const dxPull = f.x - opp.x;
+						const dyPull = f.y - 42 - (opp.y - opp.spec.height * .5);
+						const distPull = Math.hypot(dxPull, dyPull);
+						if (distPull > 16 && distPull < 150) {
+							opp.x += dxPull / distPull * 145 * dt;
+							opp.y += dyPull / distPull * 85 * dt;
+						}
+					}
+				}
+				if (spec.skyBolt && !f.attack.specialTriggered) {
+					f.attack.specialTriggered = true;
+					this.trauma = Math.min(1, this.trauma + .24);
+					this.particles.spawnBurst(f.x, f.y - 36, 12, 340, "#FACC15", "star");
+					this.particles.spawnRing(f.x, f.y - 12, "#8B5CF6", 14, 240);
+				}
+			}
+			if (f.chillTimer > 0 && Math.random() < .25) this.particles.spawn("spark", f.x + (Math.random() - .5) * 28, f.y - f.spec.height * .5 + (Math.random() - .5) * 28, (Math.random() - .5) * 30, 18 + Math.random() * 25, 3.2, -1, .28, "#BAE6FD", .8);
 			if (f.attack && isAttackActive(f.attack) && Math.random() < .55) {
 				const kind = f.attack.kind;
 				if (kind === "upSpecial" || kind === "sideSpecial" || kind === "downSpecial") {
-					const sparkColor = f.spec.id === "blaze" ? "#FB923C" : f.spec.id === "gale" ? "#67E8F9" : "#FACC15";
+					const sparkColor = f.spec.id === "blaze" ? "#FB923C" : f.spec.id === "gale" ? "#67E8F9" : f.spec.id === "titan" ? "#FACC15" : f.spec.id === "volt" ? "#FACC15" : "#38BDF8";
 					this.particles.spawn(f.spec.id === "titan" && kind === "sideSpecial" ? "dust" : "spark", f.x + (Math.random() - .5) * 26, f.y - f.spec.height * .45 + (Math.random() - .5) * 22, -f.vx * .25 + (Math.random() - .5) * 80, -40 + (Math.random() - .5) * 70, f.spec.id === "titan" ? 6 : 4.5, -2, .22, sparkColor, .9);
 				}
 			}
@@ -17825,16 +19048,91 @@ var GameEngine = class {
 		}
 		for (let i = this.projectiles.length - 1; i >= 0; i--) {
 			const p = this.projectiles[i];
+			const prevY = p.y;
 			p.life += dt;
+			if (p.behavior === "boomerang") {
+				const dir = p.originDir ?? (p.vx >= 0 ? 1 : -1);
+				p.vx -= dir * 1150 * dt;
+			} else if (p.behavior === "homing" && p.life < 1.1) {
+				const homingTarget = this.fighters[p.ownerSlot === 0 ? 1 : 0];
+				if (homingTarget.stocks > 0 && homingTarget.respawnTimer <= 0) {
+					const tx = homingTarget.x - p.x;
+					const ty = homingTarget.y - homingTarget.spec.height * .5 - p.y;
+					const desiredAngle = Math.atan2(ty, tx);
+					const curAngle = Math.atan2(p.vy, p.vx);
+					let diff = desiredAngle - curAngle;
+					while (diff > Math.PI) diff -= Math.PI * 2;
+					while (diff < -Math.PI) diff += Math.PI * 2;
+					const maxTurn = 3.1 * dt;
+					const nextAngle = curAngle + Math.max(-maxTurn, Math.min(maxTurn, diff));
+					const speed = Math.hypot(p.vx, p.vy) || 440;
+					p.vx = Math.cos(nextAngle) * speed;
+					p.vy = Math.sin(nextAngle) * speed;
+				}
+			}
 			p.vy += p.gravity * dt;
 			p.x += p.vx * dt;
 			p.y += p.vy * dt;
+			let shattered = false;
+			if ((p.behavior === "bounce" || p.behavior === "shatter") && p.vy > 0) for (const plat of this.stageRuntime.platforms) {
+				if (!plat.active) continue;
+				if (p.x + p.radius * .5 > plat.x && p.x - p.radius * .5 < plat.x + plat.width && prevY <= plat.y + 8 && p.y + p.radius * .5 >= plat.y) {
+					if (p.behavior === "bounce" && (p.bouncesLeft ?? 0) > 0) {
+						p.y = plat.y - p.radius * .5;
+						p.vy = -Math.max(250, Math.abs(p.vy) * .78);
+						p.bouncesLeft = (p.bouncesLeft ?? 1) - 1;
+						this.particles.spawnBurst(p.x, plat.y, 5, 160, "#FB923C", "spark");
+					} else if (p.behavior === "shatter") {
+						this.particles.spawnDust(p.x, plat.y, 0, 8);
+						this.particles.spawnBurst(p.x, plat.y - 6, 8, 220, "#F59E0B", "spark");
+						this.trauma = Math.min(1, this.trauma + .16);
+						for (const dir of [-1, 1]) this.projectiles.push({
+							id: this.nextProjId++,
+							ownerSlot: p.ownerSlot,
+							visual: "rockshard",
+							x: p.x + dir * 10,
+							y: plat.y - 10,
+							vx: dir * 260,
+							vy: -380,
+							gravity: 900,
+							radius: 10,
+							damage: 7,
+							baseKnockback: 145,
+							knockbackGrowth: 2.3,
+							angleDeg: 52,
+							color: "#F59E0B",
+							life: 0,
+							maxLife: .9,
+							powerScale: p.powerScale ?? 1,
+							behavior: "shard",
+							originDir: dir
+						});
+						shattered = true;
+					}
+					break;
+				}
+			}
+			if (shattered) {
+				this.projectiles.splice(i, 1);
+				continue;
+			}
 			if (p.visual === "fireball" && Math.random() < .45) this.particles.spawn("spark", p.x, p.y, -p.vx * .15, -25, 4, -4, .18, "#FB923C", .85);
+			else if (p.visual === "shockwave" && Math.random() < .6) this.particles.spawn("dust", p.x, p.y + 8, -p.vx * .12, -30, 5, 4, .2, "#D97706", .8);
+			const owner = this.fighters[p.ownerSlot];
+			if (p.behavior === "boomerang" && p.life > .48 && owner.stocks > 0 && Math.hypot(owner.x - p.x, owner.y - owner.spec.height * .5 - p.y) < 34) {
+				coolRangedHeat(owner, .1);
+				this.projectiles.splice(i, 1);
+				continue;
+			}
 			const target = this.fighters[p.ownerSlot === 0 ? 1 : 0];
-			const attacker = this.fighters[p.ownerSlot];
+			const attacker = owner;
 			const res = target.stocks > 0 ? checkProjectileHit(p, target, attacker) : null;
 			if (res && res.connected) {
-				this.onHitConnected(res, p.visual === "boulder");
+				if (res.countered) {
+					this.particles.spawnRing(target.x, target.y - 34, "#67E8F9", 16, 240);
+					this.particles.spawnBurst(target.x, target.y - 34, 12, 260, "#E0F2FE", "star");
+					this.audio.playShieldBlock(false);
+				} else this.onHitConnected(res, p.visual === "boulder" || p.visual === "shockwave");
 				this.projectiles.splice(i, 1);
 				continue;
 			}
@@ -17852,13 +19150,22 @@ var GameEngine = class {
 		this.broadcastHostState();
 	}
 	resolveMeleePair(attacker, defender) {
-		if (attacker.stocks <= 0 || defender.stocks <= 0 || !attacker.attack || attacker.attack.hasHit || attacker.attack.spec.projectileSpeed) return;
+		if (attacker.stocks <= 0 || defender.stocks <= 0 || !attacker.attack || attacker.attack.hasHit || attacker.attack.spec.projectileSpeed || attacker.attack.spec.isCounter) return;
 		if (!isAttackActive(attacker.attack)) return;
 		if (!boxesOverlap(getAttackHitbox(attacker, attacker.attack.spec), getHurtbox(defender))) return;
 		attacker.attack.hasHit = true;
 		const spec = attacker.attack.spec;
-		const res = applyHit(attacker, attacker.slot, attacker.facing, defender, spec.damage, spec.baseKnockback, spec.knockbackGrowth, spec.angleDeg, spec.hitstop);
+		const res = applyHit(attacker, attacker.slot, attacker.facing, defender, spec.damage, spec.baseKnockback, spec.knockbackGrowth, spec.angleDeg, spec.hitstop, spec.chillsTarget);
 		if (res.connected) {
+			if (res.countered && defender.attack) {
+				const cSpec = defender.attack.spec;
+				defender.facing = attacker.x >= defender.x ? 1 : -1;
+				this.particles.spawnRing(defender.x, defender.y - 34, "#67E8F9", 18, 280);
+				this.particles.spawnBurst(defender.x, defender.y - 34, 14, 340, "#E0F2FE", "star");
+				const counterRes = applyHit(defender, defender.slot, defender.facing, attacker, cSpec.damage, cSpec.baseKnockback, cSpec.knockbackGrowth, cSpec.angleDeg, cSpec.hitstop, cSpec.chillsTarget);
+				if (counterRes.connected) this.onHitConnected(counterRes, true);
+				return;
+			}
 			if (!res.blocked) coolRangedHeat(attacker, .18);
 			const heavy = spec.damage >= 12 || defender.damage > 95;
 			this.onHitConnected(res, heavy);
@@ -23446,12 +24753,6 @@ function App() {
 		setScreenState("playing");
 		engineRef.current?.startNewMatch(nextConfig, false);
 	}, []);
-	const handleStartTouchEditMatch = (0, import_react.useCallback)(() => {
-		setTouchMode("on");
-		saveTouchControlMode("on");
-		setIsEditingTouchLayout(true);
-		handleStartMatch();
-	}, [handleStartMatch]);
 	const handleCancelQuickMatch = (0, import_react.useCallback)(() => {
 		clearQuickTimers();
 		isQuickMatchRef.current = false;
@@ -23558,8 +24859,7 @@ function App() {
 	const handleQuickPlayOnline = (0, import_react.useCallback)(() => {
 		setMenuView("online");
 		setOnlineTab("quick");
-		handleStartQuickMatch();
-	}, [handleStartQuickMatch]);
+	}, []);
 	const handleHostOnline = (0, import_react.useCallback)(() => {
 		clearQuickTimers();
 		isQuickMatchRef.current = false;
@@ -23736,15 +25036,16 @@ function App() {
 	const showTouchControls = touchMode === "on" || touchMode === "auto" && touchDetected;
 	const pauseControlSummary = showTouchControls && gamepadCount === 0 ? "Touch Pad: Left Stick Move · ATK Attack · SPC Special · JMP Jump · SHD Shield" : gamepadCount > 0 ? "Gamepad: Stick/D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB/Triggers Shield · Start Pause" : formatControlSummary(hotkeys, config.mode);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-		className: "relative w-full h-full overflow-hidden bg-slate-950",
+		className: "relative w-full h-full overflow-hidden bg-slate-950 touch-none select-none",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				ref: mountRef,
-				className: "fixed inset-0"
+				className: "fixed inset-0 touch-none select-none"
 			}),
 			screenState === "title" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TitleScreen, {
 				config,
 				hotkeys,
+				muted,
 				touchMode,
 				touchLayout,
 				showTouchControls,
@@ -23761,10 +25062,10 @@ function App() {
 				onChangeJoinCode: setJoinCode,
 				onChangeConfig: handleChangeConfig,
 				onChangeHotkeys: handleChangeHotkeys,
+				onToggleMute: handleToggleMute,
 				onChangeTouchMode: handleChangeTouchMode,
 				onChangeTouchLayout: handleChangeTouchLayout,
 				onResetTouchLayout: handleResetTouchLayout,
-				onStartTouchEditMatch: handleStartTouchEditMatch,
 				onChangeQuickFighter: handleChangeQuickFighter,
 				onStartMatch: handleStartMatch,
 				onQuickPlayOnline: handleQuickPlayOnline,
@@ -23825,5 +25126,69 @@ function App() {
 		]
 	});
 }
+// src/utils/preventZoom.ts
+/**
+* Global mobile zoom prevention utility for Skyline Brawl.
+*
+* Prevents:
+* 1. iOS Safari gesture zoom (gesturestart / gesturechange / gestureend)
+* 2. Multi-touch pinch zoom (touchmove with 2+ touches)
+* 3. Double-tap to zoom on mobile browsers
+* 4. Ctrl/Cmd + wheel zoom on trackpads and touch devices
+* 5. Ctrl/Cmd + +/-/0 keyboard zoom shortcuts
+*/
+function setupMobileZoomPrevention() {
+	if (typeof window === "undefined" || typeof document === "undefined") return () => {};
+	const preventGesture = (e) => {
+		e.preventDefault();
+	};
+	const handleTouchMove = (e) => {
+		if (e.touches && e.touches.length > 1) e.preventDefault();
+	};
+	let lastTouchEnd = 0;
+	const handleTouchEnd = (e) => {
+		const now = performance.now();
+		if (now - lastTouchEnd <= 300) {
+			const target = e.target;
+			if (!(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT"))) {
+				e.preventDefault();
+				const clickable = target?.closest("button, a, [role=\"button\"]");
+				if (clickable) clickable.click();
+			}
+		}
+		lastTouchEnd = now;
+	};
+	const handleWheel = (e) => {
+		if (e.ctrlKey || e.metaKey) e.preventDefault();
+	};
+	const handleKeyDown = (e) => {
+		if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "-" || e.key === "=" || e.key === "0" || e.key === "_")) e.preventDefault();
+	};
+	const handleViewportShift = () => {
+		if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
+	};
+	const docAny = document;
+	docAny.addEventListener("gesturestart", preventGesture, { passive: false });
+	docAny.addEventListener("gesturechange", preventGesture, { passive: false });
+	docAny.addEventListener("gestureend", preventGesture, { passive: false });
+	document.addEventListener("touchmove", handleTouchMove, { passive: false });
+	document.addEventListener("touchend", handleTouchEnd, { passive: false });
+	window.addEventListener("wheel", handleWheel, { passive: false });
+	window.addEventListener("keydown", handleKeyDown);
+	window.addEventListener("resize", handleViewportShift);
+	window.addEventListener("orientationchange", handleViewportShift);
+	return () => {
+		docAny.removeEventListener("gesturestart", preventGesture);
+		docAny.removeEventListener("gesturechange", preventGesture);
+		docAny.removeEventListener("gestureend", preventGesture);
+		document.removeEventListener("touchmove", handleTouchMove);
+		document.removeEventListener("touchend", handleTouchEnd);
+		window.removeEventListener("wheel", handleWheel);
+		window.removeEventListener("keydown", handleKeyDown);
+		window.removeEventListener("resize", handleViewportShift);
+		window.removeEventListener("orientationchange", handleViewportShift);
+	};
+}
 // src/main.tsx
+setupMobileZoomPrevention();
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));

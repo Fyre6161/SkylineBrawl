@@ -462,6 +462,18 @@ function drawFighter(
     ctx.stroke();
   }
 
+  if (f.chillTimer > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#67E8F9';
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -f.spec.height * 0.5, f.spec.width * 0.62, f.spec.height * 0.54, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   if (f.shieldBrokenTimer > 0) {
     ctx.fillStyle = '#FACC15';
     for (let i = 0; i < 3; i++) {
@@ -1145,6 +1157,22 @@ function drawAttackEffects(
         ctx.ellipse(8, -14 - i * 20, 28 - i * 4, 8, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
+    } else if (atk.kind === 'sideSpecial') {
+      // Crosswind Blitz twin razor wind slashes
+      ctx.strokeStyle = '#67E8F9';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.ellipse(cx - 10, cy - 6, atk.spec.rangeX * 0.58, atk.spec.rangeY * 0.42, -0.18, -1.1, 1.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx - 2, cy + 6, atk.spec.rangeX * 0.54, atk.spec.rangeY * 0.4, 0.18, -1.0, 1.0);
+      ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(cx - 6, cy, atk.spec.rangeX * 0.54, atk.spec.rangeY * 0.36, 0, -0.9, 0.9);
+      ctx.stroke();
     } else {
       // Razor Crescent Blade Slash
       ctx.strokeStyle = '#67E8F9';
@@ -1204,28 +1232,37 @@ function drawAttackEffects(
   } else if (f.spec.id === 'volt') {
     // Volt Lightning / Thunder Attack VFX
     if (atk.kind === 'downSpecial') {
-      // Static Discharge 360-Degree Electric Dome
+      // Sky Thunderbolt full vertical lightning pillar strike
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.34)';
+      ctx.fillRect(-44, -360, 88, 365);
+
       ctx.strokeStyle = '#FACC15';
-      ctx.lineWidth = 3.5;
-      ctx.fillStyle = 'rgba(139, 92, 246, 0.28)';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(0, -34, atk.spec.rangeX * 0.46, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(4, -360);
+      ctx.lineTo(-22, -260);
+      ctx.lineTo(18, -170);
+      ctx.lineTo(-14, -85);
+      ctx.lineTo(4, 0);
       ctx.stroke();
-      // Jagged radiating lightning spokes
+
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.2;
-      for (let i = 0; i < 6; i++) {
-        const ang = (i * Math.PI) / 3 + Math.sin(time * 24 + i) * 0.25;
-        const r1 = atk.spec.rangeX * 0.18;
-        const r2 = atk.spec.rangeX * 0.35;
-        const r3 = atk.spec.rangeX * 0.5;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(ang) * r1, -34 + Math.sin(ang) * r1);
-        ctx.lineTo(Math.cos(ang + 0.15) * r2, -34 + Math.sin(ang + 0.15) * r2);
-        ctx.lineTo(Math.cos(ang) * r3, -34 + Math.sin(ang) * r3);
-        ctx.stroke();
-      }
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(4, -360);
+      ctx.lineTo(-22, -260);
+      ctx.lineTo(18, -170);
+      ctx.lineTo(-14, -85);
+      ctx.lineTo(4, 0);
+      ctx.stroke();
+
+      // Electric ground impact ring
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 54, 14, 0, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (atk.kind === 'upSpecial') {
       // Storm Bolt Zigzag Thunder Ascent
       ctx.strokeStyle = '#FACC15';
@@ -1275,28 +1312,35 @@ function drawAttackEffects(
   } else {
     // Frost Glacial Ice Attack VFX
     if (atk.kind === 'downSpecial') {
-      // Blizzard Barrier Rotating Crystal Nova
+      // Glacial Counter crystalline mirror prism stance
       ctx.strokeStyle = '#E0F2FE';
-      ctx.lineWidth = 3;
-      ctx.fillStyle = 'rgba(6, 182, 212, 0.28)';
+      ctx.lineWidth = 3.2;
+      ctx.fillStyle = 'rgba(6, 182, 212, 0.26)';
       ctx.beginPath();
-      ctx.arc(0, -34, atk.spec.rangeX * 0.46, 0, Math.PI * 2);
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3 + time * 2.5;
+        const px = Math.cos(ang) * 44;
+        const py = -34 + Math.sin(ang) * 44;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Orbiting sharp crystal diamond shards
+
       ctx.fillStyle = '#E0F2FE';
       ctx.strokeStyle = '#0284C7';
       ctx.lineWidth = 1.6;
-      for (let i = 0; i < 5; i++) {
-        const ang = time * 7 + (i * Math.PI * 2) / 5;
-        const dist = atk.spec.rangeX * 0.4;
+      for (let i = 0; i < 4; i++) {
+        const ang = time * 6 + (i * Math.PI) / 2;
+        const dist = 34;
         const px = Math.cos(ang) * dist;
         const py = -34 + Math.sin(ang) * dist;
         ctx.beginPath();
-        ctx.moveTo(px, py - 9);
-        ctx.lineTo(px + 6, py);
-        ctx.lineTo(px, py + 9);
-        ctx.lineTo(px - 6, py);
+        ctx.moveTo(px, py - 8);
+        ctx.lineTo(px + 5, py);
+        ctx.lineTo(px, py + 8);
+        ctx.lineTo(px - 5, py);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -1441,6 +1485,43 @@ function drawProjectile(ctx: CanvasRenderingContext2D, p: ProjectileRuntime, tim
       ctx.lineTo(Math.cos(ang) * (p.radius * 1.4), Math.sin(ang) * (p.radius * 1.4));
       ctx.stroke();
     }
+  } else if (p.visual === 'rockshard') {
+    ctx.rotate(time * 12 * (p.vx >= 0 ? 1 : -1));
+    ctx.fillStyle = '#92400E';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -p.radius);
+    ctx.lineTo(p.radius * 0.9, -p.radius * 0.2);
+    ctx.lineTo(p.radius * 0.5, p.radius * 0.9);
+    ctx.lineTo(-p.radius * 0.85, p.radius * 0.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.arc(0, 0, p.radius * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (p.visual === 'shockwave') {
+    const dir = p.vx >= 0 ? 1 : -1;
+    ctx.scale(dir, 1);
+    ctx.fillStyle = '#D97706';
+    ctx.strokeStyle = '#FEF08A';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-p.radius, p.radius * 0.8);
+    ctx.lineTo(0, -p.radius * 1.15);
+    ctx.lineTo(p.radius * 1.25, p.radius * 0.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.moveTo(-p.radius * 0.45, p.radius * 0.8);
+    ctx.lineTo(0, -p.radius * 0.5);
+    ctx.lineTo(p.radius * 0.65, p.radius * 0.8);
+    ctx.closePath();
+    ctx.fill();
   } else {
     // 'iceshard' (Frost) - sharp faceted diamond ice crystal
     const dir = p.vx >= 0 ? 1 : -1;

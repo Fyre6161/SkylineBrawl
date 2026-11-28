@@ -19,6 +19,8 @@ export interface StepPhysicsEvents {
   grabbedLedge: { x: number; y: number; side: -1 | 1 } | null;
   startedAttack: string | null;
   spawnedProjectile: boolean;
+  teleported: { fromX: number; fromY: number; toX: number; toY: number } | null;
+  spawnedShockwaves: { x: number; y: number } | null;
 }
 
 export function stepFighterPhysics(
@@ -36,6 +38,8 @@ export function stepFighterPhysics(
     grabbedLedge: null,
     startedAttack: null,
     spawnedProjectile: false,
+    teleported: null,
+    spawnedShockwaves: null,
   };
 
   // Timers
@@ -45,6 +49,7 @@ export function stepFighterPhysics(
   if (fighter.dropThroughTimer > 0)
     fighter.dropThroughTimer = Math.max(0, fighter.dropThroughTimer - dt);
   if (fighter.dodgeTimer > 0) fighter.dodgeTimer = Math.max(0, fighter.dodgeTimer - dt);
+  if (fighter.chillTimer > 0) fighter.chillTimer = Math.max(0, fighter.chillTimer - dt);
   if (fighter.rangedDecayDelay > 0) {
     fighter.rangedDecayDelay = Math.max(0, fighter.rangedDecayDelay - dt);
   } else if (fighter.rangedHeat > 0) {
@@ -225,6 +230,8 @@ export function stepFighterPhysics(
     }
   }
 
+  const activePlatforms = platformsOverride ?? stage.platforms;
+
   // Active attack progression
   if (fighter.attack) {
     const prevElapsed = fighter.attack.elapsed;
@@ -239,14 +246,87 @@ export function stepFighterPhysics(
       events.spawnedProjectile = true;
     }
 
+    // Lightning teleport warp at end of windup (Volt sideSpecial / upSpecial)
+    if (
+      (spec.teleportX || spec.teleportY) &&
+      prevElapsed < spec.windup &&
+      fighter.attack.elapsed >= spec.windup
+    ) {
+      const fromX = fighter.x;
+      const fromY = fighter.y;
+      let toX = fromX + (spec.teleportX ?? 0) * fighter.facing;
+      let toY = fromY + (spec.teleportY ?? 0);
+
+      toX = Math.max(stage.blastZones.left + 80, Math.min(stage.blastZones.right - 80, toX));
+      toY = Math.max(stage.blastZones.top + 110, Math.min(stage.blastZones.bottom - 60, toY));
+
+      const halfW = fighter.spec.width * 0.5;
+      for (const plat of activePlatforms) {
+        if (plat.passThrough || !isPlatformActive(plat)) continue;
+        const overlapX = toX + halfW > plat.x && toX - halfW < plat.x + plat.width;
+        const overlapY = toY > plat.y + 6 && toY - fighter.spec.height < plat.y + plat.height;
+        if (overlapX && overlapY) {
+          if (fromY <= plat.y + 12) {
+            toY = plat.y;
+          } else if (fromX < plat.x) {
+            toX = plat.x - halfW;
+          } else {
+            toX = plat.x + plat.width + halfW;
+          }
+        }
+      }
+
+      fighter.x = toX;
+      fighter.y = toY;
+      if (spec.teleportY && spec.teleportY < 0) {
+        fighter.grounded = false;
+        fighter.onPassThrough = false;
+        fighter.groundedPlatformId = null;
+      }
+      fighter.invulnTimer = Math.max(fighter.invulnTimer, 0.14);
+      events.teleported = { fromX, fromY, toX, toY };
+    }
+
+    // Multi-hit flurry reset (e.g. Gale Crosswind Blitz)
+    if (
+      spec.multiHitDelay !== undefined &&
+      fighter.attack.hasHit &&
+      !fighter.attack.multiHitUsed &&
+      fighter.attack.elapsed >= spec.windup + spec.multiHitDelay
+    ) {
+      fighter.attack.hasHit = false;
+      fighter.attack.multiHitUsed = true;
+    }
+
+    // Diving slam force (e.g. Titan Quake Slam)
+    if (spec.slamSpeedY && !fighter.grounded && !fighter.attack.specialTriggered) {
+      fighter.vy = Math.max(fighter.vy, spec.slamSpeedY);
+      fighter.vx *= Math.pow(0.2, dt);
+      if (fighter.attack.elapsed >= spec.windup) {
+        fighter.attack.elapsed = Math.min(fighter.attack.elapsed, spec.windup + 0.04);
+      }
+    }
+
+    // Grounded shockwave trigger on windup finish
+    if (
+      spec.spawnsShockwaves &&
+      fighter.grounded &&
+      !fighter.attack.specialTriggered &&
+      fighter.attack.elapsed >= spec.windup
+    ) {
+      fighter.attack.specialTriggered = true;
+      events.spawnedShockwaves = { x: fighter.x, y: fighter.y };
+    }
+
     if (fighter.attack.elapsed >= getAttackTotalDuration(spec)) {
       fighter.attack = null;
     }
   }
 
-  // Horizontal velocity
+  // Horizontal velocity (affected by Chill slow)
+  const chillScale = fighter.chillTimer > 0 ? 0.7 : 1;
   if (!fighter.shielding) {
-    const accel = fighter.grounded ? fighter.spec.groundAccel : fighter.spec.airAccel;
+    const accel = (fighter.grounded ? fighter.spec.groundAccel : fighter.spec.airAccel) * chillScale;
     const attackControlScale = fighter.attack
       ? fighter.attack.spec.isRecovery
         ? 0.95
@@ -256,7 +336,7 @@ export function stepFighterPhysics(
       : 1;
 
     if (moveDir !== 0) {
-      const targetVx = moveDir * fighter.spec.maxSpeed;
+      const targetVx = moveDir * fighter.spec.maxSpeed * chillScale;
       const step = accel * attackControlScale * dt;
       if (fighter.vx < targetVx) {
         fighter.vx = Math.min(targetVx, fighter.vx + step);
@@ -287,19 +367,35 @@ export function stepFighterPhysics(
     const isUpSpecialRise =
       fighter.attack?.kind === 'upSpecial' &&
       fighter.attack.elapsed < fighter.attack.spec.windup + fighter.attack.spec.active;
+    const isSlamDive = Boolean(fighter.attack?.spec.slamSpeedY);
     const gravScale = isUpSpecialRise ? 0.48 : 1.0;
     fighter.vy += fighter.spec.gravity * gravScale * dt;
 
-    const maxFall =
-      input.down && !fighter.attack ? fighter.spec.fastFallMax : fighter.spec.fallSpeedMax;
+    const maxFall = isSlamDive
+      ? Math.max(fighter.spec.fastFallMax, fighter.attack!.spec.slamSpeedY ?? 960)
+      : input.down && !fighter.attack
+        ? fighter.spec.fastFallMax
+        : fighter.spec.fallSpeedMax;
     if (fighter.vy > maxFall) {
       fighter.vy = maxFall;
     }
   }
 
-  const activePlatforms = platformsOverride ?? stage.platforms;
   applyMovementAndPlatforms(fighter, activePlatforms, dt, events);
   tryGrabLedge(fighter, activePlatforms, input, events);
+
+  // Trigger shockwaves upon slamming into a platform from mid-air
+  if (
+    fighter.attack &&
+    fighter.attack.spec.spawnsShockwaves &&
+    fighter.grounded &&
+    !fighter.attack.specialTriggered
+  ) {
+    fighter.attack.specialTriggered = true;
+    fighter.attack.elapsed = Math.max(fighter.attack.elapsed, fighter.attack.spec.windup);
+    events.spawnedShockwaves = { x: fighter.x, y: fighter.y };
+  }
+
   return events;
 }
 

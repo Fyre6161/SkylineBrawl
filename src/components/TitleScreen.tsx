@@ -24,9 +24,8 @@ import {
 } from '../game/types';
 import { FighterEmblem } from './FighterEmblem';
 
-export type MenuView = 'main' | 'setup' | 'online' | 'hud_editor';
+export type MenuView = 'main' | 'setup' | 'online' | 'settings' | 'hud_editor';
 export type OnlineTab = 'quick' | 'host' | 'join';
-export type SetupTab = 'match' | 'hotkeys';
 
 export interface OnlineLobbyState {
   status: OnlineConnectionStatus;
@@ -41,6 +40,7 @@ export interface OnlineLobbyState {
 interface TitleScreenProps {
   config: MatchConfig;
   hotkeys: HotkeySettings;
+  muted: boolean;
   touchMode: TouchControlMode;
   touchLayout: TouchLayoutConfig;
   showTouchControls: boolean;
@@ -57,6 +57,7 @@ interface TitleScreenProps {
   onChangeJoinCode: (code: string) => void;
   onChangeConfig: (next: MatchConfig) => void;
   onChangeHotkeys: (next: HotkeySettings) => void;
+  onToggleMute: () => void;
   onChangeTouchMode: (mode: TouchControlMode) => void;
   onChangeTouchLayout: (layout: TouchLayoutConfig) => void;
   onResetTouchLayout: () => void;
@@ -124,6 +125,7 @@ function getStatusText(
 export function TitleScreen({
   config,
   hotkeys,
+  muted,
   touchMode,
   touchLayout,
   showTouchControls,
@@ -140,6 +142,7 @@ export function TitleScreen({
   onChangeJoinCode,
   onChangeConfig,
   onChangeHotkeys,
+  onToggleMute,
   onChangeTouchMode,
   onChangeTouchLayout,
   onResetTouchLayout,
@@ -155,17 +158,16 @@ export function TitleScreen({
   onStartOnlineMatch,
 }: TitleScreenProps) {
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
-  const [setupTab, setSetupTab] = useState<SetupTab>('match');
   const [hotkeyScopeTab, setHotkeyScopeTab] = useState<'single' | 'local'>(() =>
     config.mode === 'local' ? 'local' : 'single'
   );
   const [listeningTarget, setListeningTarget] = useState<RebindTarget | null>(null);
 
   useEffect(() => {
-    if (menuView !== 'setup' || setupTab !== 'hotkeys') {
+    if (menuView !== 'settings') {
       setListeningTarget(null);
     }
-  }, [menuView, setupTab]);
+  }, [menuView]);
 
   // Capture the next pressed key while listening for a hotkey rebind
   useEffect(() => {
@@ -194,7 +196,7 @@ export function TitleScreen({
     return () => window.removeEventListener('keydown', onCaptureKey, { capture: true });
   }, [listeningTarget, hotkeys, onChangeHotkeys]);
 
-  // Bind Enter and Space ONLY on the main menu to start the default CPU match
+  // Bind Enter and Space ONLY on the main menu to open CPU Match Setup
   useEffect(() => {
     if (menuView !== 'main') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -216,10 +218,9 @@ export function TitleScreen({
     onChangeConfig({ ...config, ...patch });
   };
 
-  const quickPlay = (mode: GameMode) => {
-    const next: MatchConfig = { ...config, mode, onlineRole: undefined };
-    onChangeConfig(next);
-    onStartMatch(next);
+  const openModeSetup = (mode: 'cpu' | 'local') => {
+    onChangeConfig({ ...config, mode, onlineRole: undefined });
+    onChangeMenuView('setup');
   };
 
   const openOnlineMenu = () => {
@@ -319,7 +320,7 @@ export function TitleScreen({
               data-start="true"
               onClick={(e) => {
                 e.currentTarget.blur();
-                quickPlay('cpu');
+                openModeSetup('cpu');
               }}
               className="w-full py-2.5 px-6 rounded-lg bg-amber-500 hover:bg-amber-400 active:translate-y-0.5 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_5px_0_#92400E] transition-colors cursor-pointer whitespace-nowrap"
             >
@@ -341,7 +342,7 @@ export function TitleScreen({
               type="button"
               onClick={(e) => {
                 e.currentTarget.blur();
-                quickPlay('local');
+                openModeSetup('local');
               }}
               className="w-full py-2 px-6 rounded-lg bg-slate-900/92 hover:bg-slate-800 text-slate-100 font-display text-xl font-bold uppercase tracking-wide border border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
             >
@@ -361,10 +362,13 @@ export function TitleScreen({
 
             <button
               type="button"
-              onClick={() => onChangeMenuView('setup')}
+              onClick={() => {
+                setHotkeyScopeTab(config.mode === 'local' ? 'local' : 'single');
+                onChangeMenuView('settings');
+              }}
               className="w-full py-2 px-6 rounded-lg bg-slate-950/90 hover:bg-slate-900 text-slate-300 hover:text-white font-semibold text-sm border border-slate-800 transition-colors cursor-pointer whitespace-nowrap"
             >
-              Match Setup
+              Settings
             </button>
           </nav>
         </div>
@@ -377,260 +381,280 @@ export function TitleScreen({
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap">
-              Match Setup
+              {config.mode === 'local' ? '2P Local Setup' : 'Play vs CPU'}
             </h2>
 
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-900 border border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setSetupTab('match')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                    setupTab === 'match'
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  Match
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setHotkeyScopeTab(config.mode === 'local' ? 'local' : 'single');
-                    setSetupTab('hotkeys');
-                  }}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                    setupTab === 'hotkeys'
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  Hotkeys
-                </button>
-              </div>
+            <button
+              type="button"
+              onClick={() => onChangeMenuView('main')}
+              className="px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer"
+            >
+              Back
+            </button>
+          </div>
 
+          {/* Mode + Stocks */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800">
               <button
                 type="button"
-                onClick={() => {
-                  setListeningTarget(null);
-                  onChangeMenuView('main');
-                }}
-                className="px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer"
+                onClick={() => update({ mode: 'cpu', onlineRole: undefined })}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  config.mode === 'cpu'
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
               >
-                Back
+                1P vs CPU
               </button>
+              <button
+                type="button"
+                onClick={() => update({ mode: 'local', onlineRole: undefined })}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  config.mode === 'local'
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                2P Local
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-medium text-slate-400">Stocks</span>
+              {[2, 3, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-label={`${n} stocks`}
+                  onClick={() => setStocks(n)}
+                  className={`w-8 h-8 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer ${
+                    config.stocks === n
+                      ? 'bg-slate-100 text-slate-950'
+                      : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
             </div>
           </div>
 
-          {setupTab === 'match' ? (
-            <>
-              {/* Mode + Stocks */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => update({ mode: 'cpu', onlineRole: undefined })}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      config.mode === 'cpu'
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    1P vs CPU
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => update({ mode: 'local', onlineRole: undefined })}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      config.mode === 'local'
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    2P Local
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-medium text-slate-400">Stocks</span>
-                  {[2, 3, 5].map((n) => (
+          {/* Fighter Selectors */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <div className="text-xs font-semibold text-red-400 mb-1.5">Player 1</div>
+              <div className="flex flex-col gap-1.5">
+                {FIGHTER_LIST.map((f) => {
+                  const selected = config.p1Fighter === f.id;
+                  return (
                     <button
-                      key={n}
+                      key={`p1-${f.id}`}
                       type="button"
-                      aria-label={`${n} stocks`}
-                      onClick={() => setStocks(n)}
-                      className={`w-8 h-8 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer ${
-                        config.stocks === n
-                          ? 'bg-slate-100 text-slate-950'
-                          : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                      aria-label={`Player 1 select ${f.name}`}
+                      onClick={() => setP1(f.id)}
+                      className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-slate-800 border-red-500 text-white'
+                          : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
                       }`}
                     >
-                      {n}
+                      <FighterEmblem id={f.id} className="w-7 h-7 shrink-0" />
+                      <span className="text-sm font-bold">{f.name}</span>
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
+            </div>
 
-              {/* Fighter Selectors */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <div className="text-xs font-semibold text-red-400 mb-1.5">Player 1</div>
-                  <div className="flex flex-col gap-1.5">
-                    {FIGHTER_LIST.map((f) => {
-                      const selected = config.p1Fighter === f.id;
-                      return (
-                        <button
-                          key={`p1-${f.id}`}
-                          type="button"
-                          aria-label={`Player 1 select ${f.name}`}
-                          onClick={() => setP1(f.id)}
-                          className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${
-                            selected
-                              ? 'bg-slate-800 border-red-500 text-white'
-                              : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
-                          }`}
-                        >
-                          <FighterEmblem id={f.id} className="w-7 h-7 shrink-0" />
-                          <span className="text-sm font-bold">{f.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-xs font-semibold text-blue-400 mb-1.5">
-                    {config.mode === 'cpu' ? 'CPU Rival' : 'Player 2'}
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    {FIGHTER_LIST.map((f) => {
-                      const selected = config.p2Fighter === f.id;
-                      return (
-                        <button
-                          key={`p2-${f.id}`}
-                          type="button"
-                          aria-label={`${config.mode === 'cpu' ? 'CPU' : 'Player 2'} select ${f.name}`}
-                          onClick={() => setP2(f.id)}
-                          className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${
-                            selected
-                              ? 'bg-slate-800 border-blue-500 text-white'
-                              : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
-                          }`}
-                        >
-                          <FighterEmblem id={f.id} className="w-7 h-7 shrink-0" />
-                          <span className="text-sm font-bold">{f.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+            <div>
+              <div className="text-xs font-semibold text-blue-400 mb-1.5">
+                {config.mode === 'cpu' ? 'CPU Rival' : 'Player 2'}
               </div>
+              <div className="flex flex-col gap-1.5">
+                {FIGHTER_LIST.map((f) => {
+                  const selected = config.p2Fighter === f.id;
+                  return (
+                    <button
+                      key={`p2-${f.id}`}
+                      type="button"
+                      aria-label={`${config.mode === 'cpu' ? 'CPU' : 'Player 2'} select ${f.name}`}
+                      onClick={() => setP2(f.id)}
+                      className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-slate-800 border-blue-500 text-white'
+                          : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
+                      }`}
+                    >
+                      <FighterEmblem id={f.id} className="w-7 h-7 shrink-0" />
+                      <span className="text-sm font-bold">{f.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
 
-              {/* Selected Fighter Specialized Moves Showcase */}
-              {(() => {
-                const spec = FIGHTERS[config.p1Fighter];
-                return (
-                  <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-800 flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <FighterEmblem id={spec.id} className="w-6 h-6 shrink-0" />
-                        <div>
-                          <span className="text-xs font-extrabold text-white tracking-wide uppercase">
-                            {spec.name}
-                          </span>
-                          <span className="text-[11px] text-slate-400 ml-2">
-                            {spec.archetype}
-                          </span>
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-mono-tabular text-slate-400">
-                        Weight: {spec.weight.toFixed(2)}x
+          {/* Selected Fighter Specialized Moves Showcase */}
+          {(() => {
+            const spec = FIGHTERS[config.p1Fighter];
+            return (
+              <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-800 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <FighterEmblem id={spec.id} className="w-6 h-6 shrink-0" />
+                    <div>
+                      <span className="text-xs font-extrabold text-white tracking-wide uppercase">
+                        {spec.name}
+                      </span>
+                      <span className="text-[11px] text-slate-400 ml-2">
+                        {spec.archetype}
                       </span>
                     </div>
-
-                    <p className="text-[11px] text-slate-300 italic leading-snug">
-                      &ldquo;{spec.tagline}&rdquo;
-                    </p>
-
-                    <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
-                      <div className="bg-slate-950/70 rounded px-2 py-1 border border-slate-800 flex items-center justify-between">
-                        <span className="text-amber-400 font-bold uppercase text-[10px]">Neutral Spec</span>
-                        <span className="text-slate-200 font-medium truncate max-w-[120px]">{spec.attacks.neutralSpecial.name}</span>
-                      </div>
-                      <div className="bg-slate-950/70 rounded px-2 py-1 border border-slate-800 flex items-center justify-between">
-                        <span className="text-amber-400 font-bold uppercase text-[10px]">Side Spec</span>
-                        <span className="text-slate-200 font-medium truncate max-w-[120px]">{spec.attacks.sideSpecial.name}</span>
-                      </div>
-                      <div className="bg-slate-950/70 rounded px-2 py-1 border border-slate-800 flex items-center justify-between">
-                        <span className="text-amber-400 font-bold uppercase text-[10px]">Up Spec</span>
-                        <span className="text-slate-200 font-medium truncate max-w-[120px]">{spec.attacks.upSpecial.name}</span>
-                      </div>
-                      <div className="bg-slate-950/70 rounded px-2 py-1 border border-slate-800 flex items-center justify-between">
-                        <span className="text-amber-400 font-bold uppercase text-[10px]">Down Spec</span>
-                        <span className="text-slate-200 font-medium truncate max-w-[120px]">{spec.attacks.downSpecial.name}</span>
-                      </div>
-                    </div>
                   </div>
-                );
-              })()}
-
-              {/* Stage & Difficulty */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-                <div className="flex items-center gap-1.5">
-                  {STAGE_LIST.map((st) => (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => setStage(st.id)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        config.stage === st.id
-                          ? 'bg-slate-100 text-slate-950'
-                          : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                      }`}
-                    >
-                      {st.name}
-                    </button>
-                  ))}
+                  <span className="text-[11px] font-mono-tabular text-slate-400">
+                    Weight: {spec.weight.toFixed(2)}x
+                  </span>
                 </div>
 
-                {config.mode === 'cpu' && (
-                  <div className="flex items-center gap-1">
-                    {([
-                      ['chill', 'Chill'],
-                      ['standard', 'Standard'],
-                      ['fierce', 'Fierce'],
-                    ] as [CpuDifficulty, string][]).map(([diff, label]) => (
-                      <button
-                        key={diff}
-                        type="button"
-                        onClick={() => setDifficulty(diff)}
-                        className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
-                          config.difficulty === diff
-                            ? 'bg-blue-500 text-white'
-                            : 'bg-slate-900 text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
+                <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
+                  <div className="bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-amber-400 font-bold uppercase text-[10px]">Neutral</span>
+                      <span className="text-slate-100 font-semibold truncate">{spec.attacks.neutralSpecial.name}</span>
+                    </div>
+                    {spec.attacks.neutralSpecial.shortDesc && (
+                      <span className="text-[10px] text-slate-400 truncate">{spec.attacks.neutralSpecial.shortDesc}</span>
+                    )}
                   </div>
-                )}
+                  <div className="bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-amber-400 font-bold uppercase text-[10px]">Side</span>
+                      <span className="text-slate-100 font-semibold truncate">{spec.attacks.sideSpecial.name}</span>
+                    </div>
+                    {spec.attacks.sideSpecial.shortDesc && (
+                      <span className="text-[10px] text-slate-400 truncate">{spec.attacks.sideSpecial.shortDesc}</span>
+                    )}
+                  </div>
+                  <div className="bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-amber-400 font-bold uppercase text-[10px]">Up</span>
+                      <span className="text-slate-100 font-semibold truncate">{spec.attacks.upSpecial.name}</span>
+                    </div>
+                    {spec.attacks.upSpecial.shortDesc && (
+                      <span className="text-[10px] text-slate-400 truncate">{spec.attacks.upSpecial.shortDesc}</span>
+                    )}
+                  </div>
+                  <div className="bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-amber-400 font-bold uppercase text-[10px]">Down</span>
+                      <span className="text-slate-100 font-semibold truncate">{spec.attacks.downSpecial.name}</span>
+                    </div>
+                    {spec.attacks.downSpecial.shortDesc && (
+                      <span className="text-[10px] text-slate-400 truncate">{spec.attacks.downSpecial.shortDesc}</span>
+                    )}
+                  </div>
+                </div>
               </div>
+            );
+          })()}
 
-              <button
-                type="button"
-                data-start="true"
-                onClick={(e) => {
-                  e.currentTarget.blur();
-                  onStartMatch();
-                }}
-                className="w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#92400E] transition-colors cursor-pointer"
-              >
-                Start Match
-              </button>
-            </>
-          ) : (
-            <div className="flex flex-col gap-2.5" aria-label="Hotkey bindings">
+          {/* Stage & Difficulty */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+            <div className="flex items-center gap-1.5">
+              {STAGE_LIST.map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setStage(st.id)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    config.stage === st.id
+                      ? 'bg-slate-100 text-slate-950'
+                      : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  }`}
+                >
+                  {st.name}
+                </button>
+              ))}
+            </div>
+
+            {config.mode === 'cpu' && (
+              <div className="flex items-center gap-1">
+                {([
+                  ['chill', 'Chill'],
+                  ['standard', 'Standard'],
+                  ['fierce', 'Fierce'],
+                ] as [CpuDifficulty, string][]).map(([diff, label]) => (
+                  <button
+                    key={diff}
+                    type="button"
+                    onClick={() => setDifficulty(diff)}
+                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
+                      config.difficulty === diff
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-900 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            data-start="true"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onStartMatch();
+            }}
+            className="w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#92400E] transition-colors cursor-pointer"
+          >
+            Start Match
+          </button>
+        </section>
+      )}
+
+      {menuView === 'settings' && (
+        <section
+          aria-label="Settings"
+          className="pointer-events-auto mx-auto my-auto w-full max-w-[470px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap">
+              Settings
+            </h2>
+
+            <button
+              type="button"
+              onClick={() => {
+                setListeningTarget(null);
+                onChangeMenuView('main');
+              }}
+              className="px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer"
+            >
+              Back
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800">
+            <span className="text-xs font-semibold text-slate-200">Sound Effects</span>
+            <button
+              type="button"
+              aria-pressed={!muted}
+              onClick={onToggleMute}
+              className={`px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                !muted
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-800 text-slate-300 border border-slate-700'
+              }`}
+            >
+              {muted ? 'Muted' : 'On'}
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-2.5" aria-label="Hotkey bindings">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800">
                   <button
@@ -967,7 +991,6 @@ export function TitleScreen({
                 </p>
               </div>
             </div>
-          )}
         </section>
       )}
 
@@ -1122,7 +1145,7 @@ export function TitleScreen({
                       <button
                         key={`qm-${f.id}`}
                         type="button"
-                        disabled={quickMatchStatus === 'matched'}
+                        disabled={quickMatchStatus === 'searching' || quickMatchStatus === 'matched'}
                         aria-label={`Quick match select ${f.name}`}
                         onClick={() => onChangeQuickFighter(f.id)}
                         className={`flex flex-col items-center gap-1.5 p-2.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
@@ -1137,13 +1160,63 @@ export function TitleScreen({
                     );
                   })}
                 </div>
-                <div className="mt-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 flex items-center justify-between text-[11px]">
-                  <span className="text-slate-300 italic truncate max-w-[280px]">
-                    &ldquo;{FIGHTERS[quickFighter].tagline}&rdquo;
-                  </span>
-                  <span className="text-amber-400 font-semibold ml-2 shrink-0">
-                    Spec: {FIGHTERS[quickFighter].attacks.neutralSpecial.name}
-                  </span>
+                <div className="mt-2 p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 grid grid-cols-2 gap-1.5 text-[11px]">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-amber-400 font-bold text-[10px]">N</span>
+                    <span className="text-slate-200 truncate">{FIGHTERS[quickFighter].attacks.neutralSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.neutralSpecial.name}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-amber-400 font-bold text-[10px]">SIDE</span>
+                    <span className="text-slate-200 truncate">{FIGHTERS[quickFighter].attacks.sideSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.sideSpecial.name}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-amber-400 font-bold text-[10px]">UP</span>
+                    <span className="text-slate-200 truncate">{FIGHTERS[quickFighter].attacks.upSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.upSpecial.name}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-amber-400 font-bold text-[10px]">DOWN</span>
+                    <span className="text-slate-200 truncate">{FIGHTERS[quickFighter].attacks.downSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.downSpecial.name}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Stage + Stocks for Quick Play */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                <div className="flex items-center gap-1.5">
+                  {STAGE_LIST.map((st) => (
+                    <button
+                      key={`qm-st-${st.id}`}
+                      type="button"
+                      disabled={quickMatchStatus === 'searching' || quickMatchStatus === 'matched'}
+                      onClick={() => setStage(st.id)}
+                      className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                        config.stage === st.id
+                          ? 'bg-slate-100 text-slate-950'
+                          : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                      }`}
+                    >
+                      {st.name}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-slate-400">Stocks</span>
+                  {[2, 3, 5].map((n) => (
+                    <button
+                      key={`qm-stk-${n}`}
+                      type="button"
+                      disabled={quickMatchStatus === 'searching' || quickMatchStatus === 'matched'}
+                      onClick={() => setStocks(n)}
+                      className={`w-7 h-7 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                        config.stocks === n
+                          ? 'bg-slate-100 text-slate-950'
+                          : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -1432,7 +1505,7 @@ export function TitleScreen({
             </div>
             <button
               type="button"
-              onClick={() => onChangeMenuView('setup')}
+              onClick={() => onChangeMenuView('settings')}
               className="px-4 py-2 rounded-lg text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 transition-colors cursor-pointer shadow whitespace-nowrap"
             >
               Save & Exit
@@ -1516,7 +1589,7 @@ export function TitleScreen({
               </button>
               <button
                 type="button"
-                onClick={() => onChangeMenuView('setup')}
+                onClick={() => onChangeMenuView('settings')}
                 className="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow"
               >
                 Save Layout

@@ -616,6 +616,7 @@ import {
   createDefaultHotkeys,
   formatControlSummary,
   formatKeyCode,
+  HOTKEY_ACTION_LABELS,
   isHotkeyBound,
   readInputFromBindings,
   rebindHotkey,
@@ -1224,6 +1225,145 @@ test('Volt and Frost provide distinct elemental mechanics, specialized attacks, 
   assert.equal(incomingProjectile.ownerSlot, 1);
   assert.ok(incomingProjectile.vx > 0, 'Reflected projectile should travel in reverse direction');
   assert.ok(incomingProjectile.damage > 13, 'Reflected projectile should receive damage boost');
+});
+
+test('all 5 fighters have specialized distinct special attack mechanics', () => {
+  // Blaze: bouncing fireball, explosive rush, phoenix uppercut, solar explosion
+  assert.equal(FIGHTERS.blaze.attacks.neutralSpecial.projectileBehavior, 'bounce');
+  assert.equal(FIGHTERS.blaze.attacks.neutralSpecial.projectileBounces, 2);
+
+  // Gale: boomerang projectile, 2-hit flurry rush, pulling cyclone, reflector
+  assert.equal(FIGHTERS.gale.attacks.neutralSpecial.projectileBehavior, 'boomerang');
+  assert.ok((FIGHTERS.gale.attacks.sideSpecial.multiHitDelay ?? 0) > 0);
+  assert.equal(FIGHTERS.gale.attacks.upSpecial.pullsTarget, true);
+  assert.equal(FIGHTERS.gale.attacks.downSpecial.reflectsProjectiles, true);
+
+  // Titan: shatter boulder, super armor ram & leap, fast dive + shockwave slam
+  assert.equal(FIGHTERS.titan.attacks.neutralSpecial.projectileBehavior, 'shatter');
+  assert.equal(FIGHTERS.titan.attacks.sideSpecial.superArmor, true);
+  assert.equal(FIGHTERS.titan.attacks.upSpecial.superArmor, true);
+  assert.ok((FIGHTERS.titan.attacks.downSpecial.slamSpeedY ?? 0) > 800);
+  assert.equal(FIGHTERS.titan.attacks.downSpecial.spawnsShockwaves, true);
+
+  // Volt: homing orb, horizontal blink, diagonal warp, sky thunderbolt
+  assert.equal(FIGHTERS.volt.attacks.neutralSpecial.projectileBehavior, 'homing');
+  assert.ok((FIGHTERS.volt.attacks.sideSpecial.teleportX ?? 0) > 150);
+  assert.ok((FIGHTERS.volt.attacks.upSpecial.teleportY ?? 0) < -150);
+  assert.equal(FIGHTERS.volt.attacks.downSpecial.skyBolt, true);
+
+  // Frost: 3-shard fan, chilling pop-up slide, permafrost spire, melee+projectile counter
+  assert.equal(FIGHTERS.frost.attacks.neutralSpecial.projectileCount, 3);
+  assert.equal(FIGHTERS.frost.attacks.neutralSpecial.chillsTarget, true);
+  assert.equal(FIGHTERS.frost.attacks.sideSpecial.chillsTarget, true);
+  assert.equal(FIGHTERS.frost.attacks.downSpecial.isCounter, true);
+  assert.equal(FIGHTERS.frost.attacks.downSpecial.reflectsProjectiles, true);
+});
+
+test('Frost Glacial Counter negates incoming hit and Chill status slows target movement speed', () => {
+  const stage = STAGES.sky_temple;
+  const attacker = createFighterRuntime(0, FIGHTERS.blaze, false, stage, 3);
+  const frostDefender = createFighterRuntime(1, FIGHTERS.frost, false, stage, 3);
+
+  // Activate Glacial Counter on Frost
+  const counterSpec = FIGHTERS.frost.attacks.downSpecial;
+  frostDefender.attack = {
+    kind: 'downSpecial',
+    elapsed: counterSpec.windup + 0.04,
+    hasHit: false,
+    spec: counterSpec,
+  };
+
+  const counterRes = applyHit(attacker, 0, 1, frostDefender, 17, 230, 4.4, 32, 0.07);
+  assert.equal(counterRes.connected, true);
+  assert.equal(counterRes.countered, true);
+  assert.equal(frostDefender.damage, 0, 'Glacial Counter should negate damage on defender');
+  assert.equal(frostDefender.hitstunTimer, 0, 'Glacial Counter should prevent hitstun');
+  assert.ok(frostDefender.invulnTimer > 0.2);
+
+  // Chill status inflicted onto target reduces horizontal movement speed by ~30%
+  const normalRunner = createFighterRuntime(0, FIGHTERS.gale, false, stage, 3);
+  const chilledRunner = createFighterRuntime(0, FIGHTERS.gale, false, stage, 3);
+  applyHit(frostDefender, 1, -1, chilledRunner, 6, 100, 1.0, 44, 0.04, true);
+  assert.ok(chilledRunner.chillTimer > 2.0);
+  chilledRunner.hitstunTimer = 0;
+
+  for (let i = 0; i < 30; i++) {
+    stepFighterPhysics(normalRunner, { ...emptyInput(), right: true }, stage, 1 / 60);
+    stepFighterPhysics(chilledRunner, { ...emptyInput(), right: true }, stage, 1 / 60);
+  }
+  assert.ok(
+    chilledRunner.vx < normalRunner.vx * 0.78,
+    `Expected chilled vx (${chilledRunner.vx}) < 0.78x normal (${normalRunner.vx})`
+  );
+});
+
+test('Volt teleport specials warp safely, Titan Quake Slam triggers shockwaves, and Gale Blitz resets multi-hit', () => {
+  const stage = STAGES.sky_temple;
+
+  // Volt Flash Blink teleport
+  const volt = createFighterRuntime(0, FIGHTERS.volt, false, stage, 3);
+  volt.x = 0;
+  volt.facing = 1;
+  const startX = volt.x;
+  const ev = stepFighterPhysics(volt, { ...emptyInput(), right: true, specialJustPressed: true }, stage, 1 / 60);
+  assert.equal(ev.startedAttack, 'sideSpecial');
+  let warped = false;
+  for (let i = 0; i < 12; i++) {
+    const stepEv = stepFighterPhysics(volt, emptyInput(), stage, 1 / 60);
+    if (stepEv.teleported) warped = true;
+  }
+  assert.equal(warped, true);
+  assert.ok(volt.x > startX + 150, `Expected Volt warp X (${volt.x}) well past start (${startX})`);
+
+  // Titan airborne Quake Slam dives and emits shockwaves upon landing
+  const titan = createFighterRuntime(0, FIGHTERS.titan, false, stage, 3);
+  titan.x = 0;
+  titan.y = stage.platforms[0].y - 140;
+  titan.grounded = false;
+  stepFighterPhysics(titan, { ...emptyInput(), down: true, specialJustPressed: true }, stage, 1 / 60);
+  let shockwaveSpawned = false;
+  for (let i = 0; i < 35; i++) {
+    const stepEv = stepFighterPhysics(titan, emptyInput(), stage, 1 / 60);
+    if (stepEv.spawnedShockwaves) shockwaveSpawned = true;
+  }
+  assert.equal(titan.grounded, true);
+  assert.equal(shockwaveSpawned, true);
+
+  // Gale Crosswind Blitz resets hasHit once for second flurry hit
+  const gale = createFighterRuntime(0, FIGHTERS.gale, false, stage, 3);
+  const blitzSpec = FIGHTERS.gale.attacks.sideSpecial;
+  gale.attack = {
+    kind: 'sideSpecial',
+    elapsed: blitzSpec.windup + 0.02,
+    hasHit: true,
+    spec: blitzSpec,
+  };
+  for (let i = 0; i < 8; i++) {
+    stepFighterPhysics(gale, emptyInput(), stage, 1 / 60);
+  }
+  assert.equal(gale.attack?.hasHit, false, 'Crosswind Blitz should reset hasHit for 2nd hit');
+  assert.equal(gale.attack?.multiHitUsed, true);
+});
+
+test('hotkey actions, key code formatting, and 2P local controls summaries are well-formed', () => {
+  const defaults = createDefaultHotkeys();
+  assert.equal(formatKeyCode('Space'), 'Space');
+  assert.equal(formatKeyCode('KeyA'), 'A');
+  assert.equal(formatKeyCode('ArrowUp'), '↑');
+  assert.equal(formatKeyCode('Slash'), '/');
+
+  const cpuSummary = formatControlSummary(defaults, 'cpu');
+  assert.ok(cpuSummary.includes('Move A/D'));
+  assert.ok(cpuSummary.includes('Attack J'));
+
+  const localSummary = formatControlSummary(defaults, 'local');
+  assert.ok(localSummary.includes('P1: A/D Space F/G/H'));
+  assert.ok(localSummary.includes('P2: ←/→ / J/K/L'));
+
+  assert.equal(HOTKEY_ACTION_LABELS.length, 8);
+  assert.equal(HOTKEY_ACTION_LABELS[0].action, 'left');
+  assert.equal(HOTKEY_ACTION_LABELS[5].action, 'attack');
+  assert.equal(HOTKEY_ACTION_LABELS[6].action, 'special');
 });
 
 

@@ -412,9 +412,12 @@
     --font-mono: "JetBrains Mono", monospace;
   }
 
-  html, body, #root {
+  html, body {
     overscroll-behavior: none;
     touch-action: none;
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     color: #f8fafc;
     width: 100%;
     height: 100%;
@@ -426,7 +429,34 @@
     background-color: #0b1120;
     margin: 0;
     padding: 0;
+    position: fixed;
     overflow: hidden;
+  }
+
+  #root {
+    touch-action: none;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  *, :before, :after {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  canvas, main, .touch-none, [data-game-canvas], [data-testid="touch-controls"] {
+    touch-action: none !important;
+  }
+
+  .overflow-y-auto, .overflow-y-scroll {
+    touch-action: pan-y;
+  }
+
+  input, select, textarea {
+    font-size: 16px;
   }
 }
 
@@ -439,10 +469,6 @@
 
   .pointer-events-none {
     pointer-events: none;
-  }
-
-  .visible {
-    visibility: visible;
   }
 
   .absolute {
@@ -571,6 +597,10 @@
     margin-top: calc(var(--spacing) * 1.5);
   }
 
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
+  }
+
   .mb-1\.5 {
     margin-bottom: calc(var(--spacing) * 1.5);
   }
@@ -581,6 +611,10 @@
 
   .mb-2\.5 {
     margin-bottom: calc(var(--spacing) * 2.5);
+  }
+
+  .ml-2 {
+    margin-left: calc(var(--spacing) * 2);
   }
 
   .block {
@@ -605,10 +639,6 @@
 
   .inline {
     display: inline;
-  }
-
-  .inline-block {
-    display: inline-block;
   }
 
   .h-3 {
@@ -841,6 +871,10 @@
 
   .grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .grid-cols-\[1fr_92px_92px\] {
@@ -1329,6 +1363,16 @@
   @supports (color: color-mix(in lab, red, red)) {
     .bg-slate-900\/75 {
       background-color: color-mix(in oklab, var(--color-slate-900) 75%, transparent);
+    }
+  }
+
+  .bg-slate-900\/80 {
+    background-color: #0f172bcc;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-slate-900\/80 {
+      background-color: color-mix(in oklab, var(--color-slate-900) 80%, transparent);
     }
   }
 
@@ -1918,12 +1962,6 @@
 
   .filter {
     filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
-  }
-
-  .transition {
-    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
-    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-    transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
 
   .transition-colors {

@@ -3,6 +3,7 @@ import { GameHud } from './components/GameHud';
 import { DisconnectModal, GameOverModal, PauseModal } from './components/StatusModal';
 import { MenuView, OnlineLobbyState, OnlineTab, TitleScreen } from './components/TitleScreen';
 import { TouchControls } from './components/TouchControls';
+import { HotkeysModal } from './components/HotkeysModal';
 import { GameEngine } from './game/engine';
 import { getConnectedGamepads } from './game/gamepad';
 import {
@@ -37,6 +38,8 @@ import {
   MatchHudSnapshot,
   MatchResultSnapshot,
 } from './game/types';
+
+const SKIP_HOTKEYS_STORAGE_KEY = 'skyline_brawl_skip_hotkeys_intro';
 
 const INITIAL_CONFIG: MatchConfig = {
   mode: 'cpu',
@@ -151,6 +154,44 @@ export default function App() {
   const [opponentRematchRequested, setOpponentRematchRequested] = useState(false);
   const [disconnectNotice, setDisconnectNotice] = useState<string | null>(null);
 
+  const [showHotkeysModal, setShowHotkeysModal] = useState(false);
+  const [isMidMatchHotkeys, setIsMidMatchHotkeys] = useState(false);
+  const [skipHotkeysIntro, setSkipHotkeysIntro] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SKIP_HOTKEYS_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const skipHotkeysIntroRef = useRef(skipHotkeysIntro);
+  useEffect(() => {
+    skipHotkeysIntroRef.current = skipHotkeysIntro;
+  }, [skipHotkeysIntro]);
+
+  const handleToggleSkipHotkeysIntro = useCallback((val: boolean) => {
+    setSkipHotkeysIntro(val);
+    skipHotkeysIntroRef.current = val;
+    try {
+      localStorage.setItem(SKIP_HOTKEYS_STORAGE_KEY, val ? 'true' : 'false');
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
+
+  const handleCloseHotkeysModal = useCallback(() => {
+    setShowHotkeysModal(false);
+    setIsMidMatchHotkeys(false);
+    engineRef.current?.setIntroFrozen(false);
+  }, []);
+
+  const handleOpenHotkeysModal = useCallback(() => {
+    setIsMidMatchHotkeys(true);
+    setShowHotkeysModal(true);
+    if (configRef.current.mode !== 'online') {
+      engineRef.current?.setIntroFrozen(true);
+    }
+  }, []);
+
   const clearQuickTimers = useCallback(() => {
     if (quickAutoStartTimerRef.current !== null) {
       window.clearTimeout(quickAutoStartTimerRef.current);
@@ -189,6 +230,15 @@ export default function App() {
     setRematchRequested(false);
     setOpponentRematchRequested(false);
     setDisconnectNotice(null);
+
+    const shouldShowIntro = !skipHotkeysIntroRef.current;
+    if (shouldShowIntro) {
+      setShowHotkeysModal(true);
+      setIsMidMatchHotkeys(false);
+    } else {
+      setShowHotkeysModal(false);
+    }
+
     setScreenState('playing');
     engineRef.current?.startNewMatch(next, false);
   }, [clearQuickTimers]);
@@ -393,6 +443,13 @@ export default function App() {
             setRematchRequested(false);
             setOpponentRematchRequested(false);
             setDisconnectNotice(null);
+            const shouldShowIntro = !skipHotkeysIntroRef.current;
+            if (shouldShowIntro) {
+              setShowHotkeysModal(true);
+              setIsMidMatchHotkeys(false);
+            } else {
+              setShowHotkeysModal(false);
+            }
             setScreenState('playing');
             engineRef.current?.startNewMatch(next, false);
             break;
@@ -520,6 +577,17 @@ export default function App() {
     setRematchRequested(false);
     setOpponentRematchRequested(false);
     setDisconnectNotice(null);
+
+    const shouldShowIntro = !skipHotkeysIntroRef.current;
+    if (shouldShowIntro) {
+      setShowHotkeysModal(true);
+      setIsMidMatchHotkeys(false);
+      engineRef.current?.setIntroFrozen(true);
+    } else {
+      setShowHotkeysModal(false);
+      engineRef.current?.setIntroFrozen(false);
+    }
+
     setScreenState('playing');
     engineRef.current?.startNewMatch(nextConfig, false);
   }, []);
@@ -645,8 +713,7 @@ export default function App() {
   const handleQuickPlayOnline = useCallback(() => {
     setMenuView('online');
     setOnlineTab('quick');
-    handleStartQuickMatch();
-  }, [handleStartQuickMatch]);
+  }, []);
 
   const handleHostOnline = useCallback(() => {
     clearQuickTimers();
@@ -768,6 +835,9 @@ export default function App() {
     setRematchRequested(false);
     setOpponentRematchRequested(false);
     setDisconnectNotice(null);
+    setShowHotkeysModal(false);
+    setIsMidMatchHotkeys(false);
+    engineRef.current?.setIntroFrozen(false);
 
     if (isOnline && !isLeavingMidMatch && p2pRef.current?.isConnected()) {
       p2pRef.current.send({ type: 'return_lobby' });
@@ -881,6 +951,7 @@ export default function App() {
         <TitleScreen
           config={config}
           hotkeys={hotkeys}
+          muted={muted}
           touchMode={touchMode}
           touchLayout={touchLayout}
           showTouchControls={showTouchControls}
@@ -897,6 +968,7 @@ export default function App() {
           onChangeJoinCode={setJoinCode}
           onChangeConfig={handleChangeConfig}
           onChangeHotkeys={handleChangeHotkeys}
+          onToggleMute={handleToggleMute}
           onChangeTouchMode={handleChangeTouchMode}
           onChangeTouchLayout={handleChangeTouchLayout}
           onResetTouchLayout={handleResetTouchLayout}
@@ -931,6 +1003,7 @@ export default function App() {
           onToggleMute={handleToggleMute}
           onPause={() => setScreenState('paused')}
           onRestart={handleRestart}
+          onShowHotkeys={handleOpenHotkeysModal}
         />
       )}
 
@@ -953,9 +1026,23 @@ export default function App() {
           onResume={handleResume}
           onRestart={handleRestart}
           onToggleTouchEdit={() => setIsEditingTouchLayout((cur) => !cur)}
+          onShowHotkeys={handleOpenHotkeysModal}
           onReturnTitle={handleReturnTitle}
         />
       )}
+
+      <HotkeysModal
+        isOpen={showHotkeysModal}
+        mode={config.mode}
+        config={config}
+        hotkeys={hotkeys}
+        gamepadCount={gamepadCount}
+        showTouchControls={showTouchControls}
+        dontShowAgain={skipHotkeysIntro}
+        onToggleDontShowAgain={handleToggleSkipHotkeysIntro}
+        onClose={handleCloseHotkeysModal}
+        isMidMatch={isMidMatchHotkeys}
+      />
 
       {screenState === 'gameover' && matchResult && !disconnectNotice && (
         <GameOverModal

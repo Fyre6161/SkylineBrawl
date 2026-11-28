@@ -53,6 +53,7 @@ export function createFighterRuntime(
     smokeTimer: 0,
     rangedHeat: 0,
     rangedDecayDelay: 0,
+    chillTimer: 0,
     kos: 0,
     deaths: 0,
     damageDealt: 0,
@@ -211,6 +212,7 @@ export function getAttackTotalDuration(spec: AttackSpec): number {
 export interface HitResolution {
   connected: boolean;
   blocked: boolean;
+  countered?: boolean;
   shieldBroken: boolean;
   knockbackMagnitude: number;
   launchVx: number;
@@ -229,7 +231,8 @@ export function applyHit(
   baseKnockback: number,
   knockbackGrowth: number,
   angleDeg: number,
-  hitstop: number
+  hitstop: number,
+  chillsTarget?: boolean
 ): HitResolution {
   const impactX = target.x;
   const impactY = target.y - target.spec.height * 0.52;
@@ -243,6 +246,30 @@ export function applyHit(
       launchVx: 0,
       launchVy: 0,
       hitstop: 0,
+      impactX,
+      impactY,
+    };
+  }
+
+  // Glacial Counter stance intercepts non-projectile melee attacks (or close hits) when active
+  if (
+    target.attack &&
+    target.attack.spec.isCounter &&
+    isAttackActive(target.attack) &&
+    !target.attack.hasHit
+  ) {
+    target.attack.hasHit = true;
+    target.invulnTimer = Math.max(target.invulnTimer, 0.28);
+    target.hitFlashTimer = 0.08;
+    return {
+      connected: true,
+      blocked: false,
+      countered: true,
+      shieldBroken: false,
+      knockbackMagnitude: 0,
+      launchVx: target.vx,
+      launchVy: target.vy,
+      hitstop: 0.08,
       impactX,
       impactY,
     };
@@ -288,6 +315,9 @@ export function applyHit(
   target.lastHitBySlot = attackerSlot;
   if (attacker) {
     attacker.damageDealt += damage;
+  }
+  if (chillsTarget) {
+    target.chillTimer = Math.max(target.chillTimer, 2.4);
   }
 
   // Super Armor: takes damage and hit flash, but refuses knockback & keeps attacking
@@ -393,6 +423,7 @@ export function respawnFighter(fighter: FighterRuntime, stage: StageSpec): void 
   fighter.respawnTimer = 1.35;
   fighter.rangedHeat = 0;
   fighter.rangedDecayDelay = 0;
+  fighter.chillTimer = 0;
   fighter.lastHitBySlot = null;
   void stage;
 }
@@ -421,7 +452,8 @@ export function checkProjectileHit(
     proj.baseKnockback,
     proj.knockbackGrowth,
     proj.angleDeg,
-    0.04
+    0.04,
+    proj.chillsTarget
   );
 }
 
@@ -452,6 +484,7 @@ export function tryReflectProjectiles(
       proj.ownerSlot = reflector.slot;
       proj.vx = -proj.vx * 1.45;
       proj.vy = proj.vy !== 0 ? proj.vy * 0.85 : 0;
+      proj.originDir = proj.vx >= 0 ? 1 : -1;
       proj.damage = Math.round(proj.damage * 1.35);
       proj.life = 0;
       proj.color = reflector.spec.accentColor;
