@@ -11701,7 +11701,7 @@ function FighterCard({ fighter }) {
 		})]
 	});
 }
-function GameHud({ hud, muted, isOnline = false, touchActive = false, onToggleMute, onPause, onRestart }) {
+function GameHud({ hud, muted, isOnline = false, touchActive = false, onToggleMute, onPause, onRestart, onShowHotkeys }) {
 	const mins = Math.floor(hud.elapsedSeconds / 60);
 	const secs = String(hud.elapsedSeconds % 60).padStart(2, "0");
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -11738,6 +11738,43 @@ function GameHud({ hud, muted, isOnline = false, touchActive = false, onToggleMu
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2 pointer-events-auto shrink-0",
 							children: [
+								onShowHotkeys && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									tabIndex: -1,
+									"aria-label": "View Controls and Hotkeys Guide",
+									title: "Controls & Hotkeys",
+									onClick: (e) => {
+										e.currentTarget.blur();
+										onShowHotkeys();
+									},
+									className: "w-10 h-10 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/60 text-slate-100 hover:text-amber-300 flex items-center justify-center transition-colors cursor-pointer",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+										viewBox: "0 0 24 24",
+										className: "w-5 h-5",
+										fill: "none",
+										stroke: "currentColor",
+										strokeWidth: "2",
+										strokeLinecap: "round",
+										strokeLinejoin: "round",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+												x: "2",
+												y: "4",
+												width: "20",
+												height: "16",
+												rx: "2"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 8h.001" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M10 8h.001" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 8h.001" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M18 8h.001" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 12h.001" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 12h.001" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 12h.001" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M7 16h10" })
+										]
+									})
+								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									tabIndex: -1,
@@ -11851,14 +11888,14 @@ function GameHud({ hud, muted, isOnline = false, touchActive = false, onToggleMu
 	});
 }
 // src/components/StatusModal.tsx
-function PauseModal({ isOnline = false, controlSummary, showTouchEdit = false, isEditingTouch = false, onResume, onRestart, onToggleTouchEdit, onReturnTitle }) {
+function PauseModal({ isOnline = false, controlSummary, showTouchEdit = false, isEditingTouch = false, onResume, onRestart, onToggleTouchEdit, onShowHotkeys, onReturnTitle }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-20 flex items-center justify-center bg-slate-950/75 p-4",
+		className: "fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/75 p-4",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": isOnline ? "Online Match Menu" : "Match Paused",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5",
+			className: "my-auto w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "text-center",
@@ -11882,6 +11919,12 @@ function PauseModal({ isOnline = false, controlSummary, showTouchEdit = false, i
 							onClick: onResume,
 							className: "w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer",
 							children: "Resume Match"
+						}),
+						onShowHotkeys && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: onShowHotkeys,
+							className: "w-full py-2 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-amber-500/40 transition-colors cursor-pointer flex items-center justify-center gap-1.5",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "⌨ View Controls & Hotkeys Guide" })
 						}),
 						showTouchEdit && onToggleTouchEdit && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
@@ -11912,12 +11955,12 @@ function GameOverModal({ result, isOnline = false, onlineRole, rematchRequested 
 	const p2Label = result.mode === "cpu" ? "CPU" : "P2";
 	const isGuest = isOnline && onlineRole === "guest";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-20 flex items-center justify-center bg-slate-950/78 p-4",
+		className: "fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/78 p-4",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Match Results",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-lg rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5",
+			className: "my-auto w-full max-w-lg rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "text-center",
@@ -12052,12 +12095,12 @@ function GameOverModal({ result, isOnline = false, onlineRole, rematchRequested 
 }
 function DisconnectModal({ message, onReturnLobby }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-30 flex items-center justify-center bg-slate-950/80 p-4",
+		className: "fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Connection Lost",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-4 text-center",
+			className: "my-auto w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-4 text-center",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 					className: "font-display text-3xl font-extrabold uppercase tracking-wide text-white",
@@ -13726,848 +13769,152 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 	const isConnected = onlineState.status === "connected";
 	const activeSummaryMode = menuView === "online" ? "online" : config.mode;
 	const isListening = (target) => listeningTarget !== null && listeningTarget.scope === target.scope && listeningTarget.action === target.action;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "fixed inset-0 z-10 flex flex-col justify-between p-4 sm:p-8 pointer-events-none",
-		children: [
-			menuView === "main" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col items-center text-center gap-3 sm:gap-4 pt-1 sm:pt-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-					viewBox: "0 0 460 112",
-					className: "w-[250px] sm:w-[400px] h-auto drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]",
-					role: "img",
-					"aria-label": "Skyline Brawl",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-							d: "M18 56 L42 18 L56 18 L38 56 L58 94 L44 94 Z",
-							fill: "#EF4444",
-							stroke: "#0B1120",
-							strokeWidth: "4",
-							strokeLinejoin: "round"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-							d: "M46 56 L70 18 L84 18 L66 56 L86 94 L72 94 Z",
-							fill: "#F59E0B",
-							stroke: "#0B1120",
-							strokeWidth: "4",
-							strokeLinejoin: "round"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
-							x: "100",
-							y: "60",
-							fill: "#F8FAFC",
-							stroke: "#0B1120",
-							strokeWidth: "8",
-							paintOrder: "stroke fill",
-							fontFamily: "'Barlow Condensed', sans-serif",
-							fontWeight: "800",
-							fontStyle: "italic",
-							fontSize: "56",
-							letterSpacing: "2",
-							children: "SKYLINE"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
-							x: "102",
-							y: "102",
-							fill: "#FBBF24",
-							stroke: "#0B1120",
-							strokeWidth: "7",
-							paintOrder: "stroke fill",
-							fontFamily: "'Barlow Condensed', sans-serif",
-							fontWeight: "800",
-							fontStyle: "italic",
-							fontSize: "44",
-							letterSpacing: "4",
-							children: "BRAWL"
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-					"aria-label": "Main menu",
-					className: "pointer-events-auto flex flex-col w-full max-w-[270px] gap-2",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							"data-start": "true",
-							onClick: (e) => {
-								e.currentTarget.blur();
-								openModeSetup("cpu");
-							},
-							className: "w-full py-2.5 px-6 rounded-lg bg-amber-500 hover:bg-amber-400 active:translate-y-0.5 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_5px_0_#92400E] transition-colors cursor-pointer whitespace-nowrap",
-							children: "Play vs CPU"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: (e) => {
-								e.currentTarget.blur();
-								onQuickPlayOnline();
-							},
-							className: "w-full py-2.5 px-6 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:translate-y-0.5 text-slate-950 font-display text-xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#065F46] transition-colors cursor-pointer whitespace-nowrap",
-							children: "Quick Play Online"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: (e) => {
-								e.currentTarget.blur();
-								openModeSetup("local");
-							},
-							className: "w-full py-2 px-6 rounded-lg bg-slate-900/92 hover:bg-slate-800 text-slate-100 font-display text-xl font-bold uppercase tracking-wide border border-slate-700 transition-colors cursor-pointer whitespace-nowrap",
-							children: "2P Local"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: (e) => {
-								e.currentTarget.blur();
-								openOnlineMenu();
-							},
-							className: "w-full py-2 px-6 rounded-lg bg-blue-600/95 hover:bg-blue-500 text-white font-display text-xl font-bold uppercase tracking-wide border border-blue-400/60 transition-colors cursor-pointer whitespace-nowrap",
-							children: "Online Rooms"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								setHotkeyScopeTab(config.mode === "local" ? "local" : "single");
-								onChangeMenuView("settings");
-							},
-							className: "w-full py-2 px-6 rounded-lg bg-slate-950/90 hover:bg-slate-900 text-slate-300 hover:text-white font-semibold text-sm border border-slate-800 transition-colors cursor-pointer whitespace-nowrap",
-							children: "Settings"
-						})
-					]
-				})]
-			}),
-			menuView === "setup" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				"aria-label": "Match setup",
-				className: "pointer-events-auto mx-auto my-auto w-full max-w-[470px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap",
-							children: config.mode === "local" ? "2P Local Setup" : "Play vs CPU"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => onChangeMenuView("main"),
-							className: "px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
-							children: "Back"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: `fixed inset-0 z-10 overflow-y-auto overflow-x-hidden ${menuView === "hud_editor" ? "pointer-events-none" : "pointer-events-auto"}`,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "min-h-full flex flex-col justify-between gap-4 p-4 sm:p-8",
+			children: [
+				menuView === "main" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col items-center text-center gap-3 sm:gap-4 pt-1 sm:pt-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+						viewBox: "0 0 460 112",
+						className: "w-[250px] sm:w-[400px] h-auto drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]",
+						role: "img",
+						"aria-label": "Skyline Brawl",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+								d: "M18 56 L42 18 L56 18 L38 56 L58 94 L44 94 Z",
+								fill: "#EF4444",
+								stroke: "#0B1120",
+								strokeWidth: "4",
+								strokeLinejoin: "round"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+								d: "M46 56 L70 18 L84 18 L66 56 L86 94 L72 94 Z",
+								fill: "#F59E0B",
+								stroke: "#0B1120",
+								strokeWidth: "4",
+								strokeLinejoin: "round"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
+								x: "100",
+								y: "60",
+								fill: "#F8FAFC",
+								stroke: "#0B1120",
+								strokeWidth: "8",
+								paintOrder: "stroke fill",
+								fontFamily: "'Barlow Condensed', sans-serif",
+								fontWeight: "800",
+								fontStyle: "italic",
+								fontSize: "56",
+								letterSpacing: "2",
+								children: "SKYLINE"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
+								x: "102",
+								y: "102",
+								fill: "#FBBF24",
+								stroke: "#0B1120",
+								strokeWidth: "7",
+								paintOrder: "stroke fill",
+								fontFamily: "'Barlow Condensed', sans-serif",
+								fontWeight: "800",
+								fontStyle: "italic",
+								fontSize: "44",
+								letterSpacing: "4",
+								children: "BRAWL"
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+						"aria-label": "Main menu",
+						className: "pointer-events-auto flex flex-col w-full max-w-[270px] gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => update({
-									mode: "cpu",
-									onlineRole: void 0
-								}),
-								className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${config.mode === "cpu" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:text-white"}`,
-								children: "1P vs CPU"
+								"data-start": "true",
+								onClick: (e) => {
+									e.currentTarget.blur();
+									openModeSetup("cpu");
+								},
+								className: "w-full py-2.5 px-6 rounded-lg bg-amber-500 hover:bg-amber-400 active:translate-y-0.5 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_5px_0_#92400E] transition-colors cursor-pointer whitespace-nowrap",
+								children: "Play vs CPU"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: (e) => {
+									e.currentTarget.blur();
+									onQuickPlayOnline();
+								},
+								className: "w-full py-2.5 px-6 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:translate-y-0.5 text-slate-950 font-display text-xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#065F46] transition-colors cursor-pointer whitespace-nowrap",
+								children: "Quick Play Online"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: (e) => {
+									e.currentTarget.blur();
+									openModeSetup("local");
+								},
+								className: "w-full py-2 px-6 rounded-lg bg-slate-900/92 hover:bg-slate-800 text-slate-100 font-display text-xl font-bold uppercase tracking-wide border border-slate-700 transition-colors cursor-pointer whitespace-nowrap",
+								children: "2P Local"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: (e) => {
+									e.currentTarget.blur();
+									openOnlineMenu();
+								},
+								className: "w-full py-2 px-6 rounded-lg bg-blue-600/95 hover:bg-blue-500 text-white font-display text-xl font-bold uppercase tracking-wide border border-blue-400/60 transition-colors cursor-pointer whitespace-nowrap",
+								children: "Online Rooms"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									setHotkeyScopeTab(config.mode === "local" ? "local" : "single");
+									onChangeMenuView("settings");
+								},
+								className: "w-full py-2 px-6 rounded-lg bg-slate-950/90 hover:bg-slate-900 text-slate-300 hover:text-white font-semibold text-sm border border-slate-800 transition-colors cursor-pointer whitespace-nowrap",
+								children: "Settings"
+							})
+						]
+					})]
+				}),
+				menuView === "setup" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					"aria-label": "Match setup",
+					className: "pointer-events-auto mx-auto my-auto w-full max-w-[470px] [@media(min-height:540px)]:max-h-[calc(100dvh-72px)] [@media(min-height:540px)]:overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap",
+								children: config.mode === "local" ? "2P Local Setup" : "Play vs CPU"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => update({
-									mode: "local",
-									onlineRole: void 0
-								}),
-								className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${config.mode === "local" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:text-white"}`,
-								children: "2P Local"
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-1.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs font-medium text-slate-400",
-								children: "Stocks"
-							}), [
-								2,
-								3,
-								5
-							].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								"aria-label": `${n} stocks`,
-								onClick: () => setStocks(n),
-								className: `w-8 h-8 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer ${config.stocks === n ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
-								children: n
-							}, n))]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-xs font-semibold text-red-400 mb-1.5",
-							children: "Player 1"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-col gap-1.5",
-							children: FIGHTER_LIST.map((f) => {
-								const selected = config.p1Fighter === f.id;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"aria-label": `Player 1 select ${f.name}`,
-									onClick: () => setP1(f.id),
-									className: `flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-red-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-										id: f.id,
-										className: "w-7 h-7 shrink-0"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-sm font-bold",
-										children: f.name
-									})]
-								}, `p1-${f.id}`);
-							})
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-xs font-semibold text-blue-400 mb-1.5",
-							children: config.mode === "cpu" ? "CPU Rival" : "Player 2"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-col gap-1.5",
-							children: FIGHTER_LIST.map((f) => {
-								const selected = config.p2Fighter === f.id;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"aria-label": `${config.mode === "cpu" ? "CPU" : "Player 2"} select ${f.name}`,
-									onClick: () => setP2(f.id),
-									className: `flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-blue-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-										id: f.id,
-										className: "w-7 h-7 shrink-0"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-sm font-bold",
-										children: f.name
-									})]
-								}, `p2-${f.id}`);
-							})
-						})] })]
-					}),
-					(() => {
-						const spec = FIGHTERS[config.p1Fighter];
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-3 rounded-lg bg-slate-900/90 border border-slate-800 flex flex-col gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-										id: spec.id,
-										className: "w-6 h-6 shrink-0"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs font-extrabold text-white tracking-wide uppercase",
-										children: spec.name
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[11px] text-slate-400 ml-2",
-										children: spec.archetype
-									})] })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-[11px] font-mono-tabular text-slate-400",
-									children: [
-										"Weight: ",
-										spec.weight.toFixed(2),
-										"x"
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between gap-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-amber-400 font-bold uppercase text-[10px]",
-												children: "Neutral"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-100 font-semibold truncate",
-												children: spec.attacks.neutralSpecial.name
-											})]
-										}), spec.attacks.neutralSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] text-slate-400 truncate",
-											children: spec.attacks.neutralSpecial.shortDesc
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between gap-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-amber-400 font-bold uppercase text-[10px]",
-												children: "Side"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-100 font-semibold truncate",
-												children: spec.attacks.sideSpecial.name
-											})]
-										}), spec.attacks.sideSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] text-slate-400 truncate",
-											children: spec.attacks.sideSpecial.shortDesc
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between gap-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-amber-400 font-bold uppercase text-[10px]",
-												children: "Up"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-100 font-semibold truncate",
-												children: spec.attacks.upSpecial.name
-											})]
-										}), spec.attacks.upSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] text-slate-400 truncate",
-											children: spec.attacks.upSpecial.shortDesc
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between gap-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-amber-400 font-bold uppercase text-[10px]",
-												children: "Down"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-100 font-semibold truncate",
-												children: spec.attacks.downSpecial.name
-											})]
-										}), spec.attacks.downSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] text-slate-400 truncate",
-											children: spec.attacks.downSpecial.shortDesc
-										})]
-									})
-								]
-							})]
-						});
-					})(),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex items-center gap-1.5",
-							children: STAGE_LIST.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setStage(st.id),
-								className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${config.stage === st.id ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
-								children: st.name
-							}, st.id))
-						}), config.mode === "cpu" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex items-center gap-1",
-							children: [
-								["chill", "Chill"],
-								["standard", "Standard"],
-								["fierce", "Fierce"]
-							].map(([diff, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setDifficulty(diff),
-								className: `px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${config.difficulty === diff ? "bg-blue-500 text-white" : "bg-slate-900 text-slate-400 hover:text-slate-200"}`,
-								children: label
-							}, diff))
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						"data-start": "true",
-						onClick: (e) => {
-							e.currentTarget.blur();
-							onStartMatch();
-						},
-						className: "w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#92400E] transition-colors cursor-pointer",
-						children: "Start Match"
-					})
-				]
-			}),
-			menuView === "settings" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				"aria-label": "Settings",
-				className: "pointer-events-auto mx-auto my-auto w-full max-w-[470px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap",
-							children: "Settings"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								setListeningTarget(null);
-								onChangeMenuView("main");
-							},
-							className: "px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
-							children: "Back"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-xs font-semibold text-slate-200",
-							children: "Sound Effects"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							"aria-pressed": !muted,
-							onClick: onToggleMute,
-							className: `px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${!muted ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 border border-slate-700"}`,
-							children: muted ? "Muted" : "On"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col gap-2.5",
-						"aria-label": "Hotkey bindings",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => {
-											setListeningTarget(null);
-											setHotkeyScopeTab("single");
-										},
-										className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${hotkeyScopeTab === "single" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-										children: "1P / Online"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => {
-											setListeningTarget(null);
-											setHotkeyScopeTab("local");
-										},
-										className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${hotkeyScopeTab === "local" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-										children: "2P Local"
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => {
-										setListeningTarget(null);
-										onChangeHotkeys(createDefaultHotkeys());
-									},
-									className: "px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
-									children: "Reset Defaults"
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								"data-testid": "hotkey-status-hint",
-								className: `text-xs ${listeningTarget ? "text-amber-300 font-semibold" : "text-slate-400"}`,
-								children: listeningTarget ? listeningTarget.scope === "singleSecondary" ? "Press any key to bind (Esc cancels, Backspace clears)..." : "Press any key to bind (Esc cancels)..." : "Click a key button to rebind. Duplicate keys swap automatically."
-							}),
-							hotkeyScopeTab === "single" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-[1fr_92px_92px] gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Action" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-center",
-											children: "Primary"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-center",
-											children: "Alt"
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex flex-col gap-1",
-									children: HOTKEY_ACTION_LABELS.map(({ action, label }) => {
-										const primTarget = {
-											scope: "singlePrimary",
-											action
-										};
-										const altTarget = {
-											scope: "singleSecondary",
-											action
-										};
-										const primActive = isListening(primTarget);
-										const altActive = isListening(altTarget);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "grid grid-cols-[1fr_92px_92px] items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/75 border border-slate-800/80",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-semibold text-slate-200",
-													children: label
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													"aria-label": `${label} primary hotkey`,
-													onClick: () => setListeningTarget(primActive ? null : primTarget),
-													className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${primActive ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700"}`,
-													children: primActive ? "Press key..." : formatKeyCode(hotkeys.singlePrimary[action])
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													"aria-label": `${label} alternate hotkey`,
-													onClick: () => setListeningTarget(altActive ? null : altTarget),
-													className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${altActive ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-800"}`,
-													children: altActive ? "Press key..." : formatKeyCode(hotkeys.singleSecondary[action])
-												})
-											]
-										}, `hk-single-${action}`);
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between pt-1.5 border-t border-slate-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs font-medium text-slate-300",
-										children: "Tap Up to Jump"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										"aria-pressed": hotkeys.singleTapJump,
-										onClick: () => onChangeHotkeys({
-											...hotkeys,
-											singleTapJump: !hotkeys.singleTapJump
-										}),
-										className: `px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${hotkeys.singleTapJump ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 border border-slate-700"}`,
-										children: hotkeys.singleTapJump ? "ON" : "OFF"
-									})]
-								})
-							] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-[1fr_92px_92px] gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Action" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-center text-red-400",
-											children: "Player 1"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-center text-blue-400",
-											children: "Player 2"
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex flex-col gap-1",
-									children: HOTKEY_ACTION_LABELS.map(({ action, label }) => {
-										const p1Target = {
-											scope: "localP1",
-											action
-										};
-										const p2Target = {
-											scope: "localP2",
-											action
-										};
-										const p1Active = isListening(p1Target);
-										const p2Active = isListening(p2Target);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "grid grid-cols-[1fr_92px_92px] items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/75 border border-slate-800/80",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-semibold text-slate-200",
-													children: label
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													"aria-label": `P1 ${label} hotkey`,
-													onClick: () => setListeningTarget(p1Active ? null : p1Target),
-													className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${p1Active ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-red-500/40"}`,
-													children: p1Active ? "Press key..." : formatKeyCode(hotkeys.localP1[action])
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													"aria-label": `P2 ${label} hotkey`,
-													onClick: () => setListeningTarget(p2Active ? null : p2Target),
-													className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${p2Active ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-blue-500/40"}`,
-													children: p2Active ? "Press key..." : formatKeyCode(hotkeys.localP2[action])
-												})
-											]
-										}, `hk-local-${action}`);
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										"aria-pressed": hotkeys.localP1TapJump,
-										onClick: () => onChangeHotkeys({
-											...hotkeys,
-											localP1TapJump: !hotkeys.localP1TapJump
-										}),
-										className: `flex-1 py-1 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${hotkeys.localP1TapJump ? "bg-slate-800 border-red-500/50 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`,
-										children: ["P1 Tap Up Jump: ", hotkeys.localP1TapJump ? "ON" : "OFF"]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										"aria-pressed": hotkeys.localP2TapJump,
-										onClick: () => onChangeHotkeys({
-											...hotkeys,
-											localP2TapJump: !hotkeys.localP2TapJump
-										}),
-										className: `flex-1 py-1 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${hotkeys.localP2TapJump ? "bg-slate-800 border-blue-500/50 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`,
-										children: ["P2 Tap Up Jump: ", hotkeys.localP2TapJump ? "ON" : "OFF"]
-									})]
-								})
-							] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs font-medium text-slate-300",
-									children: "On-Screen Touch Pad"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex items-center gap-1 p-0.5 rounded-lg bg-slate-900 border border-slate-800",
-									children: [
-										["auto", "Auto"],
-										["on", "Always On"],
-										["off", "Off"]
-									].map(([modeVal, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										"aria-pressed": touchMode === modeVal,
-										onClick: () => onChangeTouchMode(modeVal),
-										className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${touchMode === modeVal ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"}`,
-										children: label
-									}, `touch-mode-${modeVal}`))
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-col gap-2 p-3 rounded-lg bg-slate-900/90 border border-slate-800",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xs font-bold text-slate-200 uppercase tracking-wider",
-										children: "Touch HUD Layout & Style"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-xs text-slate-300",
-											children: "Layout Preset"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "flex items-center gap-1 p-0.5 rounded bg-slate-950 border border-slate-800",
-											children: [
-												["standard", "Standard"],
-												["lefty", "Lefty Swap"],
-												["compact", "Compact"]
-											].map(([preset, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => onChangeTouchLayout({
-													...touchLayout,
-													layoutPreset: preset,
-													stickSide: preset === "lefty" ? "right" : "left"
-												}),
-												className: `px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${touchLayout.layoutPreset === preset ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-												children: label
-											}, `preset-${preset}`))
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "text-xs text-slate-300",
-											children: [
-												"Size / Scale (",
-												Math.round(touchLayout.scale * 100),
-												"%)"
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "range",
-											min: "0.75",
-											max: "1.35",
-											step: "0.05",
-											value: touchLayout.scale,
-											onChange: (e) => onChangeTouchLayout({
-												...touchLayout,
-												scale: parseFloat(e.target.value)
-											}),
-											className: "w-32 accent-amber-500 cursor-pointer"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "text-xs text-slate-300",
-											children: [
-												"Opacity (",
-												Math.round(touchLayout.opacity * 100),
-												"%)"
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "range",
-											min: "0.4",
-											max: "1.0",
-											step: "0.05",
-											value: touchLayout.opacity,
-											onChange: (e) => onChangeTouchLayout({
-												...touchLayout,
-												opacity: parseFloat(e.target.value)
-											}),
-											className: "w-32 accent-amber-500 cursor-pointer"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => onChangeMenuView("hud_editor"),
-										className: "w-full mt-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-display text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer shadow",
-										children: "Open Touch HUD Editor Page"
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-2 flex flex-col gap-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-[11px] font-semibold",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-slate-300 uppercase tracking-wider",
-										children: "Gamepad Support"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: gamepadCount > 0 ? "text-emerald-400" : "text-slate-400",
-										children: gamepadCount > 0 ? `${gamepadCount} Connected` : "Plug & Play"
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-400 leading-snug",
-									children: "Stick / D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB/Triggers Shield · Start Pause"
-								})]
-							})
-						]
-					})
-				]
-			}),
-			menuView === "online" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				"aria-label": "Online 1v1 Lobby",
-				className: "pointer-events-auto mx-auto my-auto w-full max-w-[460px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/95 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-4",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "font-display text-2xl font-extrabold uppercase tracking-wide text-white leading-none",
-							children: "Online 1v1"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-testid": "online-status-text",
-							className: `text-xs font-medium mt-1 ${onlineState.status === "connected" ? "text-emerald-400" : onlineTab === "quick" && quickMatchStatus === "error" || onlineState.status === "error" || onlineState.status === "disconnected" ? "text-rose-400" : onlineTab === "quick" && (quickMatchStatus === "searching" || quickMatchStatus === "matched") ? "text-amber-300" : "text-slate-400"}`,
-							children: getStatusText(onlineState, onlineTab, quickMatchStatus, quickMatchError)
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								onLeaveOnline();
-								onChangeMenuView("main");
-							},
-							className: "px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
-							children: "Back"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => {
-									if (onlineTab !== "quick") onLeaveOnline();
-									onChangeOnlineTab("quick");
-								},
-								className: `py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer ${onlineTab === "quick" ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"}`,
-								children: "Quick Match"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => {
-									onCancelQuickMatch();
-									onChangeOnlineTab("host");
-									if (onlineState.role !== "host" || onlineState.status === "idle" || onlineState.status === "error" || onlineState.status === "disconnected") onHostOnline();
-								},
-								className: `py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer ${onlineTab === "host" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-								children: "Create Room"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => {
-									onCancelQuickMatch();
-									onChangeOnlineTab("join");
-									if (onlineState.role === "host") onLeaveOnline();
-								},
-								className: `py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer ${onlineTab === "join" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-								children: "Join Room"
-							})
-						]
-					}),
-					onlineTab === "quick" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3.5 flex items-center justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-3 h-3 rounded-full shrink-0 ${quickMatchStatus === "matched" || isConnected ? "bg-emerald-400" : quickMatchStatus === "searching" ? "bg-amber-400 animate-pulse" : quickMatchStatus === "error" ? "bg-rose-500" : "bg-slate-600"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-sm font-bold text-white",
-									children: quickMatchStatus === "matched" ? "Opponent Found!" : quickMatchStatus === "searching" ? "Finding Opponent..." : quickMatchStatus === "error" ? "Matchmaking Interrupted" : "1v1 Quick Matchmaking"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs text-slate-400 mt-0.5",
-									children: quickMatchStatus === "matched" ? `Room ${onlineState.roomCode} · Launching match automatically` : `${STAGES[config.stage].name} · ${config.stocks} Stocks`
-								})] })]
-							}), quickMatchStatus === "matched" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-slate-950 border border-slate-800",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-									id: onlineState.role === "host" ? config.p2Fighter : config.p1Fighter,
-									className: "w-6 h-6 shrink-0"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs font-bold text-slate-200",
-									children: FIGHTERS[onlineState.role === "host" ? config.p2Fighter : config.p1Fighter].name
-								})]
+								onClick: () => onChangeMenuView("main"),
+								className: "px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
+								children: "Back"
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-xs font-semibold text-slate-300 mb-2",
-								children: "Your Fighter"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "grid grid-cols-5 gap-1.5 sm:gap-2",
-								children: FIGHTER_LIST.map((f) => {
-									const selected = quickFighter === f.id;
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
-										"aria-label": `Quick match select ${f.name}`,
-										onClick: () => onChangeQuickFighter(f.id),
-										className: `flex flex-col items-center gap-1.5 p-2.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${selected ? "bg-slate-800 border-emerald-400 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-											id: f.id,
-											className: "w-9 h-9"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-sm font-bold",
-											children: f.name
-										})]
-									}, `qm-${f.id}`);
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mt-2 p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 grid grid-cols-2 gap-1.5 text-[11px]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-amber-400 font-bold text-[10px]",
-											children: "N"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-200 truncate",
-											children: FIGHTERS[quickFighter].attacks.neutralSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.neutralSpecial.name
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-amber-400 font-bold text-[10px]",
-											children: "SIDE"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-200 truncate",
-											children: FIGHTERS[quickFighter].attacks.sideSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.sideSpecial.name
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-amber-400 font-bold text-[10px]",
-											children: "UP"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-200 truncate",
-											children: FIGHTERS[quickFighter].attacks.upSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.upSpecial.name
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-amber-400 font-bold text-[10px]",
-											children: "DOWN"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-200 truncate",
-											children: FIGHTERS[quickFighter].attacks.downSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.downSpecial.name
-										})]
-									})
-								]
-							})
-						] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex items-center gap-1.5",
-								children: STAGE_LIST.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
-									disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
-									onClick: () => setStage(st.id),
-									className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${config.stage === st.id ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
-									children: st.name
-								}, `qm-st-${st.id}`))
+									onClick: () => update({
+										mode: "cpu",
+										onlineRole: void 0
+									}),
+									className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${config.mode === "cpu" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:text-white"}`,
+									children: "1P vs CPU"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => update({
+										mode: "local",
+										onlineRole: void 0
+									}),
+									className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${config.mode === "local" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:text-white"}`,
+									children: "2P Local"
+								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-1.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -14579,68 +13926,25 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 									5
 								].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
-									disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
+									"aria-label": `${n} stocks`,
 									onClick: () => setStocks(n),
-									className: `w-7 h-7 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${config.stocks === n ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
+									className: `w-8 h-8 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer ${config.stocks === n ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
 									children: n
-								}, `qm-stk-${n}`))]
+								}, n))]
 							})]
-						}),
-						quickMatchStatus === "searching" || quickMatchStatus === "matched" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onCancelQuickMatch,
-							className: "w-full py-3 rounded-lg bg-slate-800 hover:bg-rose-950/90 text-slate-200 hover:text-rose-200 border border-slate-700 hover:border-rose-700 font-display text-2xl font-extrabold uppercase tracking-wide transition-colors cursor-pointer",
-							children: "Cancel Search"
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => onStartQuickMatch(),
-							className: "w-full py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#065F46] transition-colors cursor-pointer",
-							children: "Find Match"
-						})
-					] }) : onlineTab === "host" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-[11px] uppercase tracking-wider text-slate-400 font-semibold",
-								children: "Room Code"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-testid": "host-room-code",
-								className: "font-mono-tabular text-2xl font-extrabold tracking-widest text-amber-400 leading-tight",
-								children: onlineState.roomCode || "......"
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									disabled: !onlineState.roomCode,
-									onClick: () => copyText(onlineState.roomCode, "code"),
-									className: "px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-semibold text-slate-200 border border-slate-700 transition-colors cursor-pointer",
-									children: copiedType === "code" ? "Copied!" : "Copy Code"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									disabled: !onlineState.roomCode,
-									onClick: () => copyText(buildRoomInviteUrl(window.location.href, onlineState.roomCode), "link"),
-									className: "px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-xs font-semibold text-white transition-colors cursor-pointer",
-									children: copiedType === "link" ? "Link Copied!" : "Copy Invite Link"
-								})]
-							})]
-						}),
-						(onlineState.status === "error" || onlineState.status === "disconnected") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onHostOnline,
-							className: "w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition-colors cursor-pointer",
-							children: "Open New Room"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "grid grid-cols-2 gap-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "text-xs font-semibold text-red-400 mb-1.5",
-								children: "Your Fighter (P1)"
+								children: "Player 1"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "flex flex-col gap-1.5",
 								children: FIGHTER_LIST.map((f) => {
 									const selected = config.p1Fighter === f.id;
 									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
+										"aria-label": `Player 1 select ${f.name}`,
 										onClick: () => setP1(f.id),
 										className: `flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-red-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
@@ -14650,130 +13954,19 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 											className: "text-sm font-bold",
 											children: f.name
 										})]
-									}, `host-p1-${f.id}`);
+									}, `p1-${f.id}`);
 								})
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "text-xs font-semibold text-blue-400 mb-1.5",
-								children: "Opponent (P2)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
-								children: isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-										id: config.p2Fighter,
-										className: "w-11 h-11"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-sm font-bold text-white",
-										children: FIGHTERS[config.p2Fighter].name
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `text-[11px] font-bold uppercase tracking-wider ${onlineState.guestReady ? "text-emerald-400" : "text-amber-300"}`,
-										children: onlineState.guestReady ? "Ready" : "Picking Fighter"
-									})
-								] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs text-slate-400 leading-relaxed",
-									children: "Share the code or invite link with a friend to connect."
-								})
-							})] })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex items-center gap-1.5",
-								children: STAGE_LIST.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setStage(st.id),
-									className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${config.stage === st.id ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
-									children: st.name
-								}, `host-st-${st.id}`))
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs font-medium text-slate-400",
-									children: "Stocks"
-								}), [
-									2,
-									3,
-									5
-								].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setStocks(n),
-									className: `w-7 h-7 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer ${config.stocks === n ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
-									children: n
-								}, `host-stk-${n}`))]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							disabled: !isConnected,
-							onClick: onStartOnlineMatch,
-							className: "w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#92400E] disabled:shadow-none transition-colors cursor-pointer disabled:cursor-not-allowed",
-							children: isConnected ? "Start Online Match" : "Waiting for Opponent..."
-						})
-					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-							onSubmit: (e) => {
-								e.preventDefault();
-								if (isValidRoomCode(joinCode)) onJoinOnline(joinCode);
-							},
-							className: "flex items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								"aria-label": "Room code",
-								placeholder: "Enter room code",
-								value: joinCode,
-								maxLength: 8,
-								onChange: (e) => onChangeJoinCode(normalizeRoomCode(e.target.value)),
-								className: "flex-1 px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none font-mono-tabular text-lg font-bold tracking-widest text-white uppercase placeholder:text-slate-500 placeholder:tracking-normal placeholder:font-sans placeholder:text-sm"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "submit",
-								disabled: !isValidRoomCode(joinCode) || onlineState.status === "connecting",
-								className: "px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-display text-lg font-bold uppercase tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed",
-								children: onlineState.status === "connecting" ? "Joining..." : "Connect"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-xs font-semibold text-red-400 mb-1.5",
-								children: "Host (P1)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
-								children: isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-										id: config.p1Fighter,
-										className: "w-11 h-11"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-sm font-bold text-white",
-										children: FIGHTERS[config.p1Fighter].name
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] text-slate-400",
-										children: [
-											STAGES[config.stage].name,
-											" · ",
-											config.stocks,
-											" Stocks"
-										]
-									})
-								] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs text-slate-400 leading-relaxed",
-									children: "Enter the host's room code to join their lobby."
-								})
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-xs font-semibold text-blue-400 mb-1.5",
-								children: "Your Fighter (P2)"
+								children: config.mode === "cpu" ? "CPU Rival" : "Player 2"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "flex flex-col gap-1.5",
 								children: FIGHTER_LIST.map((f) => {
 									const selected = config.p2Fighter === f.id;
 									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
-										onClick: () => {
-											setP2(f.id);
-											onGuestChoice(f.id, onlineState.guestReady);
-										},
+										"aria-label": `${config.mode === "cpu" ? "CPU" : "Player 2"} select ${f.name}`,
+										onClick: () => setP2(f.id),
 										className: `flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-blue-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
 											id: f.id,
@@ -14782,133 +13975,986 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 											className: "text-sm font-bold",
 											children: f.name
 										})]
-									}, `guest-p2-${f.id}`);
+									}, `p2-${f.id}`);
 								})
 							})] })]
 						}),
+						(() => {
+							const spec = FIGHTERS[config.p1Fighter];
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3 rounded-lg bg-slate-900/90 border border-slate-800 flex flex-col gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: spec.id,
+											className: "w-6 h-6 shrink-0"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-extrabold text-white tracking-wide uppercase",
+											children: spec.name
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[11px] text-slate-400 ml-2",
+											children: spec.archetype
+										})] })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-[11px] font-mono-tabular text-slate-400",
+										children: [
+											"Weight: ",
+											spec.weight.toFixed(2),
+											"x"
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-amber-400 font-bold uppercase text-[10px]",
+													children: "Neutral"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-100 font-semibold truncate",
+													children: spec.attacks.neutralSpecial.name
+												})]
+											}), spec.attacks.neutralSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[10px] text-slate-400 truncate",
+												children: spec.attacks.neutralSpecial.shortDesc
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-amber-400 font-bold uppercase text-[10px]",
+													children: "Side"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-100 font-semibold truncate",
+													children: spec.attacks.sideSpecial.name
+												})]
+											}), spec.attacks.sideSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[10px] text-slate-400 truncate",
+												children: spec.attacks.sideSpecial.shortDesc
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-amber-400 font-bold uppercase text-[10px]",
+													children: "Up"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-100 font-semibold truncate",
+													children: spec.attacks.upSpecial.name
+												})]
+											}), spec.attacks.upSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[10px] text-slate-400 truncate",
+												children: spec.attacks.upSpecial.shortDesc
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "bg-slate-950/70 rounded px-2 py-1.5 border border-slate-800 flex flex-col",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-amber-400 font-bold uppercase text-[10px]",
+													children: "Down"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-100 font-semibold truncate",
+													children: spec.attacks.downSpecial.name
+												})]
+											}), spec.attacks.downSpecial.shortDesc && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[10px] text-slate-400 truncate",
+												children: spec.attacks.downSpecial.shortDesc
+											})]
+										})
+									]
+								})]
+							});
+						})(),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center gap-1.5",
+								children: STAGE_LIST.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setStage(st.id),
+									className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${config.stage === st.id ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
+									children: st.name
+								}, st.id))
+							}), config.mode === "cpu" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center gap-1",
+								children: [
+									["chill", "Chill"],
+									["standard", "Standard"],
+									["fierce", "Fierce"]
+								].map(([diff, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setDifficulty(diff),
+									className: `px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${config.difficulty === diff ? "bg-blue-500 text-white" : "bg-slate-900 text-slate-400 hover:text-slate-200"}`,
+									children: label
+								}, diff))
+							})]
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
-							disabled: !isConnected,
-							onClick: () => onGuestChoice(config.p2Fighter, !onlineState.guestReady),
-							className: `w-full py-3 rounded-lg font-display text-2xl font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed ${!isConnected ? "bg-slate-800 text-slate-500" : onlineState.guestReady ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-amber-500 hover:bg-amber-400 text-slate-950"}`,
-							children: !isConnected ? "Connect to Ready Up" : onlineState.guestReady ? "Ready! Waiting for Host..." : "Ready Up"
+							"data-start": "true",
+							onClick: (e) => {
+								e.currentTarget.blur();
+								onStartMatch();
+							},
+							className: "w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#92400E] transition-colors cursor-pointer",
+							children: "Start Match"
 						})
-					] })
-				]
-			}),
-			menuView === "hud_editor" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				"aria-label": "Touch HUD Editor",
-				className: "pointer-events-auto mx-auto my-auto w-full max-w-[500px] max-h-[calc(100dvh-64px)] overflow-y-auto rounded-2xl bg-slate-950/96 border-2 border-amber-500/70 p-5 sm:p-6 shadow-2xl flex flex-col gap-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "font-display text-2xl font-extrabold uppercase tracking-wide text-amber-400",
-						children: "Touch HUD Editor"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-slate-300 mt-0.5",
-						children: "Drag any touch button or joystick directly on the screen to reposition it."
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => onChangeMenuView("settings"),
-						className: "px-4 py-2 rounded-lg text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 transition-colors cursor-pointer shadow whitespace-nowrap",
-						children: "Save & Exit"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col gap-3 p-3.5 rounded-xl bg-slate-900 border border-slate-800",
+					]
+				}),
+				menuView === "settings" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					"aria-label": "Settings",
+					className: "pointer-events-auto mx-auto my-auto w-full max-w-[470px] [@media(min-height:540px)]:max-h-[calc(100dvh-72px)] [@media(min-height:540px)]:overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs font-bold text-slate-200",
-								children: "Layout Preset"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex items-center gap-1 p-0.5 rounded bg-slate-950 border border-slate-800",
-								children: [
-									["standard", "Standard"],
-									["lefty", "Lefty Swap"],
-									["compact", "Compact"]
-								].map(([preset, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => onChangeTouchLayout({
-										...touchLayout,
-										layoutPreset: preset,
-										stickSide: preset === "lefty" ? "right" : "left"
-									}),
-									className: `px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${touchLayout.layoutPreset === preset ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
-									children: label
-								}, `editor-preset-${preset}`))
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-xs font-medium text-slate-300",
-								children: [
-									"Size Scale (",
-									Math.round(touchLayout.scale * 100),
-									"%)"
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "range",
-								min: "0.75",
-								max: "1.35",
-								step: "0.05",
-								value: touchLayout.scale,
-								onChange: (e) => onChangeTouchLayout({
-									...touchLayout,
-									scale: parseFloat(e.target.value)
-								}),
-								className: "w-36 accent-amber-500 cursor-pointer"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-xs font-medium text-slate-300",
-								children: [
-									"Opacity (",
-									Math.round(touchLayout.opacity * 100),
-									"%)"
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "range",
-								min: "0.4",
-								max: "1.0",
-								step: "0.05",
-								value: touchLayout.opacity,
-								onChange: (e) => onChangeTouchLayout({
-									...touchLayout,
-									opacity: parseFloat(e.target.value)
-								}),
-								className: "w-36 accent-amber-500 cursor-pointer"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 pt-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: onResetTouchLayout,
-								className: "flex-1 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold uppercase tracking-wider border border-slate-700 transition-colors cursor-pointer",
-								children: "Reset Default Positions"
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap",
+								children: "Settings"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => onChangeMenuView("settings"),
-								className: "flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow",
-								children: "Save Layout"
+								onClick: () => {
+									setListeningTarget(null);
+									onChangeMenuView("main");
+								},
+								className: "px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
+								children: "Back"
 							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-semibold text-slate-200",
+								children: "Sound Effects"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"aria-pressed": !muted,
+								onClick: onToggleMute,
+								className: `px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${!muted ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 border border-slate-700"}`,
+								children: muted ? "Muted" : "On"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col gap-2.5",
+							"aria-label": "Hotkey bindings",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												setListeningTarget(null);
+												setHotkeyScopeTab("single");
+											},
+											className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${hotkeyScopeTab === "single" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+											children: "1P / Online"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												setListeningTarget(null);
+												setHotkeyScopeTab("local");
+											},
+											className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${hotkeyScopeTab === "local" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+											children: "2P Local"
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setListeningTarget(null);
+											onChangeHotkeys(createDefaultHotkeys());
+										},
+										className: "px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
+										children: "Reset Defaults"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									"data-testid": "hotkey-status-hint",
+									className: `text-xs ${listeningTarget ? "text-amber-300 font-semibold" : "text-slate-400"}`,
+									children: listeningTarget ? listeningTarget.scope === "singleSecondary" ? "Press any key to bind (Esc cancels, Backspace clears)..." : "Press any key to bind (Esc cancels)..." : "Click a key button to rebind. Duplicate keys swap automatically."
+								}),
+								hotkeyScopeTab === "single" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-[1fr_92px_92px] gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Action" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-center",
+												children: "Primary"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-center",
+												children: "Alt"
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex flex-col gap-1",
+										children: HOTKEY_ACTION_LABELS.map(({ action, label }) => {
+											const primTarget = {
+												scope: "singlePrimary",
+												action
+											};
+											const altTarget = {
+												scope: "singleSecondary",
+												action
+											};
+											const primActive = isListening(primTarget);
+											const altActive = isListening(altTarget);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "grid grid-cols-[1fr_92px_92px] items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/75 border border-slate-800/80",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-semibold text-slate-200",
+														children: label
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														"aria-label": `${label} primary hotkey`,
+														onClick: () => setListeningTarget(primActive ? null : primTarget),
+														className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${primActive ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700"}`,
+														children: primActive ? "Press key..." : formatKeyCode(hotkeys.singlePrimary[action])
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														"aria-label": `${label} alternate hotkey`,
+														onClick: () => setListeningTarget(altActive ? null : altTarget),
+														className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${altActive ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-800"}`,
+														children: altActive ? "Press key..." : formatKeyCode(hotkeys.singleSecondary[action])
+													})
+												]
+											}, `hk-single-${action}`);
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between pt-1.5 border-t border-slate-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-medium text-slate-300",
+											children: "Tap Up to Jump"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											"aria-pressed": hotkeys.singleTapJump,
+											onClick: () => onChangeHotkeys({
+												...hotkeys,
+												singleTapJump: !hotkeys.singleTapJump
+											}),
+											className: `px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${hotkeys.singleTapJump ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 border border-slate-700"}`,
+											children: hotkeys.singleTapJump ? "ON" : "OFF"
+										})]
+									})
+								] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-[1fr_92px_92px] gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Action" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-center text-red-400",
+												children: "Player 1"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-center text-blue-400",
+												children: "Player 2"
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex flex-col gap-1",
+										children: HOTKEY_ACTION_LABELS.map(({ action, label }) => {
+											const p1Target = {
+												scope: "localP1",
+												action
+											};
+											const p2Target = {
+												scope: "localP2",
+												action
+											};
+											const p1Active = isListening(p1Target);
+											const p2Active = isListening(p2Target);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "grid grid-cols-[1fr_92px_92px] items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/75 border border-slate-800/80",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-semibold text-slate-200",
+														children: label
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														"aria-label": `P1 ${label} hotkey`,
+														onClick: () => setListeningTarget(p1Active ? null : p1Target),
+														className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${p1Active ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-red-500/40"}`,
+														children: p1Active ? "Press key..." : formatKeyCode(hotkeys.localP1[action])
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														"aria-label": `P2 ${label} hotkey`,
+														onClick: () => setListeningTarget(p2Active ? null : p2Target),
+														className: `py-1 px-2 rounded text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${p2Active ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-800 hover:bg-slate-700 text-slate-100 border-blue-500/40"}`,
+														children: p2Active ? "Press key..." : formatKeyCode(hotkeys.localP2[action])
+													})
+												]
+											}, `hk-local-${action}`);
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											"aria-pressed": hotkeys.localP1TapJump,
+											onClick: () => onChangeHotkeys({
+												...hotkeys,
+												localP1TapJump: !hotkeys.localP1TapJump
+											}),
+											className: `flex-1 py-1 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${hotkeys.localP1TapJump ? "bg-slate-800 border-red-500/50 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`,
+											children: ["P1 Tap Up Jump: ", hotkeys.localP1TapJump ? "ON" : "OFF"]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											"aria-pressed": hotkeys.localP2TapJump,
+											onClick: () => onChangeHotkeys({
+												...hotkeys,
+												localP2TapJump: !hotkeys.localP2TapJump
+											}),
+											className: `flex-1 py-1 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${hotkeys.localP2TapJump ? "bg-slate-800 border-blue-500/50 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`,
+											children: ["P2 Tap Up Jump: ", hotkeys.localP2TapJump ? "ON" : "OFF"]
+										})]
+									})
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-medium text-slate-300",
+										children: "On-Screen Touch Pad"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex items-center gap-1 p-0.5 rounded-lg bg-slate-900 border border-slate-800",
+										children: [
+											["auto", "Auto"],
+											["on", "Always On"],
+											["off", "Off"]
+										].map(([modeVal, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											"aria-pressed": touchMode === modeVal,
+											onClick: () => onChangeTouchMode(modeVal),
+											className: `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${touchMode === modeVal ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"}`,
+											children: label
+										}, `touch-mode-${modeVal}`))
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col gap-2 p-3 rounded-lg bg-slate-900/90 border border-slate-800",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-slate-200 uppercase tracking-wider",
+											children: "Touch HUD Layout & Style"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs text-slate-300",
+												children: "Layout Preset"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "flex items-center gap-1 p-0.5 rounded bg-slate-950 border border-slate-800",
+												children: [
+													["standard", "Standard"],
+													["lefty", "Lefty Swap"],
+													["compact", "Compact"]
+												].map(([preset, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => onChangeTouchLayout({
+														...touchLayout,
+														layoutPreset: preset,
+														stickSide: preset === "lefty" ? "right" : "left"
+													}),
+													className: `px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${touchLayout.layoutPreset === preset ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+													children: label
+												}, `preset-${preset}`))
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-xs text-slate-300",
+												children: [
+													"Size / Scale (",
+													Math.round(touchLayout.scale * 100),
+													"%)"
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "range",
+												min: "0.75",
+												max: "1.35",
+												step: "0.05",
+												value: touchLayout.scale,
+												onChange: (e) => onChangeTouchLayout({
+													...touchLayout,
+													scale: parseFloat(e.target.value)
+												}),
+												className: "w-32 accent-amber-500 cursor-pointer"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-xs text-slate-300",
+												children: [
+													"Opacity (",
+													Math.round(touchLayout.opacity * 100),
+													"%)"
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "range",
+												min: "0.4",
+												max: "1.0",
+												step: "0.05",
+												value: touchLayout.opacity,
+												onChange: (e) => onChangeTouchLayout({
+													...touchLayout,
+													opacity: parseFloat(e.target.value)
+												}),
+												className: "w-32 accent-amber-500 cursor-pointer"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => onChangeMenuView("hud_editor"),
+											className: "w-full mt-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-display text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer shadow",
+											children: "Open Touch HUD Editor Page"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-2 flex flex-col gap-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between text-[11px] font-semibold",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-300 uppercase tracking-wider",
+											children: "Gamepad Support"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: gamepadCount > 0 ? "text-emerald-400" : "text-slate-400",
+											children: gamepadCount > 0 ? `${gamepadCount} Connected` : "Plug & Play"
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-slate-400 leading-snug",
+										children: "Stick / D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB/Triggers Shield · Start Pause"
+									})]
+								})
+							]
 						})
 					]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "w-full text-center text-xs sm:text-sm text-slate-300/90 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]",
-				children: showTouchControls && gamepadCount === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Touch Pad: Left Stick Move · ATK Attack · SPC Special · JMP Jump · SHD Shield" }) : gamepadCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-					"Gamepad",
-					gamepadCount > 1 ? ` (${gamepadCount})` : "",
-					": Stick/D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB Shield · Start Pause"
-				] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatControlSummary(hotkeys, activeSummaryMode) })
-			})
-		]
+				}),
+				menuView === "online" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					"aria-label": "Online 1v1 Lobby",
+					className: "pointer-events-auto mx-auto my-auto w-full max-w-[460px] [@media(min-height:540px)]:max-h-[calc(100dvh-72px)] [@media(min-height:540px)]:overflow-y-auto rounded-xl bg-slate-950/95 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "font-display text-2xl font-extrabold uppercase tracking-wide text-white leading-none",
+								children: "Online 1v1"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								"data-testid": "online-status-text",
+								className: `text-xs font-medium mt-1 ${onlineState.status === "connected" ? "text-emerald-400" : onlineTab === "quick" && quickMatchStatus === "error" || onlineState.status === "error" || onlineState.status === "disconnected" ? "text-rose-400" : onlineTab === "quick" && (quickMatchStatus === "searching" || quickMatchStatus === "matched") ? "text-amber-300" : "text-slate-400"}`,
+								children: getStatusText(onlineState, onlineTab, quickMatchStatus, quickMatchError)
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									onLeaveOnline();
+									onChangeMenuView("main");
+								},
+								className: "px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer",
+								children: "Back"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										if (onlineTab !== "quick") onLeaveOnline();
+										onChangeOnlineTab("quick");
+									},
+									className: `py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer ${onlineTab === "quick" ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"}`,
+									children: "Quick Match"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										onCancelQuickMatch();
+										onChangeOnlineTab("host");
+										if (onlineState.role !== "host" || onlineState.status === "idle" || onlineState.status === "error" || onlineState.status === "disconnected") onHostOnline();
+									},
+									className: `py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer ${onlineTab === "host" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+									children: "Create Room"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										onCancelQuickMatch();
+										onChangeOnlineTab("join");
+										if (onlineState.role === "host") onLeaveOnline();
+									},
+									className: `py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer ${onlineTab === "join" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+									children: "Join Room"
+								})
+							]
+						}),
+						onlineTab === "quick" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3.5 flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-3 h-3 rounded-full shrink-0 ${quickMatchStatus === "matched" || isConnected ? "bg-emerald-400" : quickMatchStatus === "searching" ? "bg-amber-400 animate-pulse" : quickMatchStatus === "error" ? "bg-rose-500" : "bg-slate-600"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-sm font-bold text-white",
+										children: quickMatchStatus === "matched" ? "Opponent Found!" : quickMatchStatus === "searching" ? "Finding Opponent..." : quickMatchStatus === "error" ? "Matchmaking Interrupted" : "1v1 Quick Matchmaking"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs text-slate-400 mt-0.5",
+										children: quickMatchStatus === "matched" ? `Room ${onlineState.roomCode} · Launching match automatically` : `${STAGES[config.stage].name} · ${config.stocks} Stocks`
+									})] })]
+								}), quickMatchStatus === "matched" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-slate-950 border border-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+										id: onlineState.role === "host" ? config.p2Fighter : config.p1Fighter,
+										className: "w-6 h-6 shrink-0"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-bold text-slate-200",
+										children: FIGHTERS[onlineState.role === "host" ? config.p2Fighter : config.p1Fighter].name
+									})]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-xs font-semibold text-slate-300 mb-2",
+									children: "Your Fighter"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-2",
+									children: FIGHTER_LIST.map((f) => {
+										const selected = quickFighter === f.id;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
+											"aria-label": `Quick match select ${f.name}`,
+											onClick: () => onChangeQuickFighter(f.id),
+											className: `flex flex-col items-center gap-1.5 p-2.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${selected ? "bg-slate-800 border-emerald-400 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+												id: f.id,
+												className: "w-9 h-9"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-sm font-bold",
+												children: f.name
+											})]
+										}, `qm-${f.id}`);
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-2 p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 grid grid-cols-2 gap-1.5 text-[11px]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400 font-bold text-[10px]",
+												children: "N"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-200 truncate",
+												children: FIGHTERS[quickFighter].attacks.neutralSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.neutralSpecial.name
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400 font-bold text-[10px]",
+												children: "SIDE"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-200 truncate",
+												children: FIGHTERS[quickFighter].attacks.sideSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.sideSpecial.name
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400 font-bold text-[10px]",
+												children: "UP"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-200 truncate",
+												children: FIGHTERS[quickFighter].attacks.upSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.upSpecial.name
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400 font-bold text-[10px]",
+												children: "DOWN"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-200 truncate",
+												children: FIGHTERS[quickFighter].attacks.downSpecial.shortDesc ?? FIGHTERS[quickFighter].attacks.downSpecial.name
+											})]
+										})
+									]
+								})
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex items-center gap-1.5",
+									children: STAGE_LIST.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
+										onClick: () => setStage(st.id),
+										className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${config.stage === st.id ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
+										children: st.name
+									}, `qm-st-${st.id}`))
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-medium text-slate-400",
+										children: "Stocks"
+									}), [
+										2,
+										3,
+										5
+									].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: quickMatchStatus === "searching" || quickMatchStatus === "matched",
+										onClick: () => setStocks(n),
+										className: `w-7 h-7 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${config.stocks === n ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
+										children: n
+									}, `qm-stk-${n}`))]
+								})]
+							}),
+							quickMatchStatus === "searching" || quickMatchStatus === "matched" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: onCancelQuickMatch,
+								className: "w-full py-3 rounded-lg bg-slate-800 hover:bg-rose-950/90 text-slate-200 hover:text-rose-200 border border-slate-700 hover:border-rose-700 font-display text-2xl font-extrabold uppercase tracking-wide transition-colors cursor-pointer",
+								children: "Cancel Search"
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onStartQuickMatch(),
+								className: "w-full py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#065F46] transition-colors cursor-pointer",
+								children: "Find Match"
+							})
+						] }) : onlineTab === "host" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[11px] uppercase tracking-wider text-slate-400 font-semibold",
+									children: "Room Code"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									"data-testid": "host-room-code",
+									className: "font-mono-tabular text-2xl font-extrabold tracking-widest text-amber-400 leading-tight",
+									children: onlineState.roomCode || "......"
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: !onlineState.roomCode,
+										onClick: () => copyText(onlineState.roomCode, "code"),
+										className: "px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-semibold text-slate-200 border border-slate-700 transition-colors cursor-pointer",
+										children: copiedType === "code" ? "Copied!" : "Copy Code"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: !onlineState.roomCode,
+										onClick: () => copyText(buildRoomInviteUrl(window.location.href, onlineState.roomCode), "link"),
+										className: "px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-xs font-semibold text-white transition-colors cursor-pointer",
+										children: copiedType === "link" ? "Link Copied!" : "Copy Invite Link"
+									})]
+								})]
+							}),
+							(onlineState.status === "error" || onlineState.status === "disconnected") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: onHostOnline,
+								className: "w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition-colors cursor-pointer",
+								children: "Open New Room"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-xs font-semibold text-red-400 mb-1.5",
+									children: "Your Fighter (P1)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-col gap-1.5",
+									children: FIGHTER_LIST.map((f) => {
+										const selected = config.p1Fighter === f.id;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => setP1(f.id),
+											className: `flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-red-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+												id: f.id,
+												className: "w-7 h-7 shrink-0"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-sm font-bold",
+												children: f.name
+											})]
+										}, `host-p1-${f.id}`);
+									})
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-xs font-semibold text-blue-400 mb-1.5",
+									children: "Opponent (P2)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
+									children: isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: config.p2Fighter,
+											className: "w-11 h-11"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-sm font-bold text-white",
+											children: FIGHTERS[config.p2Fighter].name
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `text-[11px] font-bold uppercase tracking-wider ${onlineState.guestReady ? "text-emerald-400" : "text-amber-300"}`,
+											children: onlineState.guestReady ? "Ready" : "Picking Fighter"
+										})
+									] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs text-slate-400 leading-relaxed",
+										children: "Share the code or invite link with a friend to connect."
+									})
+								})] })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex items-center gap-1.5",
+									children: STAGE_LIST.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setStage(st.id),
+										className: `px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${config.stage === st.id ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
+										children: st.name
+									}, `host-st-${st.id}`))
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-medium text-slate-400",
+										children: "Stocks"
+									}), [
+										2,
+										3,
+										5
+									].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setStocks(n),
+										className: `w-7 h-7 rounded-md text-xs font-bold tabular-nums transition-colors cursor-pointer ${config.stocks === n ? "bg-slate-100 text-slate-950" : "bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800"}`,
+										children: n
+									}, `host-stk-${n}`))]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: !isConnected,
+								onClick: onStartOnlineMatch,
+								className: "w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#92400E] disabled:shadow-none transition-colors cursor-pointer disabled:cursor-not-allowed",
+								children: isConnected ? "Start Online Match" : "Waiting for Opponent..."
+							})
+						] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+								onSubmit: (e) => {
+									e.preventDefault();
+									if (isValidRoomCode(joinCode)) onJoinOnline(joinCode);
+								},
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									"aria-label": "Room code",
+									placeholder: "Enter room code",
+									value: joinCode,
+									maxLength: 8,
+									onChange: (e) => onChangeJoinCode(normalizeRoomCode(e.target.value)),
+									className: "flex-1 px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none font-mono-tabular text-lg font-bold tracking-widest text-white uppercase placeholder:text-slate-500 placeholder:tracking-normal placeholder:font-sans placeholder:text-sm"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "submit",
+									disabled: !isValidRoomCode(joinCode) || onlineState.status === "connecting",
+									className: "px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-display text-lg font-bold uppercase tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed",
+									children: onlineState.status === "connecting" ? "Joining..." : "Connect"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-xs font-semibold text-red-400 mb-1.5",
+									children: "Host (P1)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
+									children: isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: config.p1Fighter,
+											className: "w-11 h-11"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-sm font-bold text-white",
+											children: FIGHTERS[config.p1Fighter].name
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] text-slate-400",
+											children: [
+												STAGES[config.stage].name,
+												" · ",
+												config.stocks,
+												" Stocks"
+											]
+										})
+									] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs text-slate-400 leading-relaxed",
+										children: "Enter the host's room code to join their lobby."
+									})
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-xs font-semibold text-blue-400 mb-1.5",
+									children: "Your Fighter (P2)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-col gap-1.5",
+									children: FIGHTER_LIST.map((f) => {
+										const selected = config.p2Fighter === f.id;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => {
+												setP2(f.id);
+												onGuestChoice(f.id, onlineState.guestReady);
+											},
+											className: `flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-blue-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+												id: f.id,
+												className: "w-7 h-7 shrink-0"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-sm font-bold",
+												children: f.name
+											})]
+										}, `guest-p2-${f.id}`);
+									})
+								})] })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: !isConnected,
+								onClick: () => onGuestChoice(config.p2Fighter, !onlineState.guestReady),
+								className: `w-full py-3 rounded-lg font-display text-2xl font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed ${!isConnected ? "bg-slate-800 text-slate-500" : onlineState.guestReady ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-amber-500 hover:bg-amber-400 text-slate-950"}`,
+								children: !isConnected ? "Connect to Ready Up" : onlineState.guestReady ? "Ready! Waiting for Host..." : "Ready Up"
+							})
+						] })
+					]
+				}),
+				menuView === "hud_editor" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					"aria-label": "Touch HUD Editor",
+					className: "pointer-events-auto mx-auto my-auto w-full max-w-[500px] max-h-[calc(100dvh-48px)] overflow-y-auto rounded-2xl bg-slate-950/96 border-2 border-amber-500/70 p-5 sm:p-6 shadow-2xl flex flex-col gap-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display text-2xl font-extrabold uppercase tracking-wide text-amber-400",
+							children: "Touch HUD Editor"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-slate-300 mt-0.5",
+							children: "Drag any touch button or joystick directly on the screen to reposition it."
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onChangeMenuView("settings"),
+							className: "px-4 py-2 rounded-lg text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 transition-colors cursor-pointer shadow whitespace-nowrap",
+							children: "Save & Exit"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col gap-3 p-3.5 rounded-xl bg-slate-900 border border-slate-800",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-bold text-slate-200",
+									children: "Layout Preset"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex items-center gap-1 p-0.5 rounded bg-slate-950 border border-slate-800",
+									children: [
+										["standard", "Standard"],
+										["lefty", "Lefty Swap"],
+										["compact", "Compact"]
+									].map(([preset, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onChangeTouchLayout({
+											...touchLayout,
+											layoutPreset: preset,
+											stickSide: preset === "lefty" ? "right" : "left"
+										}),
+										className: `px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${touchLayout.layoutPreset === preset ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
+										children: label
+									}, `editor-preset-${preset}`))
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-xs font-medium text-slate-300",
+									children: [
+										"Size Scale (",
+										Math.round(touchLayout.scale * 100),
+										"%)"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "range",
+									min: "0.75",
+									max: "1.35",
+									step: "0.05",
+									value: touchLayout.scale,
+									onChange: (e) => onChangeTouchLayout({
+										...touchLayout,
+										scale: parseFloat(e.target.value)
+									}),
+									className: "w-36 accent-amber-500 cursor-pointer"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-xs font-medium text-slate-300",
+									children: [
+										"Opacity (",
+										Math.round(touchLayout.opacity * 100),
+										"%)"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "range",
+									min: "0.4",
+									max: "1.0",
+									step: "0.05",
+									value: touchLayout.opacity,
+									onChange: (e) => onChangeTouchLayout({
+										...touchLayout,
+										opacity: parseFloat(e.target.value)
+									}),
+									className: "w-36 accent-amber-500 cursor-pointer"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2 pt-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: onResetTouchLayout,
+									className: "flex-1 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold uppercase tracking-wider border border-slate-700 transition-colors cursor-pointer",
+									children: "Reset Default Positions"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => onChangeMenuView("settings"),
+									className: "flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow",
+									children: "Save Layout"
+								})]
+							})
+						]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "w-full text-center text-xs sm:text-sm text-slate-300/90 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]",
+					children: showTouchControls && gamepadCount === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Touch Pad: Left Stick Move · ATK Attack · SPC Special · JMP Jump · SHD Shield" }) : gamepadCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+						"Gamepad",
+						gamepadCount > 1 ? ` (${gamepadCount})` : "",
+						": Stick/D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB Shield · Start Pause"
+					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatControlSummary(hotkeys, activeSummaryMode) })
+				})
+			]
+		})
 	});
 }
 // src/game/gamepad.ts
@@ -15639,6 +15685,844 @@ function TouchControls({ touchInput, layout, isEditing = false, onUpdateLayout, 
 		]
 	});
 }
+// src/components/HotkeysModal.tsx
+function KeyBadge({ label, alt }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "inline-flex items-center gap-1.5",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+			className: "inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-md bg-slate-800 border-b-2 border-slate-700 text-amber-300 font-mono text-xs font-bold shadow-sm select-none",
+			children: label
+		}), alt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "text-slate-500 text-xs",
+			children: "/"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+			className: "inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-md bg-slate-850 border-b-2 border-slate-750 text-slate-300 font-mono text-xs font-semibold shadow-sm select-none",
+			children: alt
+		})] })]
+	});
+}
+function HotkeysModal({ isOpen, mode, config, hotkeys, gamepadCount, showTouchControls, dontShowAgain, onToggleDontShowAgain, onClose, title = "HOW TO PLAY & HOTKEYS", isMidMatch = false }) {
+	const [activeTab, setActiveTab] = (0, import_react.useState)(() => {
+		if (showTouchControls && gamepadCount === 0) return "touch";
+		if (gamepadCount > 0) return "gamepad";
+		return "keyboard";
+	});
+	const p1Fighter = FIGHTERS[config.p1Fighter] ?? FIGHTERS.blaze;
+	const p2Fighter = FIGHTERS[config.p2Fighter] ?? FIGHTERS.gale;
+	const isLocal = mode === "local";
+	(0, import_react.useEffect)(() => {
+		if (!isOpen) return;
+		const handleKeyDown = (e) => {
+			if (e.target?.tagName === "INPUT") return;
+			if (e.code === "Enter" || e.code === "Space" || e.code === "Escape") {
+				e.preventDefault();
+				onClose();
+				return;
+			}
+			const p1Atk = hotkeys.singlePrimary.attack;
+			const localP1Atk = hotkeys.localP1.attack;
+			if (e.code === p1Atk || e.code === localP1Atk || e.code === "KeyJ" || e.code === "KeyF") {
+				e.preventDefault();
+				onClose();
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [
+		isOpen,
+		onClose,
+		hotkeys
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!isOpen) return;
+		const interval = window.setInterval(() => {
+			const pads = navigator.getGamepads?.() || [];
+			for (let i = 0; i < pads.length; i++) {
+				const p = pads[i];
+				if (!p) continue;
+				if (p.buttons[0]?.pressed || p.buttons[9]?.pressed) {
+					onClose();
+					break;
+				}
+			}
+		}, 100);
+		return () => window.clearInterval(interval);
+	}, [isOpen, onClose]);
+	if (!isOpen) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-50 flex items-start justify-center bg-slate-950/85 p-3 sm:p-5 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-150",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Controls and Hotkeys",
+		onClick: (e) => {
+			if (e.target === e.currentTarget) onClose();
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "relative w-full max-w-2xl rounded-2xl bg-slate-900 border-2 border-amber-500/80 shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex flex-col [@media(min-height:540px)]:max-h-[92dvh] [@media(min-height:540px)]:overflow-hidden my-auto",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative shrink-0 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-5 py-4 border-b border-slate-800 flex items-center justify-between",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 shrink-0",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+								viewBox: "0 0 24 24",
+								className: "w-6 h-6",
+								fill: "none",
+								stroke: "currentColor",
+								strokeWidth: "2",
+								strokeLinecap: "round",
+								strokeLinejoin: "round",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+										x: "2",
+										y: "4",
+										width: "20",
+										height: "16",
+										rx: "2"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 8h.001" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M10 8h.001" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 8h.001" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M18 8h.001" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 12h.001" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 12h.001" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 12h.001" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M7 16h10" })
+								]
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[11px] font-extrabold uppercase tracking-widest text-amber-400",
+								children: "Battle Controls"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700",
+								children: mode === "local" ? "2-Player Local" : mode === "cpu" ? "Player vs CPU" : "Online Room"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display text-2xl sm:text-3xl font-extrabold italic tracking-wide text-white leading-tight",
+							children: title
+						})] })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "Close hotkeys guide",
+						className: "w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+							viewBox: "0 0 24 24",
+							className: "w-5 h-5",
+							fill: "none",
+							stroke: "currentColor",
+							strokeWidth: "2.5",
+							strokeLinecap: "round",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+								x1: "18",
+								y1: "6",
+								x2: "6",
+								y2: "18"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+								x1: "6",
+								y1: "6",
+								x2: "18",
+								y2: "18"
+							})]
+						})
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "shrink-0 flex items-center border-b border-slate-800 bg-slate-950/60 px-4 pt-2.5 gap-2 overflow-x-auto text-xs font-bold",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setActiveTab("keyboard"),
+							className: `pb-2.5 px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeTab === "keyboard" ? "border-amber-400 text-amber-400" : "border-transparent text-slate-400 hover:text-slate-200"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "⌨ Keyboard" }), isLocal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300",
+								children: "2P"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setActiveTab("gamepad"),
+							className: `pb-2.5 px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeTab === "gamepad" ? "border-amber-400 text-amber-400" : "border-transparent text-slate-400 hover:text-slate-200"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "🎮 Gamepad" }), gamepadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/40",
+								children: [
+									"Connected (",
+									gamepadCount,
+									")"
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setActiveTab("touch"),
+							className: `pb-2.5 px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeTab === "touch" ? "border-amber-400 text-amber-400" : "border-transparent text-slate-400 hover:text-slate-200"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "📱 Touch HUD" }), showTouchControls && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "px-1.5 py-0.2 rounded text-[10px] bg-blue-500/20 text-blue-400",
+								children: "Active"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setActiveTab("fighters"),
+							className: `pb-2.5 px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeTab === "fighters" ? "border-amber-400 text-amber-400" : "border-transparent text-slate-400 hover:text-slate-200"}`,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "⚔ Fighter Specials" })
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 flex flex-col gap-4 text-slate-200 text-sm",
+					children: [
+						activeTab === "keyboard" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: isLocal ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-xl bg-slate-950/80 border border-red-500/60 p-3.5 flex flex-col gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between border-b border-red-500/30 pb-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: p1Fighter.id,
+											className: "w-6 h-6"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-bold text-red-400 uppercase text-xs tracking-wider",
+											children: [
+												"Player 1 (",
+												p1Fighter.name,
+												")"
+											]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] text-slate-400",
+										children: "Left Side"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col gap-2 text-xs",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400",
+												children: "Move Left / Right"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP1.left) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP1.right) })]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400",
+												children: "Aim Up / Jump"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP1.up) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400",
+												children: "Crouch / Drop Down"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP1.down) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 font-semibold text-white",
+												children: "Jump"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP1.jump) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 font-semibold text-amber-300",
+												children: "Normal Attack"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP1.attack) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 font-semibold text-cyan-300",
+												children: "Special Move"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP1.special) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 font-semibold text-emerald-300",
+												children: "Shield / Air Dodge"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP1.shield) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400/90 font-medium",
+												children: "Recovery Leap"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-slate-300 font-mono",
+												children: [
+													formatKeyCode(hotkeys.localP1.up),
+													" + ",
+													formatKeyCode(hotkeys.localP1.special)
+												]
+											})]
+										})
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-xl bg-slate-950/80 border border-blue-500/60 p-3.5 flex flex-col gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between border-b border-blue-500/30 pb-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: p2Fighter.id,
+											className: "w-6 h-6"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-bold text-blue-400 uppercase text-xs tracking-wider",
+											children: [
+												"Player 2 (",
+												p2Fighter.name,
+												")"
+											]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] text-slate-400",
+										children: "Right Side"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col gap-2 text-xs",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400",
+												children: "Move Left / Right"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP2.left) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP2.right) })]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400",
+												children: "Aim Up / Jump"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP2.up) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400",
+												children: "Crouch / Drop Down"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP2.down) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 font-semibold text-white",
+												children: "Jump"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP2.jump) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 font-semibold text-amber-300",
+												children: "Normal Attack"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP2.attack) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 font-semibold text-cyan-300",
+												children: "Special Move"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP2.special) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 font-semibold text-emerald-300",
+												children: "Shield / Air Dodge"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.localP2.shield) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-400/90 font-medium",
+												children: "Recovery Leap"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-slate-300 font-mono",
+												children: [
+													formatKeyCode(hotkeys.localP2.up),
+													" + ",
+													formatKeyCode(hotkeys.localP2.special)
+												]
+											})]
+										})
+									]
+								})]
+							})]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl bg-slate-950/70 border border-slate-800 p-3 flex flex-col justify-between gap-1.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-bold text-slate-400 uppercase tracking-wider",
+											children: "Movement & Direction"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs text-slate-300",
+												children: "Run Left / Right"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, {
+													label: formatKeyCode(hotkeys.singlePrimary.left),
+													alt: formatKeyCode(hotkeys.singleSecondary.left)
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, {
+													label: formatKeyCode(hotkeys.singlePrimary.right),
+													alt: formatKeyCode(hotkeys.singleSecondary.right)
+												})]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs text-slate-300",
+												children: "Crouch / Drop Platform"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, {
+												label: formatKeyCode(hotkeys.singlePrimary.down),
+												alt: formatKeyCode(hotkeys.singleSecondary.down)
+											})]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl bg-slate-950/70 border border-slate-800 p-3 flex flex-col justify-between gap-1.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-bold text-slate-400 uppercase tracking-wider",
+											children: "Jumping & Recovery"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs text-slate-300",
+												children: "Jump Button"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, { label: formatKeyCode(hotkeys.singlePrimary.jump) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs text-slate-300",
+												children: "Aim Up / Tap Jump"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, {
+												label: formatKeyCode(hotkeys.singlePrimary.up),
+												alt: formatKeyCode(hotkeys.singleSecondary.up)
+											})]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl bg-slate-950/70 border border-amber-500/30 p-3 flex flex-col justify-between gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-bold text-amber-400 uppercase tracking-wider",
+											children: "Normal Attack (Jab & Tilts)"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, {
+											label: formatKeyCode(hotkeys.singlePrimary.attack),
+											alt: formatKeyCode(hotkeys.singleSecondary.attack)
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-slate-400 leading-snug",
+										children: "Tap direction + Attack for Smash finishers. Use in air for Aerial tilts."
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl bg-slate-950/70 border border-cyan-500/30 p-3 flex flex-col justify-between gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-bold text-cyan-400 uppercase tracking-wider",
+											children: "Special Move"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, {
+											label: formatKeyCode(hotkeys.singlePrimary.special),
+											alt: formatKeyCode(hotkeys.singleSecondary.special)
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-slate-400 leading-snug",
+										children: "Each fighter has unique projectile or burst attacks. Up + Special for high recovery!"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl bg-slate-950/70 border border-emerald-500/30 p-3 flex flex-col justify-between gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-bold text-emerald-400 uppercase tracking-wider",
+											children: "Shield & Air Dodge"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, {
+											label: formatKeyCode(hotkeys.singlePrimary.shield),
+											alt: formatKeyCode(hotkeys.singleSecondary.shield)
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-slate-400 leading-snug",
+										children: "Hold on ground to block damage. Tap in mid-air to invincibly dodge through hits."
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl bg-slate-950/70 border border-slate-800 p-3 flex flex-col justify-between gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-bold text-slate-300 uppercase tracking-wider",
+											children: "Pause & Menu"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex items-center gap-1.5",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyBadge, {
+												label: "Esc",
+												alt: "P"
+											})
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-[11px] text-slate-400 leading-snug",
+										children: [
+											"Pause the match at any time or restart with ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+												className: "text-amber-300 font-mono",
+												children: "R"
+											}),
+											"."
+										]
+									})]
+								})
+							]
+						}) }),
+						activeTab === "gamepad" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-xl bg-slate-950/80 border border-slate-800 p-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between mb-3 border-b border-slate-800 pb-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-bold text-white text-sm",
+										children: "Standard Controller Mapping"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs text-amber-400 font-mono",
+										children: "Xbox / PlayStation / Nintendo layout"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "Move & Aim"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-amber-300",
+												children: "Left Stick / D-Pad"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "Normal Attack"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-amber-300",
+												children: "A / Cross button"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "Special Move"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-cyan-300",
+												children: "B / Circle button"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "Jump"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-white",
+												children: "X / Y / LB (Left Bumper)"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "Shield & Air Dodge"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-emerald-300",
+												children: "RB / LT / RT (Triggers)"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "Pause Match"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-slate-200",
+												children: "Start / Options button"
+											})]
+										})
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200 flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+									viewBox: "0 0 24 24",
+									className: "w-5 h-5 shrink-0 text-emerald-400",
+									fill: "none",
+									stroke: "currentColor",
+									strokeWidth: "2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+											cx: "12",
+											cy: "12",
+											r: "10"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 16v-4" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 8h.01" })
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Plug in any USB or Bluetooth gamepad! Skyline Brawl automatically handles hot-plugging and button calibration." })]
+							})]
+						}),
+						activeTab === "touch" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-xl bg-slate-950/80 border border-slate-800 p-4 flex flex-col gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between border-b border-slate-800 pb-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-bold text-white text-sm",
+										children: "On-Screen Mobile Touch HUD"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs text-blue-400",
+										children: "Zero-zoom touch controls"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "Left Virtual Joystick"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-white",
+												children: "Run, Aim, Crouch"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "ATK Button"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-amber-300",
+												children: "Normal Attack / Smash"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "SPC Button"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-cyan-300",
+												children: "Special Move / Recovery"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "JMP Button"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-blue-300",
+												children: "Jump / Double Jump"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "SHD Button"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-emerald-300",
+												children: "Shield & Air Dodge"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-300",
+												children: "High Recovery"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-amber-400",
+												children: "Stick UP + SPC"
+											})]
+										})
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-3 rounded-lg bg-blue-950/40 border border-blue-500/30 text-xs text-blue-200",
+								children: "You can customize button scale and drag positions in Title Screen Settings or from the Pause menu!"
+							})]
+						}),
+						activeTab === "fighters" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-3 rounded-lg bg-slate-950/70 border border-slate-800 text-xs text-slate-300",
+								children: "Every fighter features specialized special moves and recovery mechanics tailored to their combat archetype."
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-3.5 rounded-xl bg-slate-950/90 border-2 border-red-500/70 flex flex-col gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: p1Fighter.id,
+											className: "w-8 h-8"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-red-400",
+											children: "P1 Active Fighter"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-sm font-extrabold text-white",
+											children: [
+												p1Fighter.name,
+												" · ",
+												p1Fighter.archetype
+											]
+										})] })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs text-slate-300 space-y-1.5 pt-1 border-t border-slate-800",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-cyan-400",
+												children: "Neutral Special: "
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: p1Fighter.attacks.neutralSpecial.name })] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-amber-400",
+												children: "Up Special (Recovery): "
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: p1Fighter.attacks.upSpecial.name })] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] text-slate-400 italic",
+												children: p1Fighter.tagline
+											})
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-3.5 rounded-xl bg-slate-950/90 border-2 border-blue-500/70 flex flex-col gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: p2Fighter.id,
+											className: "w-8 h-8"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-blue-400",
+											children: mode === "cpu" ? "CPU Opponent" : "P2 Fighter"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-sm font-extrabold text-white",
+											children: [
+												p2Fighter.name,
+												" · ",
+												p2Fighter.archetype
+											]
+										})] })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs text-slate-300 space-y-1.5 pt-1 border-t border-slate-800",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-cyan-400",
+												children: "Neutral Special: "
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: p2Fighter.attacks.neutralSpecial.name })] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-bold text-amber-400",
+												children: "Up Special (Recovery): "
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: p2Fighter.attacks.upSpecial.name })] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] text-slate-400 italic",
+												children: p2Fighter.tagline
+											})
+										]
+									})]
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl bg-slate-950/50 border border-slate-800/80 p-3 text-xs flex flex-col gap-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-bold uppercase tracking-wider text-slate-400 text-[11px]",
+								children: "Pro Combat Tips"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-300 text-[11px] leading-relaxed",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2 rounded-lg bg-slate-900/60 border border-slate-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-bold text-amber-400",
+											children: "💥 Smash Finishers: "
+										}), "Flick a direction and tap Attack at the exact same moment for massive knockback."]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2 rounded-lg bg-slate-900/60 border border-slate-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-bold text-cyan-400",
+											children: "🚀 Ledge Recovery: "
+										}), "Save your double jump, then hold Up + Special to leap back onto the stage."]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2 rounded-lg bg-slate-900/60 border border-slate-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-bold text-emerald-400",
+											children: "🛡️ Air Dodging: "
+										}), "Press Shield while in the air to temporarily become invincible and dodge incoming smashes."]
+									})
+								]
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "shrink-0 bg-slate-950 px-5 py-3.5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "flex items-center gap-2 cursor-pointer select-none text-xs text-slate-400 hover:text-slate-200",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "checkbox",
+							checked: dontShowAgain,
+							onChange: (e) => onToggleDontShowAgain(e.target.checked),
+							className: "w-4 h-4 rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-amber-500 cursor-pointer"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Don't show automatically at start of match" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						autoFocus: true,
+						onClick: onClose,
+						className: "w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-display text-lg font-extrabold uppercase tracking-wide shadow-lg shadow-amber-500/25 transition-all transform active:scale-95 cursor-pointer flex items-center justify-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isMidMatch ? "Resume Match" : "FIGHT!" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-xs font-mono font-bold bg-slate-950/20 px-1.5 py-0.5 rounded",
+							children: "Enter / Space"
+						})]
+					})]
+				})
+			]
+		})
+	});
+}
 // src/game/audio.ts
 var SoundSynth = class {
 	constructor() {
@@ -15914,7 +16798,8 @@ function createCpuBrain() {
 		decisionTimer: .35,
 		attackCooldown: .9,
 		shieldTimer: 0,
-		desiredDir: 0
+		desiredDir: 0,
+		usedSideSpecialRecovery: false
 	};
 }
 function isPlatActive(p) {
@@ -15934,9 +16819,6 @@ function findNearestSolidPlatform(x, platforms) {
 	}
 	return best;
 }
-function isOverStagePlatform(x, stageOrPlatforms) {
-	return (Array.isArray(stageOrPlatforms) ? stageOrPlatforms : stageOrPlatforms.platforms).some((p) => !p.passThrough && isPlatActive(p) && x >= p.x + 16 && x <= p.x + p.width - 16);
-}
 function computeCpuInput(cpu, opponent, stage, difficulty, brain, dt, platformsOverride, activeHazard) {
 	const input = {
 		left: false,
@@ -15950,10 +16832,30 @@ function computeCpuInput(cpu, opponent, stage, difficulty, brain, dt, platformsO
 		shieldHeld: false,
 		dodgeJustPressed: false
 	};
-	if (cpu.respawnTimer > 0 || cpu.hitstunTimer > 0) return input;
+	if (cpu.respawnTimer > 0) return input;
+	if (cpu.hitstunTimer > 0) {
+		const stageCenterX = (stage.blastZones.left + stage.blastZones.right) * .5;
+		if (cpu.x < stageCenterX - 30) input.right = true;
+		else if (cpu.x > stageCenterX + 30) input.left = true;
+		const mainDeckY = (platformsOverride ?? stage.platforms)[0]?.y ?? 120;
+		if (cpu.vy > 40 || cpu.y > mainDeckY + 15) input.up = true;
+		else if (cpu.y < stage.blastZones.top + 140 && cpu.vy < -180) input.down = true;
+		return input;
+	}
+	if (cpu.grounded || cpu.ledgeGrab) brain.usedSideSpecialRecovery = false;
 	if (cpu.ledgeGrab) {
-		if (cpu.ledgeGrab.timer >= .2) {
-			if (Math.abs(opponent.x - cpu.x) < 110 && Math.abs(opponent.y - cpu.ledgeGrab.ledgeY) < 60 && Math.random() < .45) input.attackJustPressed = true;
+		brain.usedSideSpecialRecovery = false;
+		if (cpu.ledgeGrab.timer >= .18) {
+			const oppAtLedge = Math.abs(opponent.x - cpu.x) < 120 && Math.abs(opponent.y - cpu.ledgeGrab.ledgeY) < 70;
+			if (oppAtLedge && Boolean(opponent.attack)) {
+				if (Math.random() < .6) {
+					if (cpu.ledgeGrab.side === -1) input.right = true;
+					else input.left = true;
+				} else {
+					input.jumpJustPressed = true;
+					input.jumpHeld = true;
+				}
+			} else if (oppAtLedge && Math.random() < .45) input.attackJustPressed = true;
 			else if (opponent.y < cpu.ledgeGrab.ledgeY - 40 || Math.random() < .35) {
 				input.jumpJustPressed = true;
 				input.jumpHeld = true;
@@ -15971,27 +16873,65 @@ function computeCpuInput(cpu, opponent, stage, difficulty, brain, dt, platformsO
 	const nearestSolid = findNearestSolidPlatform(cpu.x, platforms);
 	const leftLedgeX = nearestSolid.x;
 	const rightLedgeX = nearestSolid.x + nearestSolid.width;
-	const targetLedgeX = Math.abs(cpu.x - leftLedgeX) <= Math.abs(cpu.x - rightLedgeX) ? leftLedgeX : rightLedgeX;
-	if (!isOverStagePlatform(cpu.x, platforms)) {
+	const hasSolidLandingBelow = platforms.some((p) => !p.passThrough && isPlatActive(p) && cpu.x >= p.x + 14 && cpu.x <= p.x + p.width - 14 && cpu.y <= p.y + 12);
+	const hasPassThroughLandingBelow = platforms.some((p) => p.passThrough && isPlatActive(p) && cpu.x >= p.x + 14 && cpu.x <= p.x + p.width - 14 && cpu.y <= p.y + 8);
+	const isSafeAirborne = (hasSolidLandingBelow || hasPassThroughLandingBelow) && cpu.y <= nearestSolid.y + 12;
+	if (!cpu.grounded && !isSafeAirborne) {
+		const isOffLeft = cpu.x < leftLedgeX;
+		const isOffRight = cpu.x > rightLedgeX;
+		const targetSide = isOffLeft ? -1 : isOffRight ? 1 : cpu.x < (leftLedgeX + rightLedgeX) * .5 ? -1 : 1;
+		const targetLedgeX = targetSide === -1 ? leftLedgeX : rightLedgeX;
+		const targetLedgeY = nearestSolid.y;
+		const sweetspotX = targetSide === -1 ? leftLedgeX - 18 : rightLedgeX + 18;
 		const horizDistToLedge = Math.abs(targetLedgeX - cpu.x);
-		if (cpu.x < targetLedgeX) input.right = true;
-		else input.left = true;
-		const belowDeck = cpu.y > nearestSolid.y + 18;
-		if (horizDistToLedge > 165 && cpu.y <= nearestSolid.y + 55 && cpu.y >= nearestSolid.y - 90 && !cpu.attack && cpu.jumpsRemaining <= 1) {
+		const belowDeck = cpu.y > targetLedgeY + 12;
+		if (belowDeck) {
+			if (cpu.x < sweetspotX) input.right = true;
+			else input.left = true;
+		} else {
+			const stageSideX = targetSide === -1 ? targetLedgeX + 35 : targetLedgeX - 35;
+			if (cpu.x < stageSideX) input.right = true;
+			else input.left = true;
+		}
+		if (horizDistToLedge > 165 && cpu.y <= targetLedgeY + 65 && cpu.y >= targetLedgeY - 110 && !cpu.attack && !brain.usedSideSpecialRecovery && cpu.jumpsRemaining <= 1) {
+			brain.usedSideSpecialRecovery = true;
 			input.specialJustPressed = true;
 			return input;
 		}
-		if (belowDeck) {
-			if (cpu.jumpsRemaining > 0 && cpu.vy > -60) {
+		if (cpu.jumpsRemaining > 0 && !cpu.attack) {
+			if (belowDeck) {
+				if (cpu.vy > -60 || cpu.y > targetLedgeY + 55) {
+					input.jumpJustPressed = true;
+					input.jumpHeld = true;
+					return input;
+				}
+			} else if (cpu.y > targetLedgeY - 45 && cpu.vy > 140 && horizDistToLedge > 40) {
 				input.jumpJustPressed = true;
 				input.jumpHeld = true;
-			} else if (!cpu.upSpecialUsed && cpu.vy > 80) {
-				input.up = true;
-				input.specialJustPressed = true;
+				return input;
 			}
-		} else if (cpu.y > nearestSolid.y - 40 && cpu.vy > 180 && cpu.jumpsRemaining > 0) {
-			input.jumpJustPressed = true;
-			input.jumpHeld = true;
+		}
+		if (!cpu.upSpecialUsed && !cpu.attack) {
+			const canJump = cpu.jumpsRemaining > 0;
+			const criticalDepth = cpu.y > targetLedgeY + 130 || cpu.y > stage.blastZones.bottom - 180;
+			if (!canJump || criticalDepth) {
+				const nearApexOrFalling = cpu.vy >= -45;
+				const lowAltitude = cpu.y > targetLedgeY + 28;
+				if (nearApexOrFalling || lowAltitude) {
+					input.up = true;
+					input.specialJustPressed = true;
+					if (cpu.x < targetLedgeX) input.right = true;
+					else input.left = true;
+					return input;
+				}
+			}
+		}
+		if (cpu.upSpecialUsed && cpu.jumpsRemaining === 0 && !cpu.attack && cpu.dodgeTimer <= 0 && belowDeck && cpu.y < targetLedgeY + 95 && horizDistToLedge < 105) {
+			input.dodgeJustPressed = true;
+			input.up = true;
+			if (cpu.x < targetLedgeX) input.right = true;
+			else input.left = true;
+			return input;
 		}
 		return input;
 	}
@@ -18446,6 +19386,7 @@ var GameEngine = class {
 		this.handlePointerDown = () => {
 			this.audio.unlock();
 		};
+		this.introFrozen = false;
 		this.loop = (now) => {
 			if (this.destroyed) return;
 			if (this.isPausedFreeze()) return;
@@ -18536,7 +19477,21 @@ var GameEngine = class {
 		this.hotkeys = cloneHotkeySettings(next);
 	}
 	isPausedFreeze() {
-		return this.screenState === "paused" && this.config.mode !== "online";
+		return (this.screenState === "paused" || this.introFrozen) && this.config.mode !== "online";
+	}
+	setIntroFrozen(frozen) {
+		if (this.introFrozen === frozen) return;
+		const wasFrozen = this.isPausedFreeze();
+		this.introFrozen = frozen;
+		const isNowFrozen = this.isPausedFreeze();
+		if (wasFrozen && !isNowFrozen && this.screenState === "playing") {
+			this.lastTime = performance.now();
+			this.clearInputs();
+			this.scheduleNextFrame(0);
+		} else if (!wasFrozen && isNowFrozen) {
+			this.clearInputs();
+			this.renderFrame();
+		}
 	}
 	setScreenState(next) {
 		const wasFrozen = this.screenState === "paused" && this.config.mode !== "online";
@@ -18599,16 +19554,16 @@ var GameEngine = class {
 		this.guestDodgeSeq = 0;
 		this.lastSentInputKey = "";
 		this.guestInputAccum = 0;
-		const wasFrozen = this.screenState === "paused" && this.config.mode !== "online";
+		const wasFrozen = this.isPausedFreeze();
 		this.clearInputs();
 		this.screenState = "playing";
 		this.canvas.focus();
 		this.lastHudKey = "";
 		this.emitHudSnapshot();
-		if (wasFrozen) {
+		if (wasFrozen && !this.isPausedFreeze()) {
 			this.lastTime = performance.now();
 			this.scheduleNextFrame(0);
-		}
+		} else if (this.isPausedFreeze()) this.renderFrame();
 	}
 	pushRemoteInput(payload) {
 		this.remoteInputTracker.pushRemote(payload);
@@ -24355,6 +25310,7 @@ var P2PTransport = class {
 	}
 };
 // src/App.tsx
+var SKIP_HOTKEYS_STORAGE_KEY = "skyline_brawl_skip_hotkeys_intro";
 var INITIAL_CONFIG = {
 	mode: "cpu",
 	p1Fighter: "blaze",
@@ -24443,6 +25399,36 @@ function App() {
 	const [rematchRequested, setRematchRequested] = (0, import_react.useState)(false);
 	const [opponentRematchRequested, setOpponentRematchRequested] = (0, import_react.useState)(false);
 	const [disconnectNotice, setDisconnectNotice] = (0, import_react.useState)(null);
+	const [showHotkeysModal, setShowHotkeysModal] = (0, import_react.useState)(false);
+	const [isMidMatchHotkeys, setIsMidMatchHotkeys] = (0, import_react.useState)(false);
+	const [skipHotkeysIntro, setSkipHotkeysIntro] = (0, import_react.useState)(() => {
+		try {
+			return localStorage.getItem(SKIP_HOTKEYS_STORAGE_KEY) === "true";
+		} catch {
+			return false;
+		}
+	});
+	const skipHotkeysIntroRef = (0, import_react.useRef)(skipHotkeysIntro);
+	(0, import_react.useEffect)(() => {
+		skipHotkeysIntroRef.current = skipHotkeysIntro;
+	}, [skipHotkeysIntro]);
+	const handleToggleSkipHotkeysIntro = (0, import_react.useCallback)((val) => {
+		setSkipHotkeysIntro(val);
+		skipHotkeysIntroRef.current = val;
+		try {
+			localStorage.setItem(SKIP_HOTKEYS_STORAGE_KEY, val ? "true" : "false");
+		} catch {}
+	}, []);
+	const handleCloseHotkeysModal = (0, import_react.useCallback)(() => {
+		setShowHotkeysModal(false);
+		setIsMidMatchHotkeys(false);
+		engineRef.current?.setIntroFrozen(false);
+	}, []);
+	const handleOpenHotkeysModal = (0, import_react.useCallback)(() => {
+		setIsMidMatchHotkeys(true);
+		setShowHotkeysModal(true);
+		if (configRef.current.mode !== "online") engineRef.current?.setIntroFrozen(true);
+	}, []);
 	const clearQuickTimers = (0, import_react.useCallback)(() => {
 		if (quickAutoStartTimerRef.current !== null) {
 			window.clearTimeout(quickAutoStartTimerRef.current);
@@ -24479,6 +25465,10 @@ function App() {
 		setRematchRequested(false);
 		setOpponentRematchRequested(false);
 		setDisconnectNotice(null);
+		if (!skipHotkeysIntroRef.current) {
+			setShowHotkeysModal(true);
+			setIsMidMatchHotkeys(false);
+		} else setShowHotkeysModal(false);
 		setScreenState("playing");
 		engineRef.current?.startNewMatch(next, false);
 	}, [clearQuickTimers]);
@@ -24646,6 +25636,10 @@ function App() {
 						setRematchRequested(false);
 						setOpponentRematchRequested(false);
 						setDisconnectNotice(null);
+						if (!skipHotkeysIntroRef.current) {
+							setShowHotkeysModal(true);
+							setIsMidMatchHotkeys(false);
+						} else setShowHotkeysModal(false);
 						setScreenState("playing");
 						engineRef.current?.startNewMatch(next, false);
 						break;
@@ -24750,6 +25744,14 @@ function App() {
 		setRematchRequested(false);
 		setOpponentRematchRequested(false);
 		setDisconnectNotice(null);
+		if (!skipHotkeysIntroRef.current) {
+			setShowHotkeysModal(true);
+			setIsMidMatchHotkeys(false);
+			engineRef.current?.setIntroFrozen(true);
+		} else {
+			setShowHotkeysModal(false);
+			engineRef.current?.setIntroFrozen(false);
+		}
 		setScreenState("playing");
 		engineRef.current?.startNewMatch(nextConfig, false);
 	}, []);
@@ -24965,6 +25967,9 @@ function App() {
 		setRematchRequested(false);
 		setOpponentRematchRequested(false);
 		setDisconnectNotice(null);
+		setShowHotkeysModal(false);
+		setIsMidMatchHotkeys(false);
+		engineRef.current?.setIntroFrozen(false);
 		if (isOnline && !isLeavingMidMatch && p2pRef.current?.isConnected()) {
 			p2pRef.current.send({ type: "return_lobby" });
 			setOnlineTab(configRef.current.onlineRole === "host" ? "host" : "join");
@@ -25036,7 +26041,7 @@ function App() {
 	const showTouchControls = touchMode === "on" || touchMode === "auto" && touchDetected;
 	const pauseControlSummary = showTouchControls && gamepadCount === 0 ? "Touch Pad: Left Stick Move · ATK Attack · SPC Special · JMP Jump · SHD Shield" : gamepadCount > 0 ? "Gamepad: Stick/D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB/Triggers Shield · Start Pause" : formatControlSummary(hotkeys, config.mode);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-		className: "relative w-full h-full overflow-hidden bg-slate-950 touch-none select-none",
+		className: `relative w-full h-full overflow-hidden bg-slate-950 select-none ${screenState === "playing" && !showHotkeysModal ? "touch-none" : "touch-pan-y"}`,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				ref: mountRef,
@@ -25090,7 +26095,8 @@ function App() {
 				touchActive: showTouchControls,
 				onToggleMute: handleToggleMute,
 				onPause: () => setScreenState("paused"),
-				onRestart: handleRestart
+				onRestart: handleRestart,
+				onShowHotkeys: handleOpenHotkeysModal
 			}),
 			screenState === "playing" && showTouchControls && engineInstance && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TouchControls, {
 				touchInput: engineInstance.touchInput,
@@ -25107,7 +26113,20 @@ function App() {
 				onResume: handleResume,
 				onRestart: handleRestart,
 				onToggleTouchEdit: () => setIsEditingTouchLayout((cur) => !cur),
+				onShowHotkeys: handleOpenHotkeysModal,
 				onReturnTitle: handleReturnTitle
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HotkeysModal, {
+				isOpen: showHotkeysModal,
+				mode: config.mode,
+				config,
+				hotkeys,
+				gamepadCount,
+				showTouchControls,
+				dontShowAgain: skipHotkeysIntro,
+				onToggleDontShowAgain: handleToggleSkipHotkeysIntro,
+				onClose: handleCloseHotkeysModal,
+				isMidMatch: isMidMatchHotkeys
 			}),
 			screenState === "gameover" && matchResult && !disconnectNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GameOverModal, {
 				result: matchResult,

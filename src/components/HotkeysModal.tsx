@@ -113,7 +113,7 @@ export function HotkeysModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 sm:p-5 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/85 p-3 sm:p-5 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-label="Controls and Hotkeys"
@@ -121,9 +121,9 @@ export function HotkeysModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-2xl rounded-2xl bg-slate-900 border-2 border-amber-500/80 shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex flex-col max-h-[92vh] overflow-hidden my-auto">
+      <div className="relative w-full max-w-2xl rounded-2xl bg-slate-900 border-2 border-amber-500/80 shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex flex-col [@media(min-height:540px)]:max-h-[92dvh] [@media(min-height:540px)]:overflow-hidden my-auto">
         {/* Header Bar */}
-        <div className="relative bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="relative shrink-0 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 shrink-0">
               <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -167,7 +167,7 @@ export function HotkeysModal({
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center border-b border-slate-800 bg-slate-950/60 px-4 pt-2.5 gap-2 overflow-x-auto text-xs font-bold">
+        <div className="shrink-0 flex items-center border-b border-slate-800 bg-slate-950/60 px-4 pt-2.5 gap-2 overflow-x-auto text-xs font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('keyboard')}
@@ -233,7 +233,7 @@ export function HotkeysModal({
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-4 text-slate-200 text-sm">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 flex flex-col gap-4 text-slate-200 text-sm">
           {/* TAB 1: KEYBOARD */}
           {activeTab === 'keyboard' && (
             <>
@@ -646,7 +646,7 @@ export function HotkeysModal({
         </div>
 
         {/* Footer Bar */}
-        <div className="bg-slate-950 px-5 py-3.5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="shrink-0 bg-slate-950 px-5 py-3.5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
           <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-400 hover:text-slate-200">
             <input
               type="checkbox"

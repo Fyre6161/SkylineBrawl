@@ -942,8 +942,14 @@ export default function App() {
         ? 'Gamepad: Stick/D-Pad Move · A Attack · B Special · X/Y/LB Jump · RB/Triggers Shield · Start Pause'
         : formatControlSummary(hotkeys, config.mode);
 
+  const lockMainTouch = screenState === 'playing' && !showHotkeysModal;
+
   return (
-    <main className="relative w-full h-full overflow-hidden bg-slate-950 touch-none select-none">
+    <main
+      className={`relative w-full h-full overflow-hidden bg-slate-950 select-none ${
+        lockMainTouch ? 'touch-none' : 'touch-pan-y'
+      }`}
+    >
       {/* Isolated Canvas Mount */}
       <div ref={mountRef} className="fixed inset-0 touch-none select-none" />
 

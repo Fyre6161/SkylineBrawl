@@ -256,7 +256,12 @@ export function TitleScreen({
     listeningTarget.action === target.action;
 
   return (
-    <div className="fixed inset-0 z-10 flex flex-col justify-between p-4 sm:p-8 pointer-events-none">
+    <div
+      className={`fixed inset-0 z-10 overflow-y-auto overflow-x-hidden ${
+        menuView === 'hud_editor' ? 'pointer-events-none' : 'pointer-events-auto'
+      }`}
+    >
+      <div className="min-h-full flex flex-col justify-between gap-4 p-4 sm:p-8">
       {menuView === 'main' && (
         <div className="flex flex-col items-center text-center gap-3 sm:gap-4 pt-1 sm:pt-4">
           <svg
@@ -377,7 +382,7 @@ export function TitleScreen({
       {menuView === 'setup' && (
         <section
           aria-label="Match setup"
-          className="pointer-events-auto mx-auto my-auto w-full max-w-[470px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5"
+          className="pointer-events-auto mx-auto my-auto w-full max-w-[470px] [@media(min-height:540px)]:max-h-[calc(100dvh-72px)] [@media(min-height:540px)]:overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap">
@@ -619,7 +624,7 @@ export function TitleScreen({
       {menuView === 'settings' && (
         <section
           aria-label="Settings"
-          className="pointer-events-auto mx-auto my-auto w-full max-w-[470px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5"
+          className="pointer-events-auto mx-auto my-auto w-full max-w-[470px] [@media(min-height:540px)]:max-h-[calc(100dvh-72px)] [@media(min-height:540px)]:overflow-y-auto rounded-xl bg-slate-950/94 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white whitespace-nowrap">
@@ -997,7 +1002,7 @@ export function TitleScreen({
       {menuView === 'online' && (
         <section
           aria-label="Online 1v1 Lobby"
-          className="pointer-events-auto mx-auto my-auto w-full max-w-[460px] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-xl bg-slate-950/95 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-4"
+          className="pointer-events-auto mx-auto my-auto w-full max-w-[460px] [@media(min-height:540px)]:max-h-[calc(100dvh-72px)] [@media(min-height:540px)]:overflow-y-auto rounded-xl bg-slate-950/95 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-4"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -1138,7 +1143,7 @@ export function TitleScreen({
               {/* Fighter Select for Quick Play */}
               <div>
                 <div className="text-xs font-semibold text-slate-300 mb-2">Your Fighter</div>
-                <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-2">
                   {FIGHTER_LIST.map((f) => {
                     const selected = quickFighter === f.id;
                     return (
@@ -1492,7 +1497,7 @@ export function TitleScreen({
       {menuView === 'hud_editor' && (
         <section
           aria-label="Touch HUD Editor"
-          className="pointer-events-auto mx-auto my-auto w-full max-w-[500px] max-h-[calc(100dvh-64px)] overflow-y-auto rounded-2xl bg-slate-950/96 border-2 border-amber-500/70 p-5 sm:p-6 shadow-2xl flex flex-col gap-4"
+          className="pointer-events-auto mx-auto my-auto w-full max-w-[500px] max-h-[calc(100dvh-48px)] overflow-y-auto rounded-2xl bg-slate-950/96 border-2 border-amber-500/70 p-5 sm:p-6 shadow-2xl flex flex-col gap-4"
         >
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -1611,6 +1616,7 @@ export function TitleScreen({
           <span>{formatControlSummary(hotkeys, activeSummaryMode)}</span>
         )}
       </div>
+    </div>
     </div>
   );
 }

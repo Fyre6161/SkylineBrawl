@@ -26,12 +26,12 @@ export function PauseModal({
 }: PauseModalProps) {
   return (
     <div
-      className="fixed inset-0 z-20 flex items-center justify-center bg-slate-950/75 p-4"
+      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/75 p-4"
       role="dialog"
       aria-modal="true"
       aria-label={isOnline ? 'Online Match Menu' : 'Match Paused'}
     >
-      <div className="w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5">
+      <div className="my-auto w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5">
         <div className="text-center">
           <h2 className="font-display text-4xl font-extrabold italic tracking-wide text-white">
             {isOnline ? 'MATCH MENU' : 'PAUSED'}
@@ -126,12 +126,12 @@ export function GameOverModal({
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-center justify-center bg-slate-950/78 p-4"
+      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/78 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Match Results"
     >
-      <div className="w-full max-w-lg rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5">
+      <div className="my-auto w-full max-w-lg rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5">
         <div className="text-center">
           <div className="text-xs font-semibold uppercase tracking-widest text-amber-400">
             {result.stageName} · {result.durationSeconds}s
@@ -254,12 +254,12 @@ interface DisconnectModalProps {
 export function DisconnectModal({ message, onReturnLobby }: DisconnectModalProps) {
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/80 p-4"
+      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Connection Lost"
     >
-      <div className="w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-4 text-center">
+      <div className="my-auto w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-4 text-center">
         <h2 className="font-display text-3xl font-extrabold uppercase tracking-wide text-white">
           Connection Lost
         </h2>
