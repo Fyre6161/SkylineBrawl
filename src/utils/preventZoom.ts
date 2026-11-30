@@ -19,17 +19,46 @@ export function setupMobileZoomPrevention(): () => void {
     e.preventDefault();
   };
 
-  // 2. Prevent multi-touch touchmove (pinch to zoom)
-  const handleTouchMove = (e: TouchEvent) => {
-    if (e.touches && e.touches.length > 1) {
-      e.preventDefault();
+  // 2. Prevent multi-touch touchmove (pinch to zoom) and track scroll drag distance
+  let lastTouchEnd = 0;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchMoved = false;
+
+  const handleTouchStart = (e: TouchEvent) => {
+    if (e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchMoved = false;
+    } else {
+      touchMoved = true;
     }
   };
 
-  // 3. Prevent rapid double-tap to zoom while preserving intentional button clicks
-  let lastTouchEnd = 0;
+  const handleTouchMove = (e: TouchEvent) => {
+    if (e.touches && e.touches.length > 1) {
+      touchMoved = true;
+      e.preventDefault();
+      return;
+    }
+    if (e.touches && e.touches.length === 1 && !touchMoved) {
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (dx * dx + dy * dy > 64) {
+        touchMoved = true;
+      }
+    }
+  };
+
+  // 3. Prevent rapid double-tap to zoom while preserving intentional button clicks (ignore scroll gestures)
+
   const handleTouchEnd = (e: TouchEvent) => {
     const now = performance.now();
+    if (touchMoved) {
+      lastTouchEnd = 0;
+      touchMoved = false;
+      return;
+    }
     if (now - lastTouchEnd <= 300) {
       const target = e.target as HTMLElement | null;
       const isInput =
@@ -37,9 +66,9 @@ export function setupMobileZoomPrevention(): () => void {
 
       if (!isInput) {
         e.preventDefault();
-        // If clicking a real button or link, trigger click so button behavior remains responsive
+        // If clicking an enabled button or link, trigger click so button behavior remains responsive
         const clickable = target?.closest('button, a, [role="button"]') as HTMLElement | null;
-        if (clickable) {
+        if (clickable && !(clickable as HTMLButtonElement).disabled) {
           clickable.click();
         }
       }
@@ -81,6 +110,7 @@ export function setupMobileZoomPrevention(): () => void {
   docAny.addEventListener('gesturechange', preventGesture, { passive: false });
   docAny.addEventListener('gestureend', preventGesture, { passive: false });
 
+  document.addEventListener('touchstart', handleTouchStart, { passive: true });
   document.addEventListener('touchmove', handleTouchMove, { passive: false });
   document.addEventListener('touchend', handleTouchEnd, { passive: false });
   window.addEventListener('wheel', handleWheel, { passive: false });
@@ -92,6 +122,7 @@ export function setupMobileZoomPrevention(): () => void {
     docAny.removeEventListener('gesturestart', preventGesture);
     docAny.removeEventListener('gesturechange', preventGesture);
     docAny.removeEventListener('gestureend', preventGesture);
+    document.removeEventListener('touchstart', handleTouchStart);
     document.removeEventListener('touchmove', handleTouchMove);
     document.removeEventListener('touchend', handleTouchEnd);
     window.removeEventListener('wheel', handleWheel);

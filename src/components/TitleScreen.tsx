@@ -303,8 +303,24 @@ export function TitleScreen({
   const setStage = (stage: StageId) => update({ stage });
   const setStocks = (stocks: number) => update({ stocks });
   const setDifficulty = (difficulty: CpuDifficulty) => update({ difficulty });
-  const setP1 = (p1Fighter: FighterId) => update({ p1Fighter });
-  const setP2 = (p2Fighter: FighterId) => update({ p2Fighter });
+  const setP1 = (p1Fighter: FighterId) => {
+    if (config.fighters && config.fighters.length >= 2) {
+      const nextFighters = [...config.fighters];
+      nextFighters[0] = p1Fighter;
+      update({ p1Fighter, fighters: nextFighters });
+      return;
+    }
+    update({ p1Fighter });
+  };
+  const setP2 = (p2Fighter: FighterId) => {
+    if (config.fighters && config.fighters.length >= 2) {
+      const nextFighters = [...config.fighters];
+      nextFighters[1] = p2Fighter;
+      update({ p2Fighter, fighters: nextFighters });
+      return;
+    }
+    update({ p2Fighter });
+  };
 
   const isConnected = onlineState.status === 'connected';
   const activeSummaryMode: GameMode = menuView === 'online' ? 'online' : config.mode;
@@ -1469,26 +1485,33 @@ export function TitleScreen({
                 </button>
               )}
 
-              {/* Host Controls: Your Fighter + Multi-Player Roster */}
-              <div className="grid grid-cols-2 gap-3">
+              {/* Host Controls: Responsive Fighter Grid + Multi-Player Roster */}
+              <div className="flex flex-col gap-3">
                 <div>
-                  <div className="text-xs font-semibold text-red-400 mb-1.5">Your Fighter (P1)</div>
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="text-xs font-semibold text-red-400">Your Fighter (P1)</span>
+                    <span className="text-[11px] font-bold text-slate-300">
+                      {FIGHTERS[config.p1Fighter].name}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-2">
                     {FIGHTER_LIST.map((f) => {
                       const selected = config.p1Fighter === f.id;
                       return (
                         <button
                           key={`host-p1-${f.id}`}
                           type="button"
+                          aria-label={`Host select ${f.name}`}
+                          aria-pressed={selected}
                           onClick={() => setP1(f.id)}
-                          className={`flex items-center gap-2 p-1.5 sm:p-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                          className={`flex flex-col items-center justify-center gap-1 min-h-[58px] p-2 rounded-lg border text-center transition-colors cursor-pointer ${
                             selected
-                              ? 'bg-slate-800 border-red-500 text-white'
+                              ? 'bg-slate-800 border-red-500 ring-1 ring-red-500/60 text-white'
                               : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
                           }`}
                         >
-                          <FighterEmblem id={f.id} className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" />
-                          <span className="text-xs sm:text-sm font-bold">{f.name}</span>
+                          <FighterEmblem id={f.id} className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
+                          <span className="text-xs font-bold leading-none">{f.name}</span>
                         </button>
                       );
                     })}
@@ -1502,39 +1525,41 @@ export function TitleScreen({
                       : 'Opponent (P2)'}
                   </div>
                   {onlineState.chaosMode ? (
-                    <div className="flex flex-col gap-1.5">
-                      {onlineState.players.map((pl) => {
-                        const style = getLobbySlotStyle(pl.slot);
-                        return (
-                          <div
-                            key={`host-roster-${pl.clientId}`}
-                            className={`flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-slate-900/90 border ${style.border}/60`}
-                          >
-                            <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="flex flex-col gap-2">
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {onlineState.players.map((pl) => {
+                          const style = getLobbySlotStyle(pl.slot);
+                          return (
+                            <div
+                              key={`host-roster-${pl.clientId}`}
+                              className={`flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg bg-slate-900/90 border ${style.border}/60`}
+                            >
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white shrink-0 ${style.bg}`}
+                                >
+                                  P{pl.slot + 1}
+                                </span>
+                                <FighterEmblem id={pl.fighter} className="w-5 h-5 shrink-0" />
+                                <span className="text-xs font-bold text-white truncate">
+                                  {FIGHTERS[pl.fighter].name}
+                                </span>
+                              </div>
                               <span
-                                className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white shrink-0 ${style.bg}`}
+                                className={`text-[10px] font-bold uppercase shrink-0 ${
+                                  pl.isHost
+                                    ? 'text-amber-300'
+                                    : pl.ready
+                                      ? 'text-emerald-400'
+                                      : 'text-slate-400'
+                                }`}
                               >
-                                P{pl.slot + 1}
-                              </span>
-                              <FighterEmblem id={pl.fighter} className="w-5 h-5 shrink-0" />
-                              <span className="text-xs font-bold text-white truncate">
-                                {FIGHTERS[pl.fighter].name}
+                                {pl.isHost ? 'Host' : pl.ready ? 'Ready' : 'Pick'}
                               </span>
                             </div>
-                            <span
-                              className={`text-[10px] font-bold uppercase shrink-0 ${
-                                pl.isHost
-                                  ? 'text-amber-300'
-                                  : pl.ready
-                                    ? 'text-emerald-400'
-                                    : 'text-slate-400'
-                              }`}
-                            >
-                              {pl.isHost ? 'Host' : pl.ready ? 'Ready' : 'Pick'}
-                            </span>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                       {onlineState.players.length < 2 && (
                         <div className="rounded-lg bg-slate-900/70 border border-dashed border-slate-800 p-2.5 text-center text-[11px] text-slate-400 leading-snug">
                           Share code or invite link so up to {onlineState.maxPlayers - 1} friends can join.
@@ -1542,12 +1567,14 @@ export function TitleScreen({
                       )}
                     </div>
                   ) : (
-                    <div className="h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2">
+                    <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3">
                       {isConnected ? (
                         <>
-                          <FighterEmblem id={config.p2Fighter} className="w-11 h-11" />
-                          <div className="text-sm font-bold text-white">
-                            {FIGHTERS[config.p2Fighter].name}
+                          <div className="flex items-center gap-2.5">
+                            <FighterEmblem id={config.p2Fighter} className="w-9 h-9 shrink-0" />
+                            <div className="text-sm font-bold text-white">
+                              {FIGHTERS[config.p2Fighter].name}
+                            </div>
                           </div>
                           <span
                             className={`text-[11px] font-bold uppercase tracking-wider ${
@@ -1657,14 +1684,49 @@ export function TitleScreen({
                 </div>
               )}
 
-              {/* Guest Fighter Select + Room Lobby Roster */}
+              {/* Guest Fighter Select + Room Lobby Roster (Mobile-First Responsive) */}
               {(() => {
-                const mySlot = onlineState.localSlot;
+                const mySlot = onlineState.localSlot > 0 ? onlineState.localSlot : 1;
                 const mySlotStyle = getLobbySlotStyle(mySlot);
                 const myPlayer = onlineState.players.find((p) => p.slot === mySlot);
                 const myFighter = myPlayer?.fighter ?? config.p2Fighter;
                 return (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-3">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className={`text-xs font-semibold ${mySlotStyle.text}`}>
+                          Your Fighter (P{mySlot + 1})
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-300">
+                          {FIGHTERS[myFighter].name}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-2">
+                        {FIGHTER_LIST.map((f) => {
+                          const selected = myFighter === f.id;
+                          return (
+                            <button
+                              key={`guest-pick-${f.id}`}
+                              type="button"
+                              aria-label={`Guest select ${f.name}`}
+                              aria-pressed={selected}
+                              onClick={() => {
+                                onGuestChoice(f.id, onlineState.localReady);
+                              }}
+                              className={`flex flex-col items-center justify-center gap-1 min-h-[58px] p-2 rounded-lg border text-center transition-colors cursor-pointer ${
+                                selected
+                                  ? `bg-slate-800 ${mySlotStyle.border} ring-1 ring-white/30 text-white`
+                                  : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
+                              }`}
+                            >
+                              <FighterEmblem id={f.id} className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
+                              <span className="text-xs font-bold leading-none">{f.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     <div>
                       <div className="text-xs font-semibold text-slate-300 mb-1.5">
                         {onlineState.chaosMode
@@ -1672,20 +1734,20 @@ export function TitleScreen({
                           : 'Host (P1)'}
                       </div>
                       {!isConnected ? (
-                        <div className="h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center">
+                        <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-3 text-center">
                           <span className="text-xs text-slate-400 leading-relaxed">
-                            Enter the host&apos;s room code to join their lobby.
+                            Enter the host&apos;s room code to join their lobby. You can pre-pick your fighter above.
                           </span>
                         </div>
                       ) : onlineState.chaosMode ? (
-                        <div className="flex flex-col gap-1.5">
+                        <div className="grid grid-cols-2 gap-1.5">
                           {onlineState.players.map((pl) => {
                             const style = getLobbySlotStyle(pl.slot);
                             const isMe = pl.slot === mySlot;
                             return (
                               <div
                                 key={`guest-roster-${pl.clientId}`}
-                                className={`flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-slate-900/90 border ${style.border}/60`}
+                                className={`flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg bg-slate-900/90 border ${style.border}/60`}
                               >
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <span
@@ -1714,45 +1776,18 @@ export function TitleScreen({
                           })}
                         </div>
                       ) : (
-                        <div className="h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2">
-                          <FighterEmblem id={config.p1Fighter} className="w-11 h-11" />
-                          <div className="text-sm font-bold text-white">
-                            {FIGHTERS[config.p1Fighter].name}
+                        <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <FighterEmblem id={config.p1Fighter} className="w-9 h-9 shrink-0" />
+                            <div className="text-sm font-bold text-white">
+                              {FIGHTERS[config.p1Fighter].name}
+                            </div>
                           </div>
                           <div className="text-[11px] text-slate-400">
                             {STAGES[config.stage].name} · {config.stocks} Stocks
                           </div>
                         </div>
                       )}
-                    </div>
-
-                    <div>
-                      <div className={`text-xs font-semibold mb-1.5 ${mySlotStyle.text}`}>
-                        Your Fighter (P{mySlot + 1})
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        {FIGHTER_LIST.map((f) => {
-                          const selected = myFighter === f.id;
-                          return (
-                            <button
-                              key={`guest-pick-${f.id}`}
-                              type="button"
-                              onClick={() => {
-                                setP2(f.id);
-                                onGuestChoice(f.id, onlineState.localReady);
-                              }}
-                              className={`flex items-center gap-2 p-1.5 sm:p-2 rounded-lg border text-left transition-colors cursor-pointer ${
-                                selected
-                                  ? `bg-slate-800 ${mySlotStyle.border} text-white`
-                                  : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
-                              }`}
-                            >
-                              <FighterEmblem id={f.id} className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" />
-                              <span className="text-xs sm:text-sm font-bold">{f.name}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
                     </div>
                   </div>
                 );
@@ -1762,7 +1797,8 @@ export function TitleScreen({
                 type="button"
                 disabled={!isConnected}
                 onClick={() => {
-                  const myPlayer = onlineState.players.find((p) => p.slot === onlineState.localSlot);
+                  const mySlot = onlineState.localSlot > 0 ? onlineState.localSlot : 1;
+                  const myPlayer = onlineState.players.find((p) => p.slot === mySlot);
                   const myFighter = myPlayer?.fighter ?? config.p2Fighter;
                   onGuestChoice(myFighter, !onlineState.localReady);
                 }}

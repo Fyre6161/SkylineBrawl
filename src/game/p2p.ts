@@ -257,7 +257,8 @@ export class P2PTransport {
   private registerHostGuest(
     clientId: string,
     conn: DataConnection | null,
-    viaRelay: boolean
+    viaRelay: boolean,
+    notifyPeerJoined = true
   ): HostGuestPeer | null {
     const existing = this.hostGuests.get(clientId);
     if (existing) {
@@ -290,7 +291,9 @@ export class P2PTransport {
     this.activeMode = this.computeHostAggregateMode();
     this.events.onStatusChange('connected', undefined, this.activeMode);
     this.startPingLoop();
-    this.events.onPeerJoined?.(clientId, slot);
+    if (notifyPeerJoined) {
+      this.events.onPeerJoined?.(clientId, slot);
+    }
     return record;
   }
 
@@ -417,6 +420,7 @@ export class P2PTransport {
       const conn = peer.connect(roomCodeToPeerId(code), {
         reliable: true,
         serialization: 'json',
+        metadata: { clientId: this.localClientId },
       });
       this.attachGuestWebRtcConnection(conn);
     });
@@ -493,7 +497,7 @@ export class P2PTransport {
           return;
         }
 
-        const record = this.registerHostGuest(guestClientId, null, true);
+        const record = this.registerHostGuest(guestClientId, null, true, false);
         if (!record) {
           const fullMsg: RoomRelayControl = {
             __sbRelay: 'full',
@@ -511,6 +515,7 @@ export class P2PTransport {
           assignedSlot: record.slot,
         };
         this.relay?.publishJson(ack);
+        this.events.onPeerJoined?.(guestClientId, record.slot);
       } else if (parsed.__sbRelay === 'ack' && this.role === 'guest') {
         if (
           parsed.nonce === this.relayNonce &&
@@ -564,7 +569,18 @@ export class P2PTransport {
       return;
     }
 
-    if (this.activeMode !== 'relay') return;
+    if (this.activeMode !== 'relay') {
+      if (
+        this.relayHandshakeActive &&
+        this.activeMode !== 'webrtc' &&
+        parsed &&
+        typeof parsed === 'object' &&
+        (parsed as NetMessage).type === 'welcome'
+      ) {
+        this.handleNetMessage(parsed);
+      }
+      return;
+    }
     this.handleNetMessage(parsed);
   }
 
@@ -608,7 +624,13 @@ export class P2PTransport {
         conn.close();
         return;
       }
-      const fallbackId = conn.peer || `rtc_${Math.random().toString(36).slice(2, 9)}`;
+      const meta = (conn.metadata as { clientId?: unknown } | undefined);
+      const metaClientId =
+        meta && typeof meta.clientId === 'string' && meta.clientId.length > 0
+          ? meta.clientId
+          : null;
+      const fallbackId =
+        metaClientId || conn.peer || `rtc_${Math.random().toString(36).slice(2, 9)}`;
       assignedClientId = fallbackId;
       const guest = this.registerHostGuest(fallbackId, conn, false);
       if (!guest) {
