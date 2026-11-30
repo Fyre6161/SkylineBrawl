@@ -19,6 +19,12 @@ import {
   QuickMatchStatus,
 } from './game/matchmaking';
 import { NetMessage, normalizeRoomCode, parseRoomFromSearch } from './game/netcode';
+import {
+  applyGuestChoiceToLobby,
+  applyPeerJoinedToLobby,
+  applyPeerLeftToLobby,
+  reconcileGuestLobbySnapshot,
+} from './game/lobbySync';
 import { P2PTransport } from './game/p2p';
 import {
   detectTouchCapability,
@@ -149,6 +155,7 @@ export default function App() {
 
   const guestFighterRef = useRef<FighterId>('gale');
   const guestReadyRef = useRef<boolean>(false);
+  const guestChoiceSeqRef = useRef<number>(0);
   const clientIdToMatchSlotRef = useRef<Map<string, number>>(new Map());
   const transportSlotToMatchSlotRef = useRef<Map<number, number>>(new Map());
 
@@ -218,12 +225,11 @@ export default function App() {
   }, []);
 
   const updateOnlineState = useCallback(
-    (updater: (prev: OnlineLobbyState) => OnlineLobbyState) => {
-      setOnlineState((prev) => {
-        const next = updater(prev);
-        onlineStateRef.current = next;
-        return next;
-      });
+    (updater: (prev: OnlineLobbyState) => OnlineLobbyState): OnlineLobbyState => {
+      const next = updater(onlineStateRef.current);
+      onlineStateRef.current = next;
+      setOnlineState(next);
+      return next;
     },
     []
   );
@@ -435,16 +441,20 @@ export default function App() {
             const chosen = quickFighterRef.current;
             guestFighterRef.current = chosen;
             guestReadyRef.current = true;
+            guestChoiceSeqRef.current += 1;
+            const seq = guestChoiceSeqRef.current;
             updateOnlineState((prev) => ({
               ...prev,
               guestReady: true,
               localReady: true,
+              localFighter: chosen,
             }));
             transport.send({
               type: 'join_hello',
               clientId: transport.getClientId(),
               fighter: chosen,
               ready: true,
+              choiceSeq: seq,
             });
             transport.send({
               type: 'guest_choice',
@@ -452,6 +462,7 @@ export default function App() {
               slot: transport.getLocalSlot(),
               fighter: chosen,
               ready: true,
+              choiceSeq: seq,
             });
           } else {
             transport.send({
@@ -459,6 +470,7 @@ export default function App() {
               clientId: transport.getClientId(),
               fighter: guestFighterRef.current,
               ready: guestReadyRef.current,
+              choiceSeq: guestChoiceSeqRef.current,
             });
           }
         }
@@ -507,77 +519,66 @@ export default function App() {
             ? configRef.current.p2Fighter
             : FIGHTER_LIST[slot % FIGHTER_LIST.length].id;
 
-        let updatedPlayers: LobbyPlayerInfo[] = [];
-        updateOnlineState((prev) => {
-          const without = prev.players.filter((p) => p.clientId !== clientId && p.slot !== slot);
-          const hostEntry: LobbyPlayerInfo =
-            without.find((p) => p.isHost) ?? {
-              clientId: transport.getClientId(),
-              slot: 0,
-              label: 'P1',
-              fighter: configRef.current.p1Fighter,
-              ready: true,
-              isHost: true,
-            };
-          const others = without.filter((p) => !p.isHost);
-          others.push({
+        const nextOnline = updateOnlineState((prev) => {
+          const res = applyPeerJoinedToLobby(
+            prev.players,
+            transport.getClientId(),
+            configRef.current.p1Fighter,
             clientId,
             slot,
-            label: `P${slot + 1}`,
-            fighter: defaultFighter,
-            ready: isQuickMatchRef.current,
-            isHost: false,
-          });
-          updatedPlayers = [hostEntry, ...others].sort((a, b) => a.slot - b.slot);
-          const guestReady =
-            updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+            defaultFighter,
+            isQuickMatchRef.current
+          );
           return {
             ...prev,
-            players: updatedPlayers,
-            guestReady,
+            players: res.players,
+            guestReady: res.guestReady,
           };
         });
 
-        const curLobby = onlineStateRef.current;
         const syncedConfig = syncHostLobbyPreview(
-          updatedPlayers,
+          nextOnline.players,
           configRef.current,
-          curLobby.chaosMode
+          nextOnline.chaosMode
         );
         transport.sendToGuest(clientId, {
           type: 'welcome',
           targetClientId: clientId,
           slot,
-          chaosMode: curLobby.chaosMode,
-          maxPlayers: curLobby.maxPlayers,
-          players: updatedPlayers,
+          chaosMode: nextOnline.chaosMode,
+          maxPlayers: nextOnline.maxPlayers,
+          players: nextOnline.players,
         });
-        sendLobbySnapshot(syncedConfig, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+        sendLobbySnapshot(
+          syncedConfig,
+          nextOnline.players,
+          nextOnline.chaosMode,
+          nextOnline.maxPlayers
+        );
       },
       onPeerLeft: (clientId, slot) => {
         if (transport.getRole() !== 'host') return;
-        let updatedPlayers: LobbyPlayerInfo[] = [];
-        updateOnlineState((prev) => {
-          updatedPlayers = prev.players
-            .filter((p) => p.clientId !== clientId)
-            .sort((a, b) => a.slot - b.slot);
-          const guestReady =
-            updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+        const nextOnline = updateOnlineState((prev) => {
+          const res = applyPeerLeftToLobby(prev.players, clientId);
           return {
             ...prev,
-            players: updatedPlayers,
-            guestReady,
+            players: res.players,
+            guestReady: res.guestReady,
           };
         });
 
         if (screenStateRef.current === 'title') {
-          const curLobby = onlineStateRef.current;
           const syncedConfig = syncHostLobbyPreview(
-            updatedPlayers,
+            nextOnline.players,
             configRef.current,
-            curLobby.chaosMode
+            nextOnline.chaosMode
           );
-          sendLobbySnapshot(syncedConfig, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+          sendLobbySnapshot(
+            syncedConfig,
+            nextOnline.players,
+            nextOnline.chaosMode,
+            nextOnline.maxPlayers
+          );
         } else {
           const matchSlot =
             clientIdToMatchSlotRef.current.get(clientId) ??
@@ -597,23 +598,41 @@ export default function App() {
         switch (msg.type) {
           case 'welcome': {
             if (role !== 'guest' || msg.targetClientId !== transport.getClientId()) break;
+            const reconciled = reconcileGuestLobbySnapshot({
+              incomingPlayers: msg.players,
+              myClientId: transport.getClientId(),
+              currentLocalSlot: msg.slot,
+              localFighter: guestFighterRef.current,
+              localReady: guestReadyRef.current,
+              localChoiceSeq: guestChoiceSeqRef.current,
+            });
+            guestFighterRef.current = reconciled.myFighter;
+            guestReadyRef.current = reconciled.myReady;
             updateOnlineState((prev) => ({
               ...prev,
-              localSlot: msg.slot,
+              localSlot: reconciled.localSlot,
               chaosMode: msg.chaosMode,
               maxPlayers: msg.maxPlayers,
-              players: msg.players,
+              players: reconciled.players,
+              localFighter: reconciled.myFighter,
+              localReady: reconciled.myReady,
             }));
             const next: MatchConfig = {
               ...configRef.current,
               mode: 'online',
               onlineRole: 'guest',
               chaosMode: msg.chaosMode,
-              localPlayerSlot: msg.slot,
+              localPlayerSlot: reconciled.localSlot,
+              p2Fighter:
+                reconciled.localSlot === 1 ? reconciled.myFighter : configRef.current.p2Fighter,
               fighters:
-                msg.players.length > 2 ? msg.players.map((p) => p.fighter) : undefined,
+                reconciled.players.length > 2
+                  ? reconciled.players.map((p) => p.fighter)
+                  : undefined,
               cpuSlots:
-                msg.players.length > 2 ? msg.players.map(() => false) : undefined,
+                reconciled.players.length > 2
+                  ? reconciled.players.map(() => false)
+                  : undefined,
             };
             configRef.current = next;
             setConfig(next);
@@ -624,7 +643,7 @@ export default function App() {
             if (role !== 'guest') break;
             const chaos = Boolean(msg.chaosMode);
             const myClientId = transport.getClientId();
-            const players =
+            const rawPlayers =
               msg.players && msg.players.length > 0
                 ? msg.players
                 : [
@@ -645,15 +664,21 @@ export default function App() {
                       isHost: false,
                     },
                   ];
-            const prevSlot = onlineStateRef.current.localSlot || 1;
-            const myEntry =
-              players.find((p) => p.clientId === myClientId) ??
-              players.find((p) => p.slot === prevSlot);
-            const mySlot = myEntry?.slot ?? prevSlot;
-            const myFighter = myEntry?.fighter ?? (mySlot === 1 ? msg.p2Fighter : guestFighterRef.current);
-            guestFighterRef.current = myFighter;
+            const reconciled = reconcileGuestLobbySnapshot({
+              incomingPlayers: rawPlayers,
+              myClientId,
+              currentLocalSlot: onlineStateRef.current.localSlot || 1,
+              localFighter: guestFighterRef.current,
+              localReady: guestReadyRef.current,
+              localChoiceSeq: guestChoiceSeqRef.current,
+              fallbackP2Fighter: msg.p2Fighter,
+            });
+            guestFighterRef.current = reconciled.myFighter;
+            guestReadyRef.current = reconciled.myReady;
             const rosterIds =
-              players.length > 2 ? players.map((p) => p.fighter) : undefined;
+              reconciled.players.length > 2
+                ? reconciled.players.map((p) => p.fighter)
+                : undefined;
             const next: MatchConfig = {
               ...configRef.current,
               mode: 'online',
@@ -662,22 +687,24 @@ export default function App() {
               stocks: msg.stocks,
               chaosMode: chaos,
               p1Fighter: msg.p1Fighter,
-              p2Fighter: myFighter,
+              p2Fighter:
+                reconciled.localSlot === 1 ? reconciled.myFighter : msg.p2Fighter,
               fighters: rosterIds,
               cpuSlots: rosterIds ? rosterIds.map(() => false) : undefined,
-              localPlayerSlot: mySlot,
+              localPlayerSlot: reconciled.localSlot,
             };
             configRef.current = next;
             setConfig(next);
             engineRef.current?.updatePreviewConfig(next);
             updateOnlineState((prev) => ({
               ...prev,
-              localSlot: mySlot,
+              localSlot: reconciled.localSlot,
               chaosMode: chaos,
               maxPlayers: msg.maxPlayers ?? prev.maxPlayers,
               guestReady: msg.guestReady,
-              players,
-              localReady: myEntry ? myEntry.ready : prev.localReady,
+              players: reconciled.players,
+              localFighter: reconciled.myFighter,
+              localReady: reconciled.myReady,
             }));
             break;
           }
@@ -686,47 +713,44 @@ export default function App() {
             if (role !== 'host') break;
             const cid = senderClientId ?? msg.clientId;
             const msgSlot = senderSlot ?? (msg.type === 'guest_choice' ? msg.slot : undefined);
-            let updatedPlayers: LobbyPlayerInfo[] = [];
             let matchedSlot = msgSlot;
-            updateOnlineState((prev) => {
-              updatedPlayers = prev.players.map((p) => {
-                if ((cid && p.clientId === cid) || (msgSlot !== undefined && p.slot === msgSlot)) {
-                  matchedSlot = p.slot;
-                  return {
-                    ...p,
-                    clientId: cid ?? p.clientId,
-                    fighter: msg.fighter,
-                    ready: msg.ready,
-                  };
-                }
-                return p;
+            const nextOnline = updateOnlineState((prev) => {
+              const res = applyGuestChoiceToLobby(prev.players, {
+                clientId: cid,
+                slot: msgSlot,
+                fighter: msg.fighter,
+                ready: msg.ready,
+                choiceSeq: msg.choiceSeq,
               });
-              const guestReady =
-                updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+              matchedSlot = res.matchedSlot;
               return {
                 ...prev,
-                players: updatedPlayers,
-                guestReady,
+                players: res.players,
+                guestReady: res.guestReady,
               };
             });
 
-            const curLobby = onlineStateRef.current;
             const synced = syncHostLobbyPreview(
-              updatedPlayers,
+              nextOnline.players,
               configRef.current,
-              curLobby.chaosMode
+              nextOnline.chaosMode
             );
             if (msg.type === 'join_hello' && cid && matchedSlot !== undefined) {
               transport.sendToGuest(cid, {
                 type: 'welcome',
                 targetClientId: cid,
                 slot: matchedSlot,
-                chaosMode: curLobby.chaosMode,
-                maxPlayers: curLobby.maxPlayers,
-                players: updatedPlayers,
+                chaosMode: nextOnline.chaosMode,
+                maxPlayers: nextOnline.maxPlayers,
+                players: nextOnline.players,
               });
             }
-            sendLobbySnapshot(synced, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+            sendLobbySnapshot(
+              synced,
+              nextOnline.players,
+              nextOnline.chaosMode,
+              nextOnline.maxPlayers
+            );
 
             if (
               msg.type === 'guest_choice' &&
@@ -849,6 +873,7 @@ export default function App() {
         ...prev,
         role: 'guest',
         localSlot: 1,
+        localFighter: guestFighterRef.current,
         roomCode: initialInviteRoom.current ?? '',
       }));
       transport.joinRoom(initialInviteRoom.current);
@@ -868,37 +893,42 @@ export default function App() {
 
   const handleChangeConfig = useCallback(
     (next: MatchConfig) => {
-      configRef.current = next;
-      setConfig(next);
-      engineRef.current?.updatePreviewConfig(next);
-
       if (onlineStateRef.current.role === 'host') {
-        const updatedPlayers = onlineStateRef.current.players.map((p) =>
-          p.isHost ? { ...p, fighter: next.p1Fighter } : p
-        );
-        updateOnlineState((prev) => ({
+        const nextOnline = updateOnlineState((prev) => ({
           ...prev,
-          players: updatedPlayers,
+          players: prev.players.map((p) =>
+            p.isHost ? { ...p, fighter: next.p1Fighter } : p
+          ),
         }));
-        if (onlineStateRef.current.status === 'connected') {
-          const sorted = [...updatedPlayers].sort((a, b) => a.slot - b.slot);
+        const merged = syncHostLobbyPreview(
+          nextOnline.players,
+          next,
+          nextOnline.chaosMode
+        );
+        if (nextOnline.status === 'connected') {
+          const sorted = [...nextOnline.players].sort((a, b) => a.slot - b.slot);
           p2pRef.current?.send({
             type: 'lobby',
-            stage: next.stage,
-            stocks: next.stocks,
-            chaosMode: onlineStateRef.current.chaosMode,
-            maxPlayers: onlineStateRef.current.maxPlayers,
-            p1Fighter: sorted[0]?.fighter ?? next.p1Fighter,
-            p2Fighter: sorted[1]?.fighter ?? next.p2Fighter,
+            stage: merged.stage,
+            stocks: merged.stocks,
+            chaosMode: nextOnline.chaosMode,
+            maxPlayers: nextOnline.maxPlayers,
+            p1Fighter: sorted[0]?.fighter ?? merged.p1Fighter,
+            p2Fighter: sorted[1]?.fighter ?? merged.p2Fighter,
             hostReady: true,
             guestReady:
               sorted.length > 1 && sorted.slice(1).every((p) => p.ready),
             players: sorted,
           });
         }
+        return;
       }
+
+      configRef.current = next;
+      setConfig(next);
+      engineRef.current?.updatePreviewConfig(next);
     },
-    [updateOnlineState]
+    [syncHostLobbyPreview, updateOnlineState]
   );
 
   const handleChangeHotkeys = useCallback((next: HotkeySettings) => {
@@ -1168,6 +1198,7 @@ export default function App() {
         roomCode: code,
         status: 'connecting',
         localSlot: 1,
+        localFighter: guestFighterRef.current,
       }));
       p2pRef.current?.joinRoom(code);
     },
@@ -1182,6 +1213,7 @@ export default function App() {
     setQuickMatchStatus('idle');
     setQuickMatchError(null);
     guestReadyRef.current = false;
+    guestChoiceSeqRef.current = 0;
     p2pRef.current?.destroy();
     updateOnlineState(() => INITIAL_ONLINE);
     const next: MatchConfig = {
@@ -1202,6 +1234,8 @@ export default function App() {
     (fighter: FighterId, ready: boolean) => {
       guestFighterRef.current = fighter;
       guestReadyRef.current = ready;
+      guestChoiceSeqRef.current += 1;
+      const choiceSeq = guestChoiceSeqRef.current;
       const myClientId = p2pRef.current?.getClientId();
       const mySlot = onlineStateRef.current.localSlot || 1;
       const curFighters = configRef.current.fighters
@@ -1222,9 +1256,10 @@ export default function App() {
         ...prev,
         guestReady: ready,
         localReady: ready,
+        localFighter: fighter,
         players: prev.players.map((p) =>
           (myClientId && p.clientId === myClientId) || p.slot === mySlot
-            ? { ...p, fighter, ready }
+            ? { ...p, fighter, ready, choiceSeq }
             : p
         ),
       }));
@@ -1235,6 +1270,7 @@ export default function App() {
           slot: mySlot,
           fighter,
           ready,
+          choiceSeq,
         });
       }
     },

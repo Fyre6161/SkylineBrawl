@@ -54,6 +54,7 @@ export interface OnlineLobbyState {
   localSlot: number;
   players: LobbyPlayerInfo[];
   localReady: boolean;
+  localFighter?: FighterId;
 }
 
 interface TitleScreenProps {
@@ -1689,7 +1690,8 @@ export function TitleScreen({
                 const mySlot = onlineState.localSlot > 0 ? onlineState.localSlot : 1;
                 const mySlotStyle = getLobbySlotStyle(mySlot);
                 const myPlayer = onlineState.players.find((p) => p.slot === mySlot);
-                const myFighter = myPlayer?.fighter ?? config.p2Fighter;
+                const myFighter =
+                  myPlayer?.fighter ?? onlineState.localFighter ?? config.p2Fighter;
                 return (
                   <div className="flex flex-col gap-3">
                     <div>
@@ -1799,7 +1801,8 @@ export function TitleScreen({
                 onClick={() => {
                   const mySlot = onlineState.localSlot > 0 ? onlineState.localSlot : 1;
                   const myPlayer = onlineState.players.find((p) => p.slot === mySlot);
-                  const myFighter = myPlayer?.fighter ?? config.p2Fighter;
+                  const myFighter =
+                    myPlayer?.fighter ?? onlineState.localFighter ?? config.p2Fighter;
                   onGuestChoice(myFighter, !onlineState.localReady);
                 }}
                 className={`w-full py-3 rounded-lg font-display text-2xl font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed ${

@@ -239,6 +239,7 @@ export type NetMessage =
       clientId: string;
       fighter: FighterId;
       ready: boolean;
+      choiceSeq?: number;
     }
   | {
       type: 'welcome';
@@ -266,6 +267,7 @@ export type NetMessage =
       slot?: number;
       fighter: FighterId;
       ready: boolean;
+      choiceSeq?: number;
     }
   | {
       type: 'start_match';

@@ -11,7 +11,7 @@ import {
 } from './combat';
 import { stepFighterPhysics } from './physics';
 import { computeCpuInput, createCpuBrain } from './ai';
-import { FighterInputState } from './types';
+import { FighterInputState, LobbyPlayerInfo } from './types';
 
 function emptyInput(): FighterInputState {
   return {
@@ -1525,6 +1525,13 @@ test('Chaos Mode adds Twin Spires lightning strikes and deterministic falling Ch
   assert.ok(meteorVictim.vy < -200);
 });
 
+import {
+  applyGuestChoiceToLobby,
+  applyPeerJoinedToLobby,
+  applyPeerLeftToLobby,
+  reconcileGuestLobbySnapshot,
+} from './lobbySync';
+
 test('multi-fighter roster serialization roundtrips 4 fighters cleanly', () => {
   const stage = STAGES.sky_temple;
   const sources = [
@@ -1552,3 +1559,92 @@ test('multi-fighter roster serialization roundtrips 4 fighters cleanly', () => {
   assert.equal(targets[3].damage, 112);
   assert.equal(targets[3].stocks, 1);
 });
+
+test('Chaos Room host and guest lobby sync prevents character selection snap-back under rapid picks and out-of-order broadcasts', () => {
+  // 1. Host adds P2 and P3 into Chaos Room
+  let hostPlayers: LobbyPlayerInfo[] = [
+    {
+      clientId: 'host_1',
+      slot: 0,
+      label: 'P1',
+      fighter: 'blaze',
+      ready: true,
+      isHost: true,
+    },
+  ];
+  hostPlayers = applyPeerJoinedToLobby(
+    hostPlayers,
+    'host_1',
+    'blaze',
+    'guest_p2',
+    1,
+    'gale',
+    false
+  ).players;
+  const joinP3 = applyPeerJoinedToLobby(
+    hostPlayers,
+    'host_1',
+    'blaze',
+    'guest_p3',
+    2,
+    'titan',
+    false
+  );
+  hostPlayers = joinP3.players;
+  assert.equal(hostPlayers.length, 3);
+  assert.equal(joinP3.guestReady, false);
+
+  // 2. Guest P3 taps Volt (seq 1) then immediately taps Frost (seq 2); stale seq 1 host lobby arrives late
+  const staleLobbyFromHost = hostPlayers.map((p) =>
+    p.clientId === 'guest_p3' ? { ...p, fighter: 'volt' as const, choiceSeq: 1 } : p
+  );
+  const guestAfterStale = reconcileGuestLobbySnapshot({
+    incomingPlayers: staleLobbyFromHost,
+    myClientId: 'guest_p3',
+    currentLocalSlot: 2,
+    localFighter: 'frost',
+    localReady: false,
+    localChoiceSeq: 2,
+  });
+  assert.equal(guestAfterStale.localSlot, 2);
+  assert.equal(guestAfterStale.myFighter, 'frost');
+  assert.equal(
+    guestAfterStale.players.find((p) => p.clientId === 'guest_p3')?.fighter,
+    'frost'
+  );
+
+  // 3. Host receives Frost (seq 2) before stale Volt (seq 1) -> Host keeps Frost and rejects seq 1
+  hostPlayers = applyGuestChoiceToLobby(hostPlayers, {
+    clientId: 'guest_p3',
+    slot: 2,
+    fighter: 'frost',
+    ready: true,
+    choiceSeq: 2,
+  }).players;
+  hostPlayers = applyGuestChoiceToLobby(hostPlayers, {
+    clientId: 'guest_p3',
+    slot: 2,
+    fighter: 'volt',
+    ready: false,
+    choiceSeq: 1,
+  }).players;
+  assert.equal(hostPlayers.find((p) => p.slot === 2)?.fighter, 'frost');
+  assert.equal(hostPlayers.find((p) => p.slot === 2)?.ready, true);
+
+  // 4. Guest receives authoritative seq 2 snapshot and peer leave removes cleanly
+  const guestFinal = reconcileGuestLobbySnapshot({
+    incomingPlayers: hostPlayers,
+    myClientId: 'guest_p3',
+    currentLocalSlot: 2,
+    localFighter: 'frost',
+    localReady: true,
+    localChoiceSeq: 2,
+  });
+  assert.equal(guestFinal.myFighter, 'frost');
+  assert.equal(guestFinal.myReady, true);
+
+  const afterLeave = applyPeerLeftToLobby(hostPlayers, 'guest_p2');
+  assert.equal(afterLeave.players.length, 2);
+  assert.equal(afterLeave.guestReady, true);
+});
+

@@ -14023,8 +14023,30 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 	const setStage = (stage) => update({ stage });
 	const setStocks = (stocks) => update({ stocks });
 	const setDifficulty = (difficulty) => update({ difficulty });
-	const setP1 = (p1Fighter) => update({ p1Fighter });
-	const setP2 = (p2Fighter) => update({ p2Fighter });
+	const setP1 = (p1Fighter) => {
+		if (config.fighters && config.fighters.length >= 2) {
+			const nextFighters = [...config.fighters];
+			nextFighters[0] = p1Fighter;
+			update({
+				p1Fighter,
+				fighters: nextFighters
+			});
+			return;
+		}
+		update({ p1Fighter });
+	};
+	const setP2 = (p2Fighter) => {
+		if (config.fighters && config.fighters.length >= 2) {
+			const nextFighters = [...config.fighters];
+			nextFighters[1] = p2Fighter;
+			update({
+				p2Fighter,
+				fighters: nextFighters
+			});
+			return;
+		}
+		update({ p2Fighter });
+	};
 	const isConnected = onlineState.status === "connected";
 	const activeSummaryMode = menuView === "online" ? "online" : config.mode;
 	const isListening = (target) => listeningTarget !== null && listeningTarget.scope === target.scope && listeningTarget.action === target.action;
@@ -15027,23 +15049,31 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 								children: "Open New Room"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs font-semibold text-red-400 mb-1.5",
-									children: "Your Fighter (P1)"
+								className: "flex flex-col gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2 mb-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-semibold text-red-400",
+										children: "Your Fighter (P1)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] font-bold text-slate-300",
+										children: FIGHTERS[config.p1Fighter].name
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex flex-col gap-1.5",
+									className: "grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-2",
 									children: FIGHTER_LIST.map((f) => {
 										const selected = config.p1Fighter === f.id;
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
+											"aria-label": `Host select ${f.name}`,
+											"aria-pressed": selected,
 											onClick: () => setP1(f.id),
-											className: `flex items-center gap-2 p-1.5 sm:p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-red-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
+											className: `flex flex-col items-center justify-center gap-1 min-h-[58px] p-2 rounded-lg border text-center transition-colors cursor-pointer ${selected ? "bg-slate-800 border-red-500 ring-1 ring-red-500/60 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
 												id: f.id,
-												className: "w-6 h-6 sm:w-7 sm:h-7 shrink-0"
+												className: "w-7 h-7 sm:w-8 sm:h-8 shrink-0"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-xs sm:text-sm font-bold",
+												className: "text-xs font-bold leading-none",
 												children: f.name
 											})]
 										}, `host-p1-${f.id}`);
@@ -15052,32 +15082,35 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 									className: "text-xs font-semibold text-blue-400 mb-1.5",
 									children: onlineState.chaosMode ? `Players (${onlineState.players.length}/${onlineState.maxPlayers})` : "Opponent (P2)"
 								}), onlineState.chaosMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-col gap-1.5",
-									children: [onlineState.players.map((pl) => {
-										const style = getLobbySlotStyle(pl.slot);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: `flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-slate-900/90 border ${style.border}/60`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center gap-1.5 min-w-0",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: `px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white shrink-0 ${style.bg}`,
-														children: ["P", pl.slot + 1]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-														id: pl.fighter,
-														className: "w-5 h-5 shrink-0"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-xs font-bold text-white truncate",
-														children: FIGHTERS[pl.fighter].name
-													})
-												]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: `text-[10px] font-bold uppercase shrink-0 ${pl.isHost ? "text-amber-300" : pl.ready ? "text-emerald-400" : "text-slate-400"}`,
-												children: pl.isHost ? "Host" : pl.ready ? "Ready" : "Pick"
-											})]
-										}, `host-roster-${pl.clientId}`);
+									className: "flex flex-col gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-2 gap-1.5",
+										children: onlineState.players.map((pl) => {
+											const style = getLobbySlotStyle(pl.slot);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: `flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg bg-slate-900/90 border ${style.border}/60`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-1.5 min-w-0",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: `px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white shrink-0 ${style.bg}`,
+															children: ["P", pl.slot + 1]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+															id: pl.fighter,
+															className: "w-5 h-5 shrink-0"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "text-xs font-bold text-white truncate",
+															children: FIGHTERS[pl.fighter].name
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: `text-[10px] font-bold uppercase shrink-0 ${pl.isHost ? "text-amber-300" : pl.ready ? "text-emerald-400" : "text-slate-400"}`,
+													children: pl.isHost ? "Host" : pl.ready ? "Ready" : "Pick"
+												})]
+											}, `host-roster-${pl.clientId}`);
+										})
 									}), onlineState.players.length < 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "rounded-lg bg-slate-900/70 border border-dashed border-slate-800 p-2.5 text-center text-[11px] text-slate-400 leading-snug",
 										children: [
@@ -15087,21 +15120,20 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 										]
 									})]
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
-									children: isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+									className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3",
+									children: isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
 											id: config.p2Fighter,
-											className: "w-11 h-11"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "w-9 h-9 shrink-0"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-sm font-bold text-white",
 											children: FIGHTERS[config.p2Fighter].name
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `text-[11px] font-bold uppercase tracking-wider ${onlineState.guestReady ? "text-emerald-400" : "text-amber-300"}`,
-											children: onlineState.guestReady ? "Ready" : "Picking Fighter"
-										})
-									] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: `text-[11px] font-bold uppercase tracking-wider ${onlineState.guestReady ? "text-emerald-400" : "text-amber-300"}`,
+										children: onlineState.guestReady ? "Ready" : "Picking Fighter"
+									})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "text-xs text-slate-400 leading-relaxed",
 										children: "Share the code or invite link with a friend to connect."
 									})
@@ -15178,27 +15210,61 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 								]
 							}),
 							(() => {
-								const mySlot = onlineState.localSlot;
+								const mySlot = onlineState.localSlot > 0 ? onlineState.localSlot : 1;
 								const mySlotStyle = getLobbySlotStyle(mySlot);
-								const myFighter = onlineState.players.find((p) => p.slot === mySlot)?.fighter ?? config.p2Fighter;
+								const myFighter = onlineState.players.find((p) => p.slot === mySlot)?.fighter ?? onlineState.localFighter ?? config.p2Fighter;
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-2 gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-col gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2 mb-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: `text-xs font-semibold ${mySlotStyle.text}`,
+											children: [
+												"Your Fighter (P",
+												mySlot + 1,
+												")"
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[11px] font-bold text-slate-300",
+											children: FIGHTERS[myFighter].name
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-2",
+										children: FIGHTER_LIST.map((f) => {
+											const selected = myFighter === f.id;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												"aria-label": `Guest select ${f.name}`,
+												"aria-pressed": selected,
+												onClick: () => {
+													onGuestChoice(f.id, onlineState.localReady);
+												},
+												className: `flex flex-col items-center justify-center gap-1 min-h-[58px] p-2 rounded-lg border text-center transition-colors cursor-pointer ${selected ? `bg-slate-800 ${mySlotStyle.border} ring-1 ring-white/30 text-white` : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+													id: f.id,
+													className: "w-7 h-7 sm:w-8 sm:h-8 shrink-0"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-bold leading-none",
+													children: f.name
+												})]
+											}, `guest-pick-${f.id}`);
+										})
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "text-xs font-semibold text-slate-300 mb-1.5",
 										children: onlineState.chaosMode ? `Room Roster (${onlineState.players.length}/${onlineState.maxPlayers})` : "Host (P1)"
 									}), !isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center",
+										className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3 text-center",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "text-xs text-slate-400 leading-relaxed",
-											children: "Enter the host's room code to join their lobby."
+											children: "Enter the host's room code to join their lobby. You can pre-pick your fighter above."
 										})
 									}) : onlineState.chaosMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex flex-col gap-1.5",
+										className: "grid grid-cols-2 gap-1.5",
 										children: onlineState.players.map((pl) => {
 											const style = getLobbySlotStyle(pl.slot);
 											const isMe = pl.slot === mySlot;
 											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: `flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-slate-900/90 border ${style.border}/60`,
+												className: `flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg bg-slate-900/90 border ${style.border}/60`,
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "flex items-center gap-1.5 min-w-0",
 													children: [
@@ -15222,53 +15288,25 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 											}, `guest-roster-${pl.clientId}`);
 										})
 									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+										className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
 												id: config.p1Fighter,
-												className: "w-11 h-11"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "w-9 h-9 shrink-0"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm font-bold text-white",
 												children: FIGHTERS[config.p1Fighter].name
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "text-[11px] text-slate-400",
-												children: [
-													STAGES[config.stage].name,
-													" · ",
-													config.stocks,
-													" Stocks"
-												]
-											})
-										]
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: `text-xs font-semibold mb-1.5 ${mySlotStyle.text}`,
-										children: [
-											"Your Fighter (P",
-											mySlot + 1,
-											")"
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex flex-col gap-1.5",
-										children: FIGHTER_LIST.map((f) => {
-											const selected = myFighter === f.id;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => {
-													setP2(f.id);
-													onGuestChoice(f.id, onlineState.localReady);
-												},
-												className: `flex items-center gap-2 p-1.5 sm:p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? `bg-slate-800 ${mySlotStyle.border} text-white` : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-													id: f.id,
-													className: "w-6 h-6 sm:w-7 sm:h-7 shrink-0"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs sm:text-sm font-bold",
-													children: f.name
-												})]
-											}, `guest-pick-${f.id}`);
-										})
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] text-slate-400",
+											children: [
+												STAGES[config.stage].name,
+												" · ",
+												config.stocks,
+												" Stocks"
+											]
+										})]
 									})] })]
 								});
 							})(),
@@ -15276,7 +15314,8 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 								type: "button",
 								disabled: !isConnected,
 								onClick: () => {
-									onGuestChoice(onlineState.players.find((p) => p.slot === onlineState.localSlot)?.fighter ?? config.p2Fighter, !onlineState.localReady);
+									const mySlot = onlineState.localSlot > 0 ? onlineState.localSlot : 1;
+									onGuestChoice(onlineState.players.find((p) => p.slot === mySlot)?.fighter ?? onlineState.localFighter ?? config.p2Fighter, !onlineState.localReady);
 								},
 								className: `w-full py-3 rounded-lg font-display text-2xl font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed ${!isConnected ? "bg-slate-800 text-slate-500" : onlineState.localReady ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-amber-500 hover:bg-amber-400 text-slate-950"}`,
 								children: !isConnected ? "Connect to Ready Up" : onlineState.localReady ? "Ready! Waiting for Host..." : "Ready Up"
@@ -21768,6 +21807,95 @@ var QuickMatchmaker = class {
 		}
 	}
 };
+// src/game/lobbySync.ts
+function applyPeerJoinedToLobby(prevPlayers, hostClientId, hostFighter, guestClientId, guestSlot, defaultGuestFighter, guestDefaultReady) {
+	const without = prevPlayers.filter((p) => p.clientId !== guestClientId && p.slot !== guestSlot);
+	const hostEntry = without.find((p) => p.isHost) ?? {
+		clientId: hostClientId,
+		slot: 0,
+		label: "P1",
+		fighter: hostFighter,
+		ready: true,
+		isHost: true
+	};
+	const others = without.filter((p) => !p.isHost);
+	others.push({
+		clientId: guestClientId,
+		slot: guestSlot,
+		label: `P${guestSlot + 1}`,
+		fighter: defaultGuestFighter,
+		ready: guestDefaultReady,
+		isHost: false,
+		choiceSeq: 0
+	});
+	const players = [hostEntry, ...others].sort((a, b) => a.slot - b.slot);
+	return {
+		players,
+		guestReady: players.length > 1 && players.slice(1).every((p) => p.ready)
+	};
+}
+function applyPeerLeftToLobby(prevPlayers, guestClientId) {
+	const players = prevPlayers.filter((p) => p.clientId !== guestClientId).sort((a, b) => a.slot - b.slot);
+	return {
+		players,
+		guestReady: players.length > 1 && players.slice(1).every((p) => p.ready)
+	};
+}
+function applyGuestChoiceToLobby(prevPlayers, params) {
+	let matchedSlot = params.slot;
+	const players = prevPlayers.map((p) => {
+		const matchesClient = Boolean(params.clientId && p.clientId === params.clientId);
+		const matchesSlot = params.slot !== void 0 && p.slot === params.slot;
+		if (!matchesClient && !matchesSlot) return p;
+		matchedSlot = p.slot;
+		const prevSeq = p.choiceSeq ?? 0;
+		const nextSeq = params.choiceSeq ?? prevSeq;
+		if (params.choiceSeq !== void 0 && params.choiceSeq < prevSeq) return {
+			...p,
+			clientId: params.clientId ?? p.clientId
+		};
+		return {
+			...p,
+			clientId: params.clientId ?? p.clientId,
+			fighter: params.fighter,
+			ready: params.ready,
+			choiceSeq: nextSeq
+		};
+	});
+	return {
+		players,
+		guestReady: players.length > 1 && players.slice(1).every((p) => p.ready),
+		matchedSlot
+	};
+}
+/**
+* Reconciles an incoming Host `lobby` / `welcome` roster snapshot with a Guest's
+* local state so stale in-flight Host broadcasts never snap the player's
+* character selection back to an older or default fighter.
+*/
+function reconcileGuestLobbySnapshot(params) {
+	const { incomingPlayers, myClientId, currentLocalSlot, localFighter, localReady, localChoiceSeq, fallbackP2Fighter } = params;
+	const myEntry = incomingPlayers.find((p) => p.clientId === myClientId) ?? incomingPlayers.find((p) => p.slot === (currentLocalSlot || 1));
+	const resolvedSlot = myEntry?.slot ?? (currentLocalSlot > 0 ? currentLocalSlot : 1);
+	const ackedSeq = myEntry?.choiceSeq ?? 0;
+	const preserveLocalChoice = localChoiceSeq > 0 && ackedSeq < localChoiceSeq;
+	const myFighter = preserveLocalChoice ? localFighter : myEntry?.fighter ?? (resolvedSlot === 1 ? fallbackP2Fighter ?? localFighter : localFighter);
+	const myReady = preserveLocalChoice ? localReady : myEntry?.ready ?? localReady;
+	return {
+		localSlot: resolvedSlot,
+		myFighter,
+		myReady,
+		players: incomingPlayers.map((p) => {
+			if (p.clientId === myClientId || p.slot === resolvedSlot) return {
+				...p,
+				fighter: myFighter,
+				ready: myReady,
+				choiceSeq: Math.max(p.choiceSeq ?? 0, localChoiceSeq)
+			};
+			return p;
+		})
+	};
+}
 // node_modules/peerjs-js-binarypack/dist/binarypack.mjs
 var $e8379818650e2442$export$93654d4f2d6cd524 = class {
 	constructor() {
@@ -25903,7 +26031,7 @@ var P2PTransport = class {
 		for (let s = 1; s < this.maxPlayers; s++) if (!used.has(s)) return s;
 		return null;
 	}
-	registerHostGuest(clientId, conn, viaRelay) {
+	registerHostGuest(clientId, conn, viaRelay, notifyPeerJoined = true) {
 		const existing = this.hostGuests.get(clientId);
 		if (existing) {
 			if (conn) {
@@ -25928,7 +26056,7 @@ var P2PTransport = class {
 		this.activeMode = this.computeHostAggregateMode();
 		this.events.onStatusChange("connected", void 0, this.activeMode);
 		this.startPingLoop();
-		this.events.onPeerJoined?.(clientId, slot);
+		if (notifyPeerJoined) this.events.onPeerJoined?.(clientId, slot);
 		return record;
 	}
 	removeHostGuest(clientId, reasonDetail) {
@@ -26023,7 +26151,8 @@ var P2PTransport = class {
 			if (this.destroyed || this.peer !== peer || this.activeMode === "relay") return;
 			const conn = peer.connect(roomCodeToPeerId(code), {
 				reliable: true,
-				serialization: "json"
+				serialization: "json",
+				metadata: { clientId: this.localClientId }
 			});
 			this.attachGuestWebRtcConnection(conn);
 		});
@@ -26089,7 +26218,7 @@ var P2PTransport = class {
 					this.relay?.publishJson(ack);
 					return;
 				}
-				const record = this.registerHostGuest(guestClientId, null, true);
+				const record = this.registerHostGuest(guestClientId, null, true, false);
 				if (!record) {
 					const fullMsg = {
 						__sbRelay: "full",
@@ -26106,6 +26235,7 @@ var P2PTransport = class {
 					assignedSlot: record.slot
 				};
 				this.relay?.publishJson(ack);
+				this.events.onPeerJoined?.(guestClientId, record.slot);
 			} else if (parsed.__sbRelay === "ack" && this.role === "guest") {
 				if (parsed.nonce === this.relayNonce && (!parsed.toClientId || parsed.toClientId === this.localClientId) && this.activeMode !== "webrtc") {
 					if (typeof parsed.assignedSlot === "number") {
@@ -26147,7 +26277,10 @@ var P2PTransport = class {
 			this.handleNetMessage(msg, senderClientId, guest.slot);
 			return;
 		}
-		if (this.activeMode !== "relay") return;
+		if (this.activeMode !== "relay") {
+			if (this.relayHandshakeActive && this.activeMode !== "webrtc" && parsed && typeof parsed === "object" && parsed.type === "welcome") this.handleNetMessage(parsed);
+			return;
+		}
 		this.handleNetMessage(parsed);
 	}
 	promoteGuestRelayConnection() {
@@ -26182,7 +26315,8 @@ var P2PTransport = class {
 				conn.close();
 				return;
 			}
-			const fallbackId = conn.peer || `rtc_${Math.random().toString(36).slice(2, 9)}`;
+			const meta = conn.metadata;
+			const fallbackId = (meta && typeof meta.clientId === "string" && meta.clientId.length > 0 ? meta.clientId : null) || conn.peer || `rtc_${Math.random().toString(36).slice(2, 9)}`;
 			assignedClientId = fallbackId;
 			if (!this.registerHostGuest(fallbackId, conn, false)) conn.close();
 		});
@@ -26505,6 +26639,7 @@ function App() {
 	const onlineStateRef = (0, import_react.useRef)(INITIAL_ONLINE);
 	const guestFighterRef = (0, import_react.useRef)("gale");
 	const guestReadyRef = (0, import_react.useRef)(false);
+	const guestChoiceSeqRef = (0, import_react.useRef)(0);
 	const clientIdToMatchSlotRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
 	const transportSlotToMatchSlotRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
 	const matchmakerRef = (0, import_react.useRef)(null);
@@ -26562,11 +26697,10 @@ function App() {
 		}
 	}, []);
 	const updateOnlineState = (0, import_react.useCallback)((updater) => {
-		setOnlineState((prev) => {
-			const next = updater(prev);
-			onlineStateRef.current = next;
-			return next;
-		});
+		const next = updater(onlineStateRef.current);
+		onlineStateRef.current = next;
+		setOnlineState(next);
+		return next;
 	}, []);
 	const syncHostLobbyPreview = (0, import_react.useCallback)((players, curConfig, chaosMode) => {
 		const sorted = [...players].sort((a, b) => a.slot - b.slot);
@@ -26727,29 +26861,35 @@ function App() {
 						const chosen = quickFighterRef.current;
 						guestFighterRef.current = chosen;
 						guestReadyRef.current = true;
+						guestChoiceSeqRef.current += 1;
+						const seq = guestChoiceSeqRef.current;
 						updateOnlineState((prev) => ({
 							...prev,
 							guestReady: true,
-							localReady: true
+							localReady: true,
+							localFighter: chosen
 						}));
 						transport.send({
 							type: "join_hello",
 							clientId: transport.getClientId(),
 							fighter: chosen,
-							ready: true
+							ready: true,
+							choiceSeq: seq
 						});
 						transport.send({
 							type: "guest_choice",
 							clientId: transport.getClientId(),
 							slot: transport.getLocalSlot(),
 							fighter: chosen,
-							ready: true
+							ready: true,
+							choiceSeq: seq
 						});
 					} else transport.send({
 						type: "join_hello",
 						clientId: transport.getClientId(),
 						fighter: guestFighterRef.current,
-						ready: guestReadyRef.current
+						ready: guestReadyRef.current,
+						choiceSeq: guestChoiceSeqRef.current
 					});
 				}
 				if ((status === "disconnected" || status === "error") && screenStateRef.current === "title" && isQuickMatchRef.current) {
@@ -26781,62 +26921,38 @@ function App() {
 			onPeerJoined: (clientId, slot) => {
 				if (transport.getRole() !== "host") return;
 				const defaultFighter = isQuickMatchRef.current ? configRef.current.p2Fighter : FIGHTER_LIST[slot % FIGHTER_LIST.length].id;
-				let updatedPlayers = [];
-				updateOnlineState((prev) => {
-					const without = prev.players.filter((p) => p.clientId !== clientId && p.slot !== slot);
-					const hostEntry = without.find((p) => p.isHost) ?? {
-						clientId: transport.getClientId(),
-						slot: 0,
-						label: "P1",
-						fighter: configRef.current.p1Fighter,
-						ready: true,
-						isHost: true
-					};
-					const others = without.filter((p) => !p.isHost);
-					others.push({
-						clientId,
-						slot,
-						label: `P${slot + 1}`,
-						fighter: defaultFighter,
-						ready: isQuickMatchRef.current,
-						isHost: false
-					});
-					updatedPlayers = [hostEntry, ...others].sort((a, b) => a.slot - b.slot);
-					const guestReady = updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+				const nextOnline = updateOnlineState((prev) => {
+					const res = applyPeerJoinedToLobby(prev.players, transport.getClientId(), configRef.current.p1Fighter, clientId, slot, defaultFighter, isQuickMatchRef.current);
 					return {
 						...prev,
-						players: updatedPlayers,
-						guestReady
+						players: res.players,
+						guestReady: res.guestReady
 					};
 				});
-				const curLobby = onlineStateRef.current;
-				const syncedConfig = syncHostLobbyPreview(updatedPlayers, configRef.current, curLobby.chaosMode);
+				const syncedConfig = syncHostLobbyPreview(nextOnline.players, configRef.current, nextOnline.chaosMode);
 				transport.sendToGuest(clientId, {
 					type: "welcome",
 					targetClientId: clientId,
 					slot,
-					chaosMode: curLobby.chaosMode,
-					maxPlayers: curLobby.maxPlayers,
-					players: updatedPlayers
+					chaosMode: nextOnline.chaosMode,
+					maxPlayers: nextOnline.maxPlayers,
+					players: nextOnline.players
 				});
-				sendLobbySnapshot(syncedConfig, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+				sendLobbySnapshot(syncedConfig, nextOnline.players, nextOnline.chaosMode, nextOnline.maxPlayers);
 			},
 			onPeerLeft: (clientId, slot) => {
 				if (transport.getRole() !== "host") return;
-				let updatedPlayers = [];
-				updateOnlineState((prev) => {
-					updatedPlayers = prev.players.filter((p) => p.clientId !== clientId).sort((a, b) => a.slot - b.slot);
-					const guestReady = updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+				const nextOnline = updateOnlineState((prev) => {
+					const res = applyPeerLeftToLobby(prev.players, clientId);
 					return {
 						...prev,
-						players: updatedPlayers,
-						guestReady
+						players: res.players,
+						guestReady: res.guestReady
 					};
 				});
 				if (screenStateRef.current === "title") {
-					const curLobby = onlineStateRef.current;
-					const syncedConfig = syncHostLobbyPreview(updatedPlayers, configRef.current, curLobby.chaosMode);
-					sendLobbySnapshot(syncedConfig, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+					const syncedConfig = syncHostLobbyPreview(nextOnline.players, configRef.current, nextOnline.chaosMode);
+					sendLobbySnapshot(syncedConfig, nextOnline.players, nextOnline.chaosMode, nextOnline.maxPlayers);
 				} else {
 					const matchSlot = clientIdToMatchSlotRef.current.get(clientId) ?? transportSlotToMatchSlotRef.current.get(slot) ?? slot;
 					engineRef.current?.eliminateRemoteSlot(matchSlot);
@@ -26853,21 +26969,34 @@ function App() {
 				switch (msg.type) {
 					case "welcome": {
 						if (role !== "guest" || msg.targetClientId !== transport.getClientId()) break;
+						const reconciled = reconcileGuestLobbySnapshot({
+							incomingPlayers: msg.players,
+							myClientId: transport.getClientId(),
+							currentLocalSlot: msg.slot,
+							localFighter: guestFighterRef.current,
+							localReady: guestReadyRef.current,
+							localChoiceSeq: guestChoiceSeqRef.current
+						});
+						guestFighterRef.current = reconciled.myFighter;
+						guestReadyRef.current = reconciled.myReady;
 						updateOnlineState((prev) => ({
 							...prev,
-							localSlot: msg.slot,
+							localSlot: reconciled.localSlot,
 							chaosMode: msg.chaosMode,
 							maxPlayers: msg.maxPlayers,
-							players: msg.players
+							players: reconciled.players,
+							localFighter: reconciled.myFighter,
+							localReady: reconciled.myReady
 						}));
 						const next = {
 							...configRef.current,
 							mode: "online",
 							onlineRole: "guest",
 							chaosMode: msg.chaosMode,
-							localPlayerSlot: msg.slot,
-							fighters: msg.players.length > 2 ? msg.players.map((p) => p.fighter) : void 0,
-							cpuSlots: msg.players.length > 2 ? msg.players.map(() => false) : void 0
+							localPlayerSlot: reconciled.localSlot,
+							p2Fighter: reconciled.localSlot === 1 ? reconciled.myFighter : configRef.current.p2Fighter,
+							fighters: reconciled.players.length > 2 ? reconciled.players.map((p) => p.fighter) : void 0,
+							cpuSlots: reconciled.players.length > 2 ? reconciled.players.map(() => false) : void 0
 						};
 						configRef.current = next;
 						setConfig(next);
@@ -26877,24 +27006,33 @@ function App() {
 					case "lobby": {
 						if (role !== "guest") break;
 						const chaos = Boolean(msg.chaosMode);
-						const players = msg.players && msg.players.length > 0 ? msg.players : [{
-							clientId: "host",
-							slot: 0,
-							label: "P1",
-							fighter: msg.p1Fighter,
-							ready: true,
-							isHost: true
-						}, {
-							clientId: transport.getClientId(),
-							slot: onlineStateRef.current.localSlot || 1,
-							label: `P${(onlineStateRef.current.localSlot || 1) + 1}`,
-							fighter: msg.p2Fighter,
-							ready: msg.guestReady,
-							isHost: false
-						}];
-						const mySlot = onlineStateRef.current.localSlot;
-						const myEntry = players.find((p) => p.slot === mySlot);
-						const rosterIds = players.length > 2 ? players.map((p) => p.fighter) : void 0;
+						const myClientId = transport.getClientId();
+						const reconciled = reconcileGuestLobbySnapshot({
+							incomingPlayers: msg.players && msg.players.length > 0 ? msg.players : [{
+								clientId: "host",
+								slot: 0,
+								label: "P1",
+								fighter: msg.p1Fighter,
+								ready: true,
+								isHost: true
+							}, {
+								clientId: myClientId,
+								slot: onlineStateRef.current.localSlot || 1,
+								label: `P${(onlineStateRef.current.localSlot || 1) + 1}`,
+								fighter: msg.p2Fighter,
+								ready: msg.guestReady,
+								isHost: false
+							}],
+							myClientId,
+							currentLocalSlot: onlineStateRef.current.localSlot || 1,
+							localFighter: guestFighterRef.current,
+							localReady: guestReadyRef.current,
+							localChoiceSeq: guestChoiceSeqRef.current,
+							fallbackP2Fighter: msg.p2Fighter
+						});
+						guestFighterRef.current = reconciled.myFighter;
+						guestReadyRef.current = reconciled.myReady;
+						const rosterIds = reconciled.players.length > 2 ? reconciled.players.map((p) => p.fighter) : void 0;
 						const next = {
 							...configRef.current,
 							mode: "online",
@@ -26903,21 +27041,23 @@ function App() {
 							stocks: msg.stocks,
 							chaosMode: chaos,
 							p1Fighter: msg.p1Fighter,
-							p2Fighter: myEntry?.fighter ?? msg.p2Fighter,
+							p2Fighter: reconciled.localSlot === 1 ? reconciled.myFighter : msg.p2Fighter,
 							fighters: rosterIds,
 							cpuSlots: rosterIds ? rosterIds.map(() => false) : void 0,
-							localPlayerSlot: mySlot
+							localPlayerSlot: reconciled.localSlot
 						};
 						configRef.current = next;
 						setConfig(next);
 						engineRef.current?.updatePreviewConfig(next);
 						updateOnlineState((prev) => ({
 							...prev,
+							localSlot: reconciled.localSlot,
 							chaosMode: chaos,
 							maxPlayers: msg.maxPlayers ?? prev.maxPlayers,
 							guestReady: msg.guestReady,
-							players,
-							localReady: myEntry ? myEntry.ready : prev.localReady
+							players: reconciled.players,
+							localFighter: reconciled.myFighter,
+							localReady: reconciled.myReady
 						}));
 						break;
 					}
@@ -26926,26 +27066,32 @@ function App() {
 						if (role !== "host") break;
 						const cid = senderClientId ?? msg.clientId;
 						const msgSlot = senderSlot ?? (msg.type === "guest_choice" ? msg.slot : void 0);
-						let updatedPlayers = [];
-						updateOnlineState((prev) => {
-							updatedPlayers = prev.players.map((p) => {
-								if (cid && p.clientId === cid || msgSlot !== void 0 && p.slot === msgSlot) return {
-									...p,
-									fighter: msg.fighter,
-									ready: msg.ready
-								};
-								return p;
+						let matchedSlot = msgSlot;
+						const nextOnline = updateOnlineState((prev) => {
+							const res = applyGuestChoiceToLobby(prev.players, {
+								clientId: cid,
+								slot: msgSlot,
+								fighter: msg.fighter,
+								ready: msg.ready,
+								choiceSeq: msg.choiceSeq
 							});
-							const guestReady = updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+							matchedSlot = res.matchedSlot;
 							return {
 								...prev,
-								players: updatedPlayers,
-								guestReady
+								players: res.players,
+								guestReady: res.guestReady
 							};
 						});
-						const curLobby = onlineStateRef.current;
-						const synced = syncHostLobbyPreview(updatedPlayers, configRef.current, curLobby.chaosMode);
-						sendLobbySnapshot(synced, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+						const synced = syncHostLobbyPreview(nextOnline.players, configRef.current, nextOnline.chaosMode);
+						if (msg.type === "join_hello" && cid && matchedSlot !== void 0) transport.sendToGuest(cid, {
+							type: "welcome",
+							targetClientId: cid,
+							slot: matchedSlot,
+							chaosMode: nextOnline.chaosMode,
+							maxPlayers: nextOnline.maxPlayers,
+							players: nextOnline.players
+						});
+						sendLobbySnapshot(synced, nextOnline.players, nextOnline.chaosMode, nextOnline.maxPlayers);
 						if (msg.type === "guest_choice" && isQuickMatchRef.current && msg.ready && screenStateRef.current === "title") launchHostOnlineMatch();
 						break;
 					}
@@ -27021,13 +27167,16 @@ function App() {
 			const next = {
 				...configRef.current,
 				mode: "online",
-				onlineRole: "guest"
+				onlineRole: "guest",
+				localPlayerSlot: 1
 			};
 			configRef.current = next;
 			setConfig(next);
 			updateOnlineState((prev) => ({
 				...prev,
 				role: "guest",
+				localSlot: 1,
+				localFighter: guestFighterRef.current,
 				roomCode: initialInviteRoom.current ?? ""
 			}));
 			transport.joinRoom(initialInviteRoom.current);
@@ -27049,35 +27198,36 @@ function App() {
 		updateOnlineState
 	]);
 	const handleChangeConfig = (0, import_react.useCallback)((next) => {
-		configRef.current = next;
-		setConfig(next);
-		engineRef.current?.updatePreviewConfig(next);
 		if (onlineStateRef.current.role === "host") {
-			const updatedPlayers = onlineStateRef.current.players.map((p) => p.isHost ? {
-				...p,
-				fighter: next.p1Fighter
-			} : p);
-			updateOnlineState((prev) => ({
+			const nextOnline = updateOnlineState((prev) => ({
 				...prev,
-				players: updatedPlayers
+				players: prev.players.map((p) => p.isHost ? {
+					...p,
+					fighter: next.p1Fighter
+				} : p)
 			}));
-			if (onlineStateRef.current.status === "connected") {
-				const sorted = [...updatedPlayers].sort((a, b) => a.slot - b.slot);
+			const merged = syncHostLobbyPreview(nextOnline.players, next, nextOnline.chaosMode);
+			if (nextOnline.status === "connected") {
+				const sorted = [...nextOnline.players].sort((a, b) => a.slot - b.slot);
 				p2pRef.current?.send({
 					type: "lobby",
-					stage: next.stage,
-					stocks: next.stocks,
-					chaosMode: onlineStateRef.current.chaosMode,
-					maxPlayers: onlineStateRef.current.maxPlayers,
-					p1Fighter: sorted[0]?.fighter ?? next.p1Fighter,
-					p2Fighter: sorted[1]?.fighter ?? next.p2Fighter,
+					stage: merged.stage,
+					stocks: merged.stocks,
+					chaosMode: nextOnline.chaosMode,
+					maxPlayers: nextOnline.maxPlayers,
+					p1Fighter: sorted[0]?.fighter ?? merged.p1Fighter,
+					p2Fighter: sorted[1]?.fighter ?? merged.p2Fighter,
 					hostReady: true,
 					guestReady: sorted.length > 1 && sorted.slice(1).every((p) => p.ready),
 					players: sorted
 				});
 			}
+			return;
 		}
-	}, [updateOnlineState]);
+		configRef.current = next;
+		setConfig(next);
+		engineRef.current?.updatePreviewConfig(next);
+	}, [syncHostLobbyPreview, updateOnlineState]);
 	const handleChangeHotkeys = (0, import_react.useCallback)((next) => {
 		hotkeysRef.current = next;
 		setHotkeys(next);
@@ -27311,7 +27461,8 @@ function App() {
 			role: "guest",
 			roomCode: code,
 			status: "connecting",
-			localSlot: 1
+			localSlot: 1,
+			localFighter: guestFighterRef.current
 		}));
 		p2pRef.current?.joinRoom(code);
 	}, [clearQuickTimers, updateOnlineState]);
@@ -27323,6 +27474,7 @@ function App() {
 		setQuickMatchStatus("idle");
 		setQuickMatchError(null);
 		guestReadyRef.current = false;
+		guestChoiceSeqRef.current = 0;
 		p2pRef.current?.destroy();
 		updateOnlineState(() => INITIAL_ONLINE);
 		const next = {
@@ -27341,10 +27493,16 @@ function App() {
 	const handleGuestChoice = (0, import_react.useCallback)((fighter, ready) => {
 		guestFighterRef.current = fighter;
 		guestReadyRef.current = ready;
+		guestChoiceSeqRef.current += 1;
+		const choiceSeq = guestChoiceSeqRef.current;
+		const myClientId = p2pRef.current?.getClientId();
 		const mySlot = onlineStateRef.current.localSlot || 1;
+		const curFighters = configRef.current.fighters ? [...configRef.current.fighters] : void 0;
+		if (curFighters && mySlot < curFighters.length) curFighters[mySlot] = fighter;
 		const next = {
 			...configRef.current,
-			p2Fighter: fighter
+			p2Fighter: mySlot === 1 ? fighter : configRef.current.p2Fighter,
+			fighters: curFighters
 		};
 		configRef.current = next;
 		setConfig(next);
@@ -27353,18 +27511,21 @@ function App() {
 			...prev,
 			guestReady: ready,
 			localReady: ready,
-			players: prev.players.map((p) => p.slot === mySlot ? {
+			localFighter: fighter,
+			players: prev.players.map((p) => myClientId && p.clientId === myClientId || p.slot === mySlot ? {
 				...p,
 				fighter,
-				ready
+				ready,
+				choiceSeq
 			} : p)
 		}));
-		p2pRef.current?.send({
+		if (p2pRef.current?.isConnected()) p2pRef.current.send({
 			type: "guest_choice",
-			clientId: p2pRef.current?.getClientId(),
+			clientId: myClientId,
 			slot: mySlot,
 			fighter,
-			ready
+			ready,
+			choiceSeq
 		});
 	}, [updateOnlineState]);
 	const handleStartOnlineMatch = (0, import_react.useCallback)(() => {
@@ -27588,18 +27749,42 @@ function setupMobileZoomPrevention() {
 	const preventGesture = (e) => {
 		e.preventDefault();
 	};
-	const handleTouchMove = (e) => {
-		if (e.touches && e.touches.length > 1) e.preventDefault();
-	};
 	let lastTouchEnd = 0;
+	let touchStartX = 0;
+	let touchStartY = 0;
+	let touchMoved = false;
+	const handleTouchStart = (e) => {
+		if (e.touches.length === 1) {
+			touchStartX = e.touches[0].clientX;
+			touchStartY = e.touches[0].clientY;
+			touchMoved = false;
+		} else touchMoved = true;
+	};
+	const handleTouchMove = (e) => {
+		if (e.touches && e.touches.length > 1) {
+			touchMoved = true;
+			e.preventDefault();
+			return;
+		}
+		if (e.touches && e.touches.length === 1 && !touchMoved) {
+			const dx = e.touches[0].clientX - touchStartX;
+			const dy = e.touches[0].clientY - touchStartY;
+			if (dx * dx + dy * dy > 64) touchMoved = true;
+		}
+	};
 	const handleTouchEnd = (e) => {
 		const now = performance.now();
+		if (touchMoved) {
+			lastTouchEnd = 0;
+			touchMoved = false;
+			return;
+		}
 		if (now - lastTouchEnd <= 300) {
 			const target = e.target;
 			if (!(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT"))) {
 				e.preventDefault();
 				const clickable = target?.closest("button, a, [role=\"button\"]");
-				if (clickable) clickable.click();
+				if (clickable && !clickable.disabled) clickable.click();
 			}
 		}
 		lastTouchEnd = now;
@@ -27617,6 +27802,7 @@ function setupMobileZoomPrevention() {
 	docAny.addEventListener("gesturestart", preventGesture, { passive: false });
 	docAny.addEventListener("gesturechange", preventGesture, { passive: false });
 	docAny.addEventListener("gestureend", preventGesture, { passive: false });
+	document.addEventListener("touchstart", handleTouchStart, { passive: true });
 	document.addEventListener("touchmove", handleTouchMove, { passive: false });
 	document.addEventListener("touchend", handleTouchEnd, { passive: false });
 	window.addEventListener("wheel", handleWheel, { passive: false });
@@ -27627,6 +27813,7 @@ function setupMobileZoomPrevention() {
 		docAny.removeEventListener("gesturestart", preventGesture);
 		docAny.removeEventListener("gesturechange", preventGesture);
 		docAny.removeEventListener("gestureend", preventGesture);
+		document.removeEventListener("touchstart", handleTouchStart);
 		document.removeEventListener("touchmove", handleTouchMove);
 		document.removeEventListener("touchend", handleTouchEnd);
 		window.removeEventListener("wheel", handleWheel);

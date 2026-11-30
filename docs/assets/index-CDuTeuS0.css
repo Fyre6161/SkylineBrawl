@@ -747,10 +747,6 @@
     height: calc(var(--spacing) * 10);
   }
 
-  .h-11 {
-    height: calc(var(--spacing) * 11);
-  }
-
   .h-12 {
     height: calc(var(--spacing) * 12);
   }
@@ -771,10 +767,6 @@
     height: calc(var(--spacing) * 32);
   }
 
-  .h-\[136px\] {
-    height: 136px;
-  }
-
   .h-auto {
     height: auto;
   }
@@ -789,6 +781,10 @@
 
   .min-h-0 {
     min-height: 0;
+  }
+
+  .min-h-\[58px\] {
+    min-height: 58px;
   }
 
   .min-h-full {
@@ -829,10 +825,6 @@
 
   .w-10 {
     width: calc(var(--spacing) * 10);
-  }
-
-  .w-11 {
-    width: calc(var(--spacing) * 11);
   }
 
   .w-12 {
@@ -2126,10 +2118,6 @@
     padding: var(--spacing);
   }
 
-  .p-1\.5 {
-    padding: calc(var(--spacing) * 1.5);
-  }
-
   .p-2 {
     padding: calc(var(--spacing) * 2);
   }
@@ -2614,7 +2602,7 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
-  .ring {
+  .ring, .ring-1 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
@@ -2636,6 +2624,26 @@
 
   .ring-amber-400 {
     --tw-ring-color: var(--color-amber-400);
+  }
+
+  .ring-red-500\/60 {
+    --tw-ring-color: #fb2c3699;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-red-500\/60 {
+      --tw-ring-color: color-mix(in oklab, var(--color-red-500) 60%, transparent);
+    }
+  }
+
+  .ring-white\/30 {
+    --tw-ring-color: #ffffff4d;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-white\/30 {
+      --tw-ring-color: color-mix(in oklab, var(--color-white) 30%, transparent);
+    }
   }
 
   .outline {
@@ -2937,10 +2945,6 @@
       height: calc(var(--spacing) * 3.5);
     }
 
-    .sm\:h-7 {
-      height: calc(var(--spacing) * 7);
-    }
-
     .sm\:h-8 {
       height: calc(var(--spacing) * 8);
     }
@@ -2959,10 +2963,6 @@
 
     .sm\:w-3\.5 {
       width: calc(var(--spacing) * 3.5);
-    }
-
-    .sm\:w-7 {
-      width: calc(var(--spacing) * 7);
     }
 
     .sm\:w-8 {
@@ -3035,10 +3035,6 @@
 
     .sm\:gap-10 {
       gap: calc(var(--spacing) * 10);
-    }
-
-    .sm\:p-2 {
-      padding: calc(var(--spacing) * 2);
     }
 
     .sm\:p-5 {

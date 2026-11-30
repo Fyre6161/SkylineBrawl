@@ -324,6 +324,7 @@ export interface LobbyPlayerInfo {
   ready: boolean;
   isHost: boolean;
   isCpu?: boolean;
+  choiceSeq?: number;
 }
 
 export interface MatchConfig {
