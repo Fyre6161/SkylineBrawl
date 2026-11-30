@@ -110,6 +110,15 @@ interface GameOverModalProps {
   onReturnTitle: () => void;
 }
 
+const RESULT_SLOT_STYLES = [
+  { border: 'border-red-500', text: 'text-red-400', bg: 'bg-red-600' },
+  { border: 'border-blue-500', text: 'text-blue-400', bg: 'bg-blue-600' },
+  { border: 'border-emerald-500', text: 'text-emerald-400', bg: 'bg-emerald-600' },
+  { border: 'border-amber-500', text: 'text-amber-400', bg: 'bg-amber-600' },
+  { border: 'border-pink-500', text: 'text-pink-400', bg: 'bg-pink-600' },
+  { border: 'border-violet-500', text: 'text-violet-400', bg: 'bg-violet-600' },
+] as const;
+
 export function GameOverModal({
   result,
   isOnline = false,
@@ -123,6 +132,7 @@ export function GameOverModal({
   const p1Won = result.winnerSlot === 0;
   const p2Label = result.mode === 'cpu' ? 'CPU' : 'P2';
   const isGuest = isOnline && onlineRole === 'guest';
+  const isMulti = Boolean(result.allStats && result.allStats.length > 2);
 
   return (
     <div
@@ -131,87 +141,153 @@ export function GameOverModal({
       aria-modal="true"
       aria-label="Match Results"
     >
-      <div className="my-auto w-full max-w-lg rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5">
+      <div
+        className={`my-auto w-full rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5 ${
+          isMulti ? 'max-w-xl' : 'max-w-lg'
+        }`}
+      >
         <div className="text-center">
-          <div className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-            {result.stageName} · {result.durationSeconds}s
+          <div className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-400">
+            <span>
+              {result.stageName} · {result.durationSeconds}s
+            </span>
+            {result.chaosMode && (
+              <span className="px-2 py-0.5 rounded bg-orange-950/90 border border-orange-500/70 text-[10px] font-extrabold text-orange-300 tracking-wider">
+                Chaos Mode
+              </span>
+            )}
           </div>
-          <h2 className="font-display text-5xl font-extrabold italic tracking-wide text-white mt-1">
+          <h2 className="font-display text-4xl sm:text-5xl font-extrabold italic tracking-wide text-white mt-1">
             {result.winnerName} WINS!
           </h2>
           {isOnline && opponentRematchRequested && (
             <p className="text-xs font-semibold text-emerald-400 mt-1.5">
-              Opponent wants a rematch!
+              {isMulti ? 'Another player wants a rematch!' : 'Opponent wants a rematch!'}
             </p>
           )}
         </div>
 
-        {/* Fighter Stat Comparison */}
-        <div className="grid grid-cols-2 gap-3">
-          <div
-            className={`rounded-lg p-3.5 border ${
-              p1Won
-                ? 'bg-slate-800/90 border-red-500'
-                : 'bg-slate-950/80 border-slate-800'
-            }`}
-          >
-            <div className="flex items-center gap-2 mb-2.5">
-              <FighterEmblem id={result.p1Stats.fighterId} className="w-8 h-8" />
-              <div>
-                <div className="text-xs font-bold text-red-400">P1</div>
-                <div className="text-sm font-bold text-white leading-none">
-                  {result.p1Stats.name}
+        {/* Multi-player Chaos Standings vs 2-Player Comparison */}
+        {isMulti && result.allStats ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {result.allStats.map((st, idx) => {
+              const slotStyle = RESULT_SLOT_STYLES[st.slot % RESULT_SLOT_STYLES.length] ?? RESULT_SLOT_STYLES[0];
+              const isWinner = idx === 0 || st.slot === result.winnerSlot;
+              return (
+                <div
+                  key={`res-slot-${st.slot}`}
+                  className={`rounded-lg p-3 border ${
+                    isWinner
+                      ? `bg-slate-800/95 ${slotStyle.border} shadow-[0_0_18px_rgba(245,158,11,0.18)]`
+                      : 'bg-slate-950/80 border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold text-white shrink-0 ${slotStyle.bg}`}
+                      >
+                        #{idx + 1}
+                      </span>
+                      <FighterEmblem id={st.fighterId} className="w-7 h-7 shrink-0" />
+                      <div className="min-w-0">
+                        <div className={`text-[11px] font-bold ${slotStyle.text}`}>{st.label}</div>
+                        <div className="text-sm font-bold text-white leading-none truncate">
+                          {st.name}
+                        </div>
+                      </div>
+                    </div>
+                    {isWinner && (
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 shrink-0">
+                        Winner
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular-nums border-t border-slate-800/80 pt-1.5">
+                    <div className="flex flex-col">
+                      <span className="text-slate-400 text-[10px]">KOs</span>
+                      <span className="font-bold text-white">{st.kos}</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-slate-400 text-[10px]">Damage</span>
+                      <span className="font-bold text-white">{st.damageDealt}%</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-slate-400 text-[10px]">Stocks</span>
+                      <span className="font-bold text-white">{st.stocksLeft}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            <div
+              className={`rounded-lg p-3.5 border ${
+                p1Won
+                  ? 'bg-slate-800/90 border-red-500'
+                  : 'bg-slate-950/80 border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-2 mb-2.5">
+                <FighterEmblem id={result.p1Stats.fighterId} className="w-8 h-8" />
+                <div>
+                  <div className="text-xs font-bold text-red-400">P1</div>
+                  <div className="text-sm font-bold text-white leading-none">
+                    {result.p1Stats.name}
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-1 text-xs tabular-nums">
+                <div className="flex justify-between text-slate-300">
+                  <span>KOs</span>
+                  <span className="font-bold text-white">{result.p1Stats.kos}</span>
+                </div>
+                <div className="flex justify-between text-slate-300">
+                  <span>Damage Dealt</span>
+                  <span className="font-bold text-white">{result.p1Stats.damageDealt}%</span>
+                </div>
+                <div className="flex justify-between text-slate-300">
+                  <span>Stocks Left</span>
+                  <span className="font-bold text-white">{result.p1Stats.stocksLeft}</span>
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-1 text-xs tabular-nums">
-              <div className="flex justify-between text-slate-300">
-                <span>KOs</span>
-                <span className="font-bold text-white">{result.p1Stats.kos}</span>
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Damage Dealt</span>
-                <span className="font-bold text-white">{result.p1Stats.damageDealt}%</span>
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Stocks Left</span>
-                <span className="font-bold text-white">{result.p1Stats.stocksLeft}</span>
-              </div>
-            </div>
-          </div>
 
-          <div
-            className={`rounded-lg p-3.5 border ${
-              !p1Won
-                ? 'bg-slate-800/90 border-blue-500'
-                : 'bg-slate-950/80 border-slate-800'
-            }`}
-          >
-            <div className="flex items-center gap-2 mb-2.5">
-              <FighterEmblem id={result.p2Stats.fighterId} className="w-8 h-8" />
-              <div>
-                <div className="text-xs font-bold text-blue-400">{p2Label}</div>
-                <div className="text-sm font-bold text-white leading-none">
-                  {result.p2Stats.name}
+            <div
+              className={`rounded-lg p-3.5 border ${
+                !p1Won
+                  ? 'bg-slate-800/90 border-blue-500'
+                  : 'bg-slate-950/80 border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-2 mb-2.5">
+                <FighterEmblem id={result.p2Stats.fighterId} className="w-8 h-8" />
+                <div>
+                  <div className="text-xs font-bold text-blue-400">{p2Label}</div>
+                  <div className="text-sm font-bold text-white leading-none">
+                    {result.p2Stats.name}
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-1 text-xs tabular-nums">
+                <div className="flex justify-between text-slate-300">
+                  <span>KOs</span>
+                  <span className="font-bold text-white">{result.p2Stats.kos}</span>
+                </div>
+                <div className="flex justify-between text-slate-300">
+                  <span>Damage Dealt</span>
+                  <span className="font-bold text-white">{result.p2Stats.damageDealt}%</span>
+                </div>
+                <div className="flex justify-between text-slate-300">
+                  <span>Stocks Left</span>
+                  <span className="font-bold text-white">{result.p2Stats.stocksLeft}</span>
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-1 text-xs tabular-nums">
-              <div className="flex justify-between text-slate-300">
-                <span>KOs</span>
-                <span className="font-bold text-white">{result.p2Stats.kos}</span>
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Damage Dealt</span>
-                <span className="font-bold text-white">{result.p2Stats.damageDealt}%</span>
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Stocks Left</span>
-                <span className="font-bold text-white">{result.p2Stats.stocksLeft}</span>
-              </div>
-            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex items-center gap-3">
           {isGuest ? (

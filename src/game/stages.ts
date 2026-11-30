@@ -75,8 +75,12 @@ export const STAGES: Record<StageId, StageSpec> = {
       angleDeg: 85,
     },
     spawns: [
-      { x: -175, y: 120, facing: 1 },
-      { x: 175, y: 120, facing: -1 },
+      { x: -195, y: 120, facing: 1 },
+      { x: 195, y: 120, facing: -1 },
+      { x: -205, y: 12, facing: 1 },
+      { x: 205, y: 12, facing: -1 },
+      { x: 0, y: -96, facing: 1 },
+      { x: 0, y: 120, facing: -1 },
     ],
     blastZones: {
       left: -760,
@@ -174,8 +178,12 @@ export const STAGES: Record<StageId, StageSpec> = {
       liftAccel: 2050,
     },
     spawns: [
-      { x: -270, y: 128, facing: 1 },
-      { x: 270, y: 128, facing: -1 },
+      { x: -275, y: 128, facing: 1 },
+      { x: 275, y: 128, facing: -1 },
+      { x: -265, y: -48, facing: 1 },
+      { x: 265, y: -48, facing: -1 },
+      { x: 0, y: 52, facing: 1 },
+      { x: 185, y: 128, facing: -1 },
     ],
     blastZones: {
       left: -780,

@@ -638,32 +638,49 @@ export interface CameraTarget {
 }
 
 export function computeDynamicCamera(
-  f1: FighterRuntime,
-  f2: FighterRuntime,
+  fighters: FighterRuntime[],
   stage: StageSpec,
   viewportW: number,
   viewportH: number
 ): CameraTarget {
   const clampX = (val: number) =>
-    Math.max(stage.blastZones.left * 0.45, Math.min(stage.blastZones.right * 0.45, val));
+    Math.max(stage.blastZones.left * 0.48, Math.min(stage.blastZones.right * 0.48, val));
   const clampY = (val: number) =>
-    Math.max(stage.blastZones.top * 0.45, Math.min(stage.blastZones.bottom * 0.35, val));
+    Math.max(stage.blastZones.top * 0.48, Math.min(stage.blastZones.bottom * 0.38, val));
 
-  const x1 = clampX(f1.x);
-  const y1 = clampY(f1.y - 36);
-  const x2 = clampX(f2.x);
-  const y2 = clampY(f2.y - 36);
+  const alive = fighters.filter((f) => f.stocks > 0);
+  const targets = alive.length > 0 ? alive : fighters;
 
-  const midX = (x1 + x2) * 0.5;
-  const midY = (y1 + y2) * 0.5 - 22;
+  if (targets.length === 0) {
+    const baseScale = Math.min(viewportW / 1180, viewportH / 680);
+    return { x: 0, y: 0, zoom: baseScale };
+  }
 
-  const spanX = Math.max(460, Math.abs(x1 - x2) + 360);
-  const spanY = Math.max(300, Math.abs(y1 - y2) + 260);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  for (const f of targets) {
+    const fx = clampX(f.x);
+    const fy = clampY(f.y - 36);
+    if (fx < minX) minX = fx;
+    if (fx > maxX) maxX = fx;
+    if (fy < minY) minY = fy;
+    if (fy > maxY) maxY = fy;
+  }
+
+  const midX = (minX + maxX) * 0.5;
+  const midY = (minY + maxY) * 0.5 - 22;
+
+  const spanX = Math.max(480, maxX - minX + 360);
+  const spanY = Math.max(320, maxY - minY + 260);
 
   const zoomX = viewportW / spanX;
   const zoomY = viewportH / spanY;
   const baseScale = Math.min(viewportW / 1180, viewportH / 680);
-  const zoom = Math.max(baseScale * 0.72, Math.min(baseScale * 1.18, Math.min(zoomX, zoomY)));
+  const minZoom = targets.length > 2 ? baseScale * 0.58 : baseScale * 0.72;
+  const zoom = Math.max(minZoom, Math.min(baseScale * 1.18, Math.min(zoomX, zoomY)));
 
   return {
     x: midX * 0.55,

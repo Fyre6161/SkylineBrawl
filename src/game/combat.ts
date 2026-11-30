@@ -10,13 +10,13 @@ import {
 } from './types';
 
 export function createFighterRuntime(
-  slot: 0 | 1,
+  slot: number,
   spec: FighterSpec,
   isCpu: boolean,
   stage: StageSpec,
   stocks: number
 ): FighterRuntime {
-  const spawn = stage.spawns[slot];
+  const spawn = stage.spawns[slot % stage.spawns.length] ?? { x: 0, y: 120, facing: 1 };
   return {
     slot,
     spec,
@@ -224,7 +224,7 @@ export interface HitResolution {
 
 export function applyHit(
   attacker: FighterRuntime | null,
-  attackerSlot: 0 | 1,
+  attackerSlot: number,
   attackerFacing: 1 | -1,
   target: FighterRuntime,
   damage: number,
@@ -398,12 +398,13 @@ export function checkBlastZone(
 }
 
 export function respawnFighter(fighter: FighterRuntime, stage: StageSpec): void {
-  const spawnX = fighter.slot === 0 ? -90 : 90;
+  const respawnXs = [-140, 140, -60, 60, -220, 220];
+  const spawnX = respawnXs[fighter.slot % respawnXs.length] ?? 0;
   fighter.x = spawnX;
   fighter.y = -180;
   fighter.vx = 0;
   fighter.vy = 0;
-  fighter.facing = fighter.slot === 0 ? 1 : -1;
+  fighter.facing = fighter.slot % 2 === 0 ? 1 : -1;
   fighter.grounded = false;
   fighter.onPassThrough = false;
   fighter.groundedPlatformId = null;

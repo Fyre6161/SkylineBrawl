@@ -31,12 +31,15 @@ import {
   TouchInputBuffer,
   TouchLayoutConfig,
 } from './game/touchInput';
+import { FIGHTER_LIST } from './game/fighters';
 import {
   FighterId,
   GameScreenState,
+  LobbyPlayerInfo,
   MatchConfig,
   MatchHudSnapshot,
   MatchResultSnapshot,
+  MAX_CHAOS_PLAYERS,
 } from './game/types';
 
 const SKIP_HOTKEYS_STORAGE_KEY = 'skyline_brawl_skip_hotkeys_intro';
@@ -48,6 +51,7 @@ const INITIAL_CONFIG: MatchConfig = {
   stage: 'sky_temple',
   stocks: 3,
   difficulty: 'standard',
+  chaosMode: false,
 };
 
 const INITIAL_ONLINE: OnlineLobbyState = {
@@ -58,6 +62,11 @@ const INITIAL_ONLINE: OnlineLobbyState = {
   pingMs: null,
   guestReady: false,
   transportMode: null,
+  chaosMode: false,
+  maxPlayers: 2,
+  localSlot: 0,
+  players: [],
+  localReady: false,
 };
 
 const INITIAL_HUD: MatchHudSnapshot = {
@@ -138,6 +147,11 @@ export default function App() {
   const [onlineState, setOnlineState] = useState<OnlineLobbyState>(INITIAL_ONLINE);
   const onlineStateRef = useRef<OnlineLobbyState>(INITIAL_ONLINE);
 
+  const guestFighterRef = useRef<FighterId>('gale');
+  const guestReadyRef = useRef<boolean>(false);
+  const clientIdToMatchSlotRef = useRef<Map<string, number>>(new Map());
+  const transportSlotToMatchSlotRef = useRef<Map<number, number>>(new Map());
+
   const matchmakerRef = useRef<QuickMatchmaker | null>(null);
   const isQuickMatchRef = useRef(false);
   const quickAutoStartTimerRef = useRef<number | null>(null);
@@ -203,6 +217,40 @@ export default function App() {
     }
   }, []);
 
+  const updateOnlineState = useCallback(
+    (updater: (prev: OnlineLobbyState) => OnlineLobbyState) => {
+      setOnlineState((prev) => {
+        const next = updater(prev);
+        onlineStateRef.current = next;
+        return next;
+      });
+    },
+    []
+  );
+
+  const syncHostLobbyPreview = useCallback(
+    (players: LobbyPlayerInfo[], curConfig: MatchConfig, chaosMode: boolean) => {
+      const sorted = [...players].sort((a, b) => a.slot - b.slot);
+      const rosterIds =
+        sorted.length >= 2
+          ? sorted.map((p) => p.fighter)
+          : [curConfig.p1Fighter, curConfig.p2Fighter];
+      const nextPreview: MatchConfig = {
+        ...curConfig,
+        p1Fighter: sorted[0]?.fighter ?? curConfig.p1Fighter,
+        p2Fighter: sorted[1]?.fighter ?? curConfig.p2Fighter,
+        chaosMode,
+        fighters: rosterIds.length > 2 ? rosterIds : undefined,
+        cpuSlots: rosterIds.length > 2 ? rosterIds.map(() => false) : undefined,
+      };
+      configRef.current = nextPreview;
+      setConfig(nextPreview);
+      engineRef.current?.updatePreviewConfig(nextPreview);
+      return nextPreview;
+    },
+    []
+  );
+
   const launchHostOnlineMatch = useCallback(() => {
     if (!p2pRef.current?.isConnected()) return;
     clearQuickTimers();
@@ -212,10 +260,53 @@ export default function App() {
     matchmakerRef.current?.stop();
     matchmakerRef.current = null;
 
+    const lobby = onlineStateRef.current;
+    const sortedPlayers = [...lobby.players].sort((a, b) => a.slot - b.slot);
+
+    clientIdToMatchSlotRef.current.clear();
+    transportSlotToMatchSlotRef.current.clear();
+
+    const playerSlots =
+      sortedPlayers.length >= 2
+        ? sortedPlayers.map((p, idx) => {
+            clientIdToMatchSlotRef.current.set(p.clientId, idx);
+            transportSlotToMatchSlotRef.current.set(p.slot, idx);
+            return {
+              clientId: p.clientId,
+              slot: idx,
+              label: `P${idx + 1}`,
+              fighter: p.fighter,
+              isCpu: false,
+            };
+          })
+        : [
+            {
+              clientId: p2pRef.current.getClientId(),
+              slot: 0,
+              label: 'P1',
+              fighter: configRef.current.p1Fighter,
+              isCpu: false,
+            },
+            {
+              clientId: 'guest',
+              slot: 1,
+              label: 'P2',
+              fighter: configRef.current.p2Fighter,
+              isCpu: false,
+            },
+          ];
+
+    const fighters = playerSlots.map((ps) => ps.fighter);
     const next: MatchConfig = {
       ...configRef.current,
       mode: 'online',
       onlineRole: 'host',
+      chaosMode: lobby.chaosMode,
+      p1Fighter: fighters[0] ?? configRef.current.p1Fighter,
+      p2Fighter: fighters[1] ?? configRef.current.p2Fighter,
+      fighters: fighters.length > 2 ? fighters : undefined,
+      cpuSlots: fighters.map(() => false),
+      localPlayerSlot: 0,
     };
     configRef.current = next;
     setConfig(next);
@@ -223,8 +314,11 @@ export default function App() {
       type: 'start_match',
       stage: next.stage,
       stocks: next.stocks,
+      chaosMode: Boolean(next.chaosMode),
       p1Fighter: next.p1Fighter,
       p2Fighter: next.p2Fighter,
+      fighters,
+      playerSlots,
     });
     setMatchResult(null);
     setRematchRequested(false);
@@ -242,17 +336,6 @@ export default function App() {
     setScreenState('playing');
     engineRef.current?.startNewMatch(next, false);
   }, [clearQuickTimers]);
-
-  const updateOnlineState = useCallback(
-    (updater: (prev: OnlineLobbyState) => OnlineLobbyState) => {
-      setOnlineState((prev) => {
-        const next = updater(prev);
-        onlineStateRef.current = next;
-        return next;
-      });
-    },
-    []
-  );
 
   // Sync body[data-state] for unambiguous state inspection
   useEffect(() => {
@@ -285,15 +368,26 @@ export default function App() {
     engineRef.current = engine;
     setEngineInstance(engine);
 
-    const sendLobbySnapshot = (curConfig: MatchConfig, guestReady: boolean) => {
+    const sendLobbySnapshot = (
+      curConfig: MatchConfig,
+      players: LobbyPlayerInfo[],
+      chaosMode: boolean,
+      maxPlayers: number
+    ) => {
+      const sorted = [...players].sort((a, b) => a.slot - b.slot);
+      const guestReady =
+        sorted.length > 1 && sorted.slice(1).every((p) => p.ready);
       p2pRef.current?.send({
         type: 'lobby',
         stage: curConfig.stage,
         stocks: curConfig.stocks,
-        p1Fighter: curConfig.p1Fighter,
-        p2Fighter: curConfig.p2Fighter,
+        chaosMode,
+        maxPlayers,
+        p1Fighter: sorted[0]?.fighter ?? curConfig.p1Fighter,
+        p2Fighter: sorted[1]?.fighter ?? curConfig.p2Fighter,
         hostReady: true,
         guestReady,
+        players: sorted,
       });
     };
 
@@ -316,7 +410,12 @@ export default function App() {
             matchmakerRef.current?.stop();
             matchmakerRef.current = null;
           }
-          sendLobbySnapshot(configRef.current, false);
+          sendLobbySnapshot(
+            configRef.current,
+            onlineStateRef.current.players,
+            onlineStateRef.current.chaosMode,
+            onlineStateRef.current.maxPlayers
+          );
           if (isQuickMatchRef.current && screenStateRef.current === 'title') {
             clearQuickTimers();
             quickAutoStartTimerRef.current = window.setTimeout(() => {
@@ -331,17 +430,37 @@ export default function App() {
           }
         }
 
-        if (status === 'connected' && role === 'guest' && isQuickMatchRef.current) {
-          const chosen = quickFighterRef.current;
-          updateOnlineState((prev) => ({
-            ...prev,
-            guestReady: true,
-          }));
-          p2pRef.current?.send({
-            type: 'guest_choice',
-            fighter: chosen,
-            ready: true,
-          });
+        if (status === 'connected' && role === 'guest') {
+          if (isQuickMatchRef.current) {
+            const chosen = quickFighterRef.current;
+            guestFighterRef.current = chosen;
+            guestReadyRef.current = true;
+            updateOnlineState((prev) => ({
+              ...prev,
+              guestReady: true,
+              localReady: true,
+            }));
+            transport.send({
+              type: 'join_hello',
+              clientId: transport.getClientId(),
+              fighter: chosen,
+              ready: true,
+            });
+            transport.send({
+              type: 'guest_choice',
+              clientId: transport.getClientId(),
+              slot: transport.getLocalSlot(),
+              fighter: chosen,
+              ready: true,
+            });
+          } else {
+            transport.send({
+              type: 'join_hello',
+              clientId: transport.getClientId(),
+              fighter: guestFighterRef.current,
+              ready: guestReadyRef.current,
+            });
+          }
         }
 
         if (
@@ -369,50 +488,228 @@ export default function App() {
           roomCode,
         }));
       },
+      onAssignedSlot: (slot) => {
+        updateOnlineState((prev) => ({
+          ...prev,
+          localSlot: slot,
+        }));
+        const next: MatchConfig = {
+          ...configRef.current,
+          localPlayerSlot: slot,
+        };
+        configRef.current = next;
+        setConfig(next);
+      },
+      onPeerJoined: (clientId, slot) => {
+        if (transport.getRole() !== 'host') return;
+        const defaultFighter =
+          isQuickMatchRef.current
+            ? configRef.current.p2Fighter
+            : FIGHTER_LIST[slot % FIGHTER_LIST.length].id;
+
+        let updatedPlayers: LobbyPlayerInfo[] = [];
+        updateOnlineState((prev) => {
+          const without = prev.players.filter((p) => p.clientId !== clientId && p.slot !== slot);
+          const hostEntry: LobbyPlayerInfo =
+            without.find((p) => p.isHost) ?? {
+              clientId: transport.getClientId(),
+              slot: 0,
+              label: 'P1',
+              fighter: configRef.current.p1Fighter,
+              ready: true,
+              isHost: true,
+            };
+          const others = without.filter((p) => !p.isHost);
+          others.push({
+            clientId,
+            slot,
+            label: `P${slot + 1}`,
+            fighter: defaultFighter,
+            ready: isQuickMatchRef.current,
+            isHost: false,
+          });
+          updatedPlayers = [hostEntry, ...others].sort((a, b) => a.slot - b.slot);
+          const guestReady =
+            updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+          return {
+            ...prev,
+            players: updatedPlayers,
+            guestReady,
+          };
+        });
+
+        const curLobby = onlineStateRef.current;
+        const syncedConfig = syncHostLobbyPreview(
+          updatedPlayers,
+          configRef.current,
+          curLobby.chaosMode
+        );
+        transport.sendToGuest(clientId, {
+          type: 'welcome',
+          targetClientId: clientId,
+          slot,
+          chaosMode: curLobby.chaosMode,
+          maxPlayers: curLobby.maxPlayers,
+          players: updatedPlayers,
+        });
+        sendLobbySnapshot(syncedConfig, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+      },
+      onPeerLeft: (clientId, slot) => {
+        if (transport.getRole() !== 'host') return;
+        let updatedPlayers: LobbyPlayerInfo[] = [];
+        updateOnlineState((prev) => {
+          updatedPlayers = prev.players
+            .filter((p) => p.clientId !== clientId)
+            .sort((a, b) => a.slot - b.slot);
+          const guestReady =
+            updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+          return {
+            ...prev,
+            players: updatedPlayers,
+            guestReady,
+          };
+        });
+
+        if (screenStateRef.current === 'title') {
+          const curLobby = onlineStateRef.current;
+          const syncedConfig = syncHostLobbyPreview(
+            updatedPlayers,
+            configRef.current,
+            curLobby.chaosMode
+          );
+          sendLobbySnapshot(syncedConfig, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+        } else {
+          const matchSlot =
+            clientIdToMatchSlotRef.current.get(clientId) ??
+            transportSlotToMatchSlotRef.current.get(slot) ??
+            slot;
+          engineRef.current?.eliminateRemoteSlot(matchSlot);
+        }
+      },
       onPingUpdate: (pingMs) => {
         updateOnlineState((prev) => ({
           ...prev,
           pingMs,
         }));
       },
-      onMessage: (msg: NetMessage) => {
+      onMessage: (msg: NetMessage, senderClientId, senderSlot) => {
         const role = transport.getRole();
         switch (msg.type) {
+          case 'welcome': {
+            if (role !== 'guest' || msg.targetClientId !== transport.getClientId()) break;
+            updateOnlineState((prev) => ({
+              ...prev,
+              localSlot: msg.slot,
+              chaosMode: msg.chaosMode,
+              maxPlayers: msg.maxPlayers,
+              players: msg.players,
+            }));
+            const next: MatchConfig = {
+              ...configRef.current,
+              mode: 'online',
+              onlineRole: 'guest',
+              chaosMode: msg.chaosMode,
+              localPlayerSlot: msg.slot,
+              fighters:
+                msg.players.length > 2 ? msg.players.map((p) => p.fighter) : undefined,
+              cpuSlots:
+                msg.players.length > 2 ? msg.players.map(() => false) : undefined,
+            };
+            configRef.current = next;
+            setConfig(next);
+            engineRef.current?.updatePreviewConfig(next);
+            break;
+          }
           case 'lobby': {
             if (role !== 'guest') break;
+            const chaos = Boolean(msg.chaosMode);
+            const players =
+              msg.players && msg.players.length > 0
+                ? msg.players
+                : [
+                    {
+                      clientId: 'host',
+                      slot: 0,
+                      label: 'P1',
+                      fighter: msg.p1Fighter,
+                      ready: true,
+                      isHost: true,
+                    },
+                    {
+                      clientId: transport.getClientId(),
+                      slot: onlineStateRef.current.localSlot || 1,
+                      label: `P${(onlineStateRef.current.localSlot || 1) + 1}`,
+                      fighter: msg.p2Fighter,
+                      ready: msg.guestReady,
+                      isHost: false,
+                    },
+                  ];
+            const mySlot = onlineStateRef.current.localSlot;
+            const myEntry = players.find((p) => p.slot === mySlot);
+            const rosterIds =
+              players.length > 2 ? players.map((p) => p.fighter) : undefined;
             const next: MatchConfig = {
               ...configRef.current,
               mode: 'online',
               onlineRole: 'guest',
               stage: msg.stage,
               stocks: msg.stocks,
+              chaosMode: chaos,
               p1Fighter: msg.p1Fighter,
-              p2Fighter: msg.p2Fighter,
+              p2Fighter: myEntry?.fighter ?? msg.p2Fighter,
+              fighters: rosterIds,
+              cpuSlots: rosterIds ? rosterIds.map(() => false) : undefined,
+              localPlayerSlot: mySlot,
             };
             configRef.current = next;
             setConfig(next);
             engineRef.current?.updatePreviewConfig(next);
             updateOnlineState((prev) => ({
               ...prev,
+              chaosMode: chaos,
+              maxPlayers: msg.maxPlayers ?? prev.maxPlayers,
               guestReady: msg.guestReady,
+              players,
+              localReady: myEntry ? myEntry.ready : prev.localReady,
             }));
             break;
           }
+          case 'join_hello':
           case 'guest_choice': {
             if (role !== 'host') break;
-            const next: MatchConfig = {
-              ...configRef.current,
-              p2Fighter: msg.fighter,
-            };
-            configRef.current = next;
-            setConfig(next);
-            engineRef.current?.updatePreviewConfig(next);
-            updateOnlineState((prev) => ({
-              ...prev,
-              guestReady: msg.ready,
-            }));
-            sendLobbySnapshot(next, msg.ready);
+            const cid = senderClientId ?? msg.clientId;
+            const msgSlot = senderSlot ?? (msg.type === 'guest_choice' ? msg.slot : undefined);
+            let updatedPlayers: LobbyPlayerInfo[] = [];
+            updateOnlineState((prev) => {
+              updatedPlayers = prev.players.map((p) => {
+                if ((cid && p.clientId === cid) || (msgSlot !== undefined && p.slot === msgSlot)) {
+                  return {
+                    ...p,
+                    fighter: msg.fighter,
+                    ready: msg.ready,
+                  };
+                }
+                return p;
+              });
+              const guestReady =
+                updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+              return {
+                ...prev,
+                players: updatedPlayers,
+                guestReady,
+              };
+            });
+
+            const curLobby = onlineStateRef.current;
+            const synced = syncHostLobbyPreview(
+              updatedPlayers,
+              configRef.current,
+              curLobby.chaosMode
+            );
+            sendLobbySnapshot(synced, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+
             if (
+              msg.type === 'guest_choice' &&
               isQuickMatchRef.current &&
               msg.ready &&
               screenStateRef.current === 'title'
@@ -428,14 +725,30 @@ export default function App() {
             setQuickMatchError(null);
             matchmakerRef.current?.stop();
             matchmakerRef.current = null;
+
+            const myId = transport.getClientId();
+            const mySlotEntry = msg.playerSlots?.find((ps) => ps.clientId === myId);
+            const myMatchSlot =
+              role === 'host'
+                ? 0
+                : mySlotEntry?.slot ?? onlineStateRef.current.localSlot ?? 1;
+            const roster =
+              msg.fighters && msg.fighters.length >= 2
+                ? msg.fighters
+                : [msg.p1Fighter, msg.p2Fighter];
+
             const next: MatchConfig = {
               ...configRef.current,
               mode: 'online',
               onlineRole: role ?? 'guest',
               stage: msg.stage,
               stocks: msg.stocks,
-              p1Fighter: msg.p1Fighter,
-              p2Fighter: msg.p2Fighter,
+              chaosMode: Boolean(msg.chaosMode),
+              p1Fighter: roster[0] ?? msg.p1Fighter,
+              p2Fighter: roster[1] ?? msg.p2Fighter,
+              fighters: roster.length > 2 ? roster : undefined,
+              cpuSlots: roster.map(() => false),
+              localPlayerSlot: myMatchSlot,
             };
             configRef.current = next;
             setConfig(next);
@@ -456,7 +769,15 @@ export default function App() {
           }
           case 'input': {
             if (role === 'host') {
-              engineRef.current?.pushRemoteInput(msg.payload);
+              const matchSlot =
+                (senderClientId ? clientIdToMatchSlotRef.current.get(senderClientId) : undefined) ??
+                (senderSlot !== undefined
+                  ? transportSlotToMatchSlotRef.current.get(senderSlot)
+                  : undefined) ??
+                msg.slot ??
+                senderSlot ??
+                1;
+              engineRef.current?.pushRemoteInput(msg.payload, matchSlot);
             }
             break;
           }
@@ -521,28 +842,42 @@ export default function App() {
       engineRef.current = null;
       setEngineInstance(null);
     };
-  }, [clearQuickTimers, launchHostOnlineMatch, updateOnlineState]);
+  }, [clearQuickTimers, launchHostOnlineMatch, syncHostLobbyPreview, updateOnlineState]);
 
-  const handleChangeConfig = useCallback((next: MatchConfig) => {
-    configRef.current = next;
-    setConfig(next);
-    engineRef.current?.updatePreviewConfig(next);
+  const handleChangeConfig = useCallback(
+    (next: MatchConfig) => {
+      configRef.current = next;
+      setConfig(next);
+      engineRef.current?.updatePreviewConfig(next);
 
-    if (
-      onlineStateRef.current.role === 'host' &&
-      onlineStateRef.current.status === 'connected'
-    ) {
-      p2pRef.current?.send({
-        type: 'lobby',
-        stage: next.stage,
-        stocks: next.stocks,
-        p1Fighter: next.p1Fighter,
-        p2Fighter: next.p2Fighter,
-        hostReady: true,
-        guestReady: onlineStateRef.current.guestReady,
-      });
-    }
-  }, []);
+      if (onlineStateRef.current.role === 'host') {
+        const updatedPlayers = onlineStateRef.current.players.map((p) =>
+          p.isHost ? { ...p, fighter: next.p1Fighter } : p
+        );
+        updateOnlineState((prev) => ({
+          ...prev,
+          players: updatedPlayers,
+        }));
+        if (onlineStateRef.current.status === 'connected') {
+          const sorted = [...updatedPlayers].sort((a, b) => a.slot - b.slot);
+          p2pRef.current?.send({
+            type: 'lobby',
+            stage: next.stage,
+            stocks: next.stocks,
+            chaosMode: onlineStateRef.current.chaosMode,
+            maxPlayers: onlineStateRef.current.maxPlayers,
+            p1Fighter: sorted[0]?.fighter ?? next.p1Fighter,
+            p2Fighter: sorted[1]?.fighter ?? next.p2Fighter,
+            hostReady: true,
+            guestReady:
+              sorted.length > 1 && sorted.slice(1).every((p) => p.ready),
+            players: sorted,
+          });
+        }
+      }
+    },
+    [updateOnlineState]
+  );
 
   const handleChangeHotkeys = useCallback((next: HotkeySettings) => {
     hotkeysRef.current = next;
@@ -638,6 +973,9 @@ export default function App() {
         ...configRef.current,
         mode: 'online',
         onlineRole: undefined,
+        chaosMode: false,
+        fighters: undefined,
+        cpuSlots: undefined,
         p1Fighter: chosen,
       };
       configRef.current = searchConfig;
@@ -667,6 +1005,9 @@ export default function App() {
               ...configRef.current,
               mode: 'online',
               onlineRole: 'host',
+              chaosMode: false,
+              fighters: undefined,
+              cpuSlots: undefined,
               p1Fighter: result.myFighter,
               p2Fighter: result.opponentFighter,
             };
@@ -678,15 +1019,31 @@ export default function App() {
               role: 'host',
               roomCode: result.roomCode,
               status: 'creating',
+              players: [
+                {
+                  clientId: p2pRef.current?.getClientId() ?? 'host',
+                  slot: 0,
+                  label: 'P1',
+                  fighter: result.myFighter,
+                  ready: true,
+                  isHost: true,
+                },
+              ],
             }));
-            p2pRef.current?.hostRoom(result.roomCode);
+            p2pRef.current?.hostRoom(result.roomCode, { maxPlayers: 2 });
           } else {
+            guestFighterRef.current = result.myFighter;
+            guestReadyRef.current = true;
             const guestConfig: MatchConfig = {
               ...configRef.current,
               mode: 'online',
               onlineRole: 'guest',
+              chaosMode: false,
+              fighters: undefined,
+              cpuSlots: undefined,
               p1Fighter: result.opponentFighter,
               p2Fighter: result.myFighter,
+              localPlayerSlot: 1,
             };
             configRef.current = guestConfig;
             setConfig(guestConfig);
@@ -696,6 +1053,8 @@ export default function App() {
               role: 'guest',
               roomCode: result.roomCode,
               status: 'connecting',
+              localSlot: 1,
+              localReady: true,
             }));
             clearQuickTimers();
             guestJoinDelayTimerRef.current = window.setTimeout(() => {
@@ -715,28 +1074,51 @@ export default function App() {
     setOnlineTab('quick');
   }, []);
 
-  const handleHostOnline = useCallback(() => {
-    clearQuickTimers();
-    isQuickMatchRef.current = false;
-    matchmakerRef.current?.stop();
-    matchmakerRef.current = null;
-    setQuickMatchStatus('idle');
-    setQuickMatchError(null);
-    const next: MatchConfig = {
-      ...configRef.current,
-      mode: 'online',
-      onlineRole: 'host',
-    };
-    configRef.current = next;
-    setConfig(next);
-    engineRef.current?.updatePreviewConfig(next);
-    updateOnlineState(() => ({
-      ...INITIAL_ONLINE,
-      role: 'host',
-      status: 'creating',
-    }));
-    p2pRef.current?.hostRoom();
-  }, [clearQuickTimers, updateOnlineState]);
+  const handleHostOnline = useCallback(
+    (options?: { chaos?: boolean }) => {
+      clearQuickTimers();
+      isQuickMatchRef.current = false;
+      matchmakerRef.current?.stop();
+      matchmakerRef.current = null;
+      setQuickMatchStatus('idle');
+      setQuickMatchError(null);
+
+      const chaosMode = options?.chaos ?? onlineStateRef.current.chaosMode;
+      const maxPlayers = chaosMode ? MAX_CHAOS_PLAYERS : 2;
+      const hostPlayer: LobbyPlayerInfo = {
+        clientId: p2pRef.current?.getClientId() ?? 'host',
+        slot: 0,
+        label: 'P1',
+        fighter: configRef.current.p1Fighter,
+        ready: true,
+        isHost: true,
+      };
+
+      const next: MatchConfig = {
+        ...configRef.current,
+        mode: 'online',
+        onlineRole: 'host',
+        chaosMode,
+        fighters: undefined,
+        cpuSlots: undefined,
+        localPlayerSlot: 0,
+      };
+      configRef.current = next;
+      setConfig(next);
+      engineRef.current?.updatePreviewConfig(next);
+      updateOnlineState(() => ({
+        ...INITIAL_ONLINE,
+        role: 'host',
+        status: 'creating',
+        chaosMode,
+        maxPlayers,
+        localSlot: 0,
+        players: [hostPlayer],
+      }));
+      p2pRef.current?.hostRoom(undefined, { maxPlayers });
+    },
+    [clearQuickTimers, updateOnlineState]
+  );
 
   const handleJoinOnline = useCallback(
     (rawCode: string) => {
@@ -746,11 +1128,14 @@ export default function App() {
       matchmakerRef.current = null;
       setQuickMatchStatus('idle');
       setQuickMatchError(null);
+      guestReadyRef.current = false;
       const code = normalizeRoomCode(rawCode);
       const next: MatchConfig = {
         ...configRef.current,
         mode: 'online',
         onlineRole: 'guest',
+        fighters: undefined,
+        cpuSlots: undefined,
       };
       configRef.current = next;
       setConfig(next);
@@ -760,6 +1145,7 @@ export default function App() {
         role: 'guest',
         roomCode: code,
         status: 'connecting',
+        localSlot: 1,
       }));
       p2pRef.current?.joinRoom(code);
     },
@@ -773,12 +1159,17 @@ export default function App() {
     matchmakerRef.current = null;
     setQuickMatchStatus('idle');
     setQuickMatchError(null);
+    guestReadyRef.current = false;
     p2pRef.current?.destroy();
     updateOnlineState(() => INITIAL_ONLINE);
     const next: MatchConfig = {
       ...configRef.current,
       mode: 'cpu',
       onlineRole: undefined,
+      chaosMode: false,
+      fighters: undefined,
+      cpuSlots: undefined,
+      localPlayerSlot: undefined,
     };
     configRef.current = next;
     setConfig(next);
@@ -787,6 +1178,9 @@ export default function App() {
 
   const handleGuestChoice = useCallback(
     (fighter: FighterId, ready: boolean) => {
+      guestFighterRef.current = fighter;
+      guestReadyRef.current = ready;
+      const mySlot = onlineStateRef.current.localSlot || 1;
       const next: MatchConfig = {
         ...configRef.current,
         p2Fighter: fighter,
@@ -797,9 +1191,15 @@ export default function App() {
       updateOnlineState((prev) => ({
         ...prev,
         guestReady: ready,
+        localReady: ready,
+        players: prev.players.map((p) =>
+          p.slot === mySlot ? { ...p, fighter, ready } : p
+        ),
       }));
       p2pRef.current?.send({
         type: 'guest_choice',
+        clientId: p2pRef.current?.getClientId(),
+        slot: mySlot,
         fighter,
         ready,
       });
@@ -813,7 +1213,11 @@ export default function App() {
 
   const handleRequestRematch = useCallback(() => {
     setRematchRequested(true);
-    p2pRef.current?.send({ type: 'rematch_request' });
+    p2pRef.current?.send({
+      type: 'rematch_request',
+      clientId: p2pRef.current?.getClientId(),
+      slot: onlineStateRef.current.localSlot,
+    });
   }, []);
 
   const handleResume = useCallback(() => {

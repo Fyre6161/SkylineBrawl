@@ -5,6 +5,7 @@ import {
   FighterInputState,
   FighterRuntime,
   LedgeGrabState,
+  LobbyPlayerInfo,
   MatchResultSnapshot,
   ProjectileRuntime,
   ProjectileVisual,
@@ -177,7 +178,7 @@ export interface NetFighterState {
 
 export interface NetProjectileState {
   id: number;
-  ownerSlot: 0 | 1;
+  ownerSlot: number;
   visual: ProjectileVisual;
   x: number;
   y: number;
@@ -218,24 +219,51 @@ export interface NetMatchStatePayload {
   t: number;
   cd: number;
   banner: string | null;
-  win: 0 | 1 | null;
-  f: [NetFighterState, NetFighterState];
+  win: number | null;
+  f: NetFighterState[];
   p: NetProjectileState[];
   ev: NetEvent[];
 }
 
+export interface StartMatchPlayerSlot {
+  clientId: string;
+  slot: number;
+  label: string;
+  fighter: FighterId;
+  isCpu?: boolean;
+}
+
 export type NetMessage =
+  | {
+      type: 'join_hello';
+      clientId: string;
+      fighter: FighterId;
+      ready: boolean;
+    }
+  | {
+      type: 'welcome';
+      targetClientId: string;
+      slot: number;
+      chaosMode: boolean;
+      maxPlayers: number;
+      players: LobbyPlayerInfo[];
+    }
   | {
       type: 'lobby';
       stage: StageId;
       stocks: number;
+      chaosMode?: boolean;
+      maxPlayers?: number;
       p1Fighter: FighterId;
       p2Fighter: FighterId;
       hostReady: boolean;
       guestReady: boolean;
+      players?: LobbyPlayerInfo[];
     }
   | {
       type: 'guest_choice';
+      clientId?: string;
+      slot?: number;
       fighter: FighterId;
       ready: boolean;
     }
@@ -243,11 +271,16 @@ export type NetMessage =
       type: 'start_match';
       stage: StageId;
       stocks: number;
+      chaosMode?: boolean;
       p1Fighter: FighterId;
       p2Fighter: FighterId;
+      fighters?: FighterId[];
+      playerSlots?: StartMatchPlayerSlot[];
     }
   | {
       type: 'input';
+      clientId?: string;
+      slot?: number;
       payload: NetInputPayload;
     }
   | {
@@ -260,6 +293,8 @@ export type NetMessage =
     }
   | {
       type: 'rematch_request';
+      clientId?: string;
+      slot?: number;
     }
   | {
       type: 'return_lobby';
@@ -267,10 +302,12 @@ export type NetMessage =
   | {
       type: 'ping';
       ts: number;
+      clientId?: string;
     }
   | {
       type: 'pong';
       ts: number;
+      clientId?: string;
     };
 
 const r1 = (n: number) => Math.round(n * 10) / 10;

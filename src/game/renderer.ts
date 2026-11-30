@@ -2,11 +2,30 @@ import { ParticlePool } from './particles';
 import { isAttackActive } from './combat';
 import {
   ActiveHazardState,
+  ChaosMeteorState,
   FighterRuntime,
   ProjectileRuntime,
   RuntimePlatform,
   StageSpec,
 } from './types';
+
+export const SLOT_COLORS = [
+  { main: '#EF4444', light: '#FCA5A5', tint: 'rgba(239, 68, 68, 0.28)' },
+  { main: '#3B82F6', light: '#93C5FD', tint: 'rgba(59, 130, 246, 0.28)' },
+  { main: '#10B981', light: '#6EE7B7', tint: 'rgba(16, 185, 129, 0.28)' },
+  { main: '#F59E0B', light: '#FDE68A', tint: 'rgba(245, 158, 11, 0.28)' },
+  { main: '#EC4899', light: '#F9A8D4', tint: 'rgba(236, 72, 153, 0.28)' },
+  { main: '#8B5CF6', light: '#C4B5FD', tint: 'rgba(139, 92, 246, 0.28)' },
+] as const;
+
+export function getSlotColor(slot: number) {
+  return SLOT_COLORS[slot % SLOT_COLORS.length] ?? SLOT_COLORS[0];
+}
+
+export function getSlotLabel(f: FighterRuntime): string {
+  if (f.isCpu) return f.slot > 1 ? `CPU${f.slot}` : 'CPU';
+  return `P${f.slot + 1}`;
+}
 
 export interface BlastBeamEffect {
   x: number;
@@ -23,7 +42,9 @@ export interface RenderState {
   stage: StageSpec;
   platforms: RuntimePlatform[];
   activeHazard: ActiveHazardState | null;
-  fighters: [FighterRuntime, FighterRuntime];
+  meteors?: ChaosMeteorState[];
+  chaosMode?: boolean;
+  fighters: FighterRuntime[];
   projectiles: ProjectileRuntime[];
   particles: ParticlePool;
   blastBeams: BlastBeamEffect[];
@@ -103,7 +124,11 @@ export function renderArena(
   ctx.translate(-state.camX, -state.camY);
 
   if (activeHazard && activeHazard.phase !== 'idle') {
-    drawStageHazard(ctx, activeHazard, worldTime);
+    drawStageHazard(ctx, activeHazard, worldTime, Boolean(state.chaosMode));
+  }
+
+  if (state.meteors && state.meteors.length > 0) {
+    drawChaosMeteors(ctx, state.meteors, worldTime);
   }
 
   drawStagePlatforms(ctx, stage, platforms, worldTime);
@@ -216,52 +241,72 @@ function drawBlastBeamSpectacle(
 function drawStageHazard(
   ctx: CanvasRenderingContext2D,
   hazard: ActiveHazardState,
-  worldTime: number
+  worldTime: number,
+  chaosMode: boolean
 ): void {
   const { spec, phase, phaseProgress, x } = hazard;
-  const halfW = spec.width * 0.5;
+  const effWidth = chaosMode ? spec.width * 1.28 : spec.width;
+  const halfW = effWidth * 0.5;
   const height = spec.yBottom - spec.yTop;
+  const xs = [x, ...(hazard.extraX ?? [])];
 
   ctx.save();
   if (spec.kind === 'solar_pillar') {
-    if (phase === 'telegraph') {
-      const pulse = 0.55 + Math.sin(worldTime * 22) * 0.3;
-      const beamAlpha = 0.1 + phaseProgress * 0.22;
-      ctx.fillStyle = `rgba(251, 146, 60, ${beamAlpha})`;
-      ctx.fillRect(x - halfW, spec.yTop, spec.width, height);
+    for (const hx of xs) {
+      if (phase === 'telegraph') {
+        const pulse = 0.55 + Math.sin(worldTime * 22) * 0.3;
+        const beamAlpha = 0.12 + phaseProgress * 0.24;
+        ctx.fillStyle = chaosMode
+          ? `rgba(239, 68, 68, ${beamAlpha + 0.06})`
+          : `rgba(251, 146, 60, ${beamAlpha})`;
+        ctx.fillRect(hx - halfW, spec.yTop, effWidth, height);
 
-      // Floor warning rune strip
-      ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
-      ctx.fillRect(x - halfW, spec.yBottom - 6, spec.width, 8);
-      ctx.fillStyle = '#FEF08A';
-      ctx.fillRect(x - halfW * phaseProgress, spec.yBottom - 4, spec.width * phaseProgress, 4);
-    } else if (phase === 'active') {
-      const fade = Math.max(0.2, 1 - phaseProgress * 0.65);
-      ctx.globalAlpha = fade;
-      ctx.fillStyle = '#FB923C';
-      ctx.fillRect(x - halfW, spec.yTop, spec.width, height);
+        // Floor warning rune strip
+        ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
+        ctx.fillRect(hx - halfW, spec.yBottom - 6, effWidth, 8);
+        ctx.fillStyle = '#FEF08A';
+        ctx.fillRect(hx - halfW * phaseProgress, spec.yBottom - 4, effWidth * phaseProgress, 4);
+      } else if (phase === 'active') {
+        const fade = Math.max(0.24, 1 - phaseProgress * 0.65);
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = chaosMode ? '#EF4444' : '#FB923C';
+        ctx.fillRect(hx - halfW, spec.yTop, effWidth, height);
 
-      ctx.fillStyle = '#FEF08A';
-      ctx.fillRect(x - halfW * 0.52, spec.yTop, spec.width * 0.52 * 2, height);
+        ctx.fillStyle = '#FEF08A';
+        ctx.fillRect(hx - halfW * 0.56, spec.yTop, effWidth * 0.56, height);
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(x - halfW * 0.2, spec.yTop, spec.width * 0.4, height);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(hx - halfW * 0.22, spec.yTop, effWidth * 0.44, height);
+      }
     }
   } else if (spec.kind === 'storm_updraft') {
     const isTel = phase === 'telegraph';
-    ctx.fillStyle = isTel
-      ? `rgba(103, 232, 249, ${0.06 + phaseProgress * 0.1})`
-      : 'rgba(103, 232, 249, 0.14)';
-    ctx.fillRect(x - halfW, spec.yTop, spec.width, height);
+    const strikeTel = hazard.stormStrikePhase === 'telegraph';
+    const strikeActive = hazard.stormStrikePhase === 'active';
+
+    ctx.fillStyle = strikeActive
+      ? 'rgba(250, 204, 21, 0.24)'
+      : strikeTel
+        ? `rgba(244, 63, 94, ${0.14 + Math.sin(worldTime * 28) * 0.08})`
+        : isTel
+          ? `rgba(103, 232, 249, ${0.06 + phaseProgress * 0.1})`
+          : 'rgba(103, 232, 249, 0.15)';
+    ctx.fillRect(x - halfW, spec.yTop, effWidth, height);
 
     // Rising wind streamlines & upward chevrons
-    const streamCount = 4;
-    ctx.strokeStyle = isTel ? 'rgba(103, 232, 249, 0.45)' : 'rgba(186, 230, 253, 0.72)';
+    const streamCount = chaosMode ? 6 : 4;
+    ctx.strokeStyle = strikeActive
+      ? '#FEF08A'
+      : strikeTel
+        ? 'rgba(251, 113, 133, 0.85)'
+        : isTel
+          ? 'rgba(103, 232, 249, 0.45)'
+          : 'rgba(186, 230, 253, 0.72)';
     ctx.lineWidth = isTel ? 2 : 3;
     ctx.lineCap = 'round';
     for (let i = 0; i < streamCount; i++) {
-      const sx = x - halfW * 0.65 + (i / (streamCount - 1)) * spec.width * 0.65;
-      const offset = ((worldTime * (isTel ? 140 : 340) + i * 95) % height);
+      const sx = x - halfW * 0.68 + (i / (streamCount - 1)) * effWidth * 0.68;
+      const offset = (worldTime * (isTel ? 140 : chaosMode ? 420 : 340) + i * 95) % height;
       const sy = spec.yBottom - offset;
       const len = isTel ? 28 : 48;
       ctx.beginPath();
@@ -270,8 +315,25 @@ function drawStageHazard(
       ctx.stroke();
     }
 
-    if (!isTel) {
-      // Subtle upward arrow chevron in gap center
+    if (strikeActive) {
+      // Jagged Chaos Storm Lightning Bolt discharge down the pit!
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      let ly = spec.yTop;
+      ctx.moveTo(x, ly);
+      const segments = 7;
+      for (let s = 1; s <= segments; s++) {
+        ly = spec.yTop + (height * s) / segments;
+        const jitter = Math.sin(worldTime * 45 + s * 2.1) * (halfW * 0.48);
+        ctx.lineTo(x + jitter, ly);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    } else if (!isTel) {
       const chevY = spec.yBottom - 40 - ((worldTime * 200) % (height - 80));
       ctx.beginPath();
       ctx.moveTo(x - 18, chevY + 12);
@@ -281,6 +343,70 @@ function drawStageHazard(
     }
   }
   ctx.restore();
+}
+
+function drawChaosMeteors(
+  ctx: CanvasRenderingContext2D,
+  meteors: ChaosMeteorState[],
+  worldTime: number
+): void {
+  for (const m of meteors) {
+    ctx.save();
+    if (m.phase === 'telegraph') {
+      const pulse = 0.45 + Math.sin(worldTime * 24) * 0.35;
+      ctx.strokeStyle = `rgba(239, 68, 68, ${pulse})`;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(m.x, -360);
+      ctx.lineTo(m.x, m.targetY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = `rgba(249, 115, 22, ${0.18 + m.phaseProgress * 0.28})`;
+      ctx.beginPath();
+      ctx.ellipse(m.x, m.targetY, m.radius * (0.4 + 0.6 * m.phaseProgress), 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (m.phase === 'falling') {
+      // Flaming trail
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.5)';
+      ctx.beginPath();
+      ctx.moveTo(m.x - 24, m.y);
+      ctx.lineTo(m.x, m.y - 120);
+      ctx.lineTo(m.x + 24, m.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Meteor core
+      ctx.fillStyle = '#EA580C';
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y + 4, 11, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const alpha = Math.max(0, 1 - m.phaseProgress);
+      const r = m.radius * (0.65 + m.phaseProgress * 0.8);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.55)';
+      ctx.beginPath();
+      ctx.arc(m.x, m.targetY - 10, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(m.x, m.targetY - 10, r * 0.85, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 function drawStagePlatforms(
@@ -399,8 +525,9 @@ function drawFighter(
   }
 
   if (f.ledgeGrab) {
+    const sc = getSlotColor(f.slot);
     ctx.save();
-    ctx.strokeStyle = f.slot === 0 ? '#FCA5A5' : '#93C5FD';
+    ctx.strokeStyle = sc.light;
     ctx.fillStyle = f.spec.accentColor;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -453,8 +580,9 @@ function drawFighter(
   if (f.shielding && f.shieldHealth > 0) {
     const ratio = Math.max(0.25, f.shieldHealth / 100);
     const shieldR = Math.max(f.spec.width, f.spec.height) * 0.68 * ratio;
-    ctx.fillStyle = f.slot === 0 ? 'rgba(239, 68, 68, 0.28)' : 'rgba(59, 130, 246, 0.28)';
-    ctx.strokeStyle = f.slot === 0 ? '#FCA5A5' : '#93C5FD';
+    const sc = getSlotColor(f.slot);
+    ctx.fillStyle = sc.tint;
+    ctx.strokeStyle = sc.light;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(0, -f.spec.height * 0.5, shieldR, 0, Math.PI * 2);
@@ -489,8 +617,8 @@ function drawFighter(
   if (!isTitleTour) {
     ctx.save();
     const tagY = f.y - f.spec.height - 22;
-    const label = f.slot === 0 ? 'P1' : f.isCpu ? 'CPU' : 'P2';
-    const tagColor = f.slot === 0 ? '#EF4444' : '#3B82F6';
+    const label = getSlotLabel(f);
+    const tagColor = getSlotColor(f.slot).main;
 
     ctx.fillStyle = tagColor;
     ctx.beginPath();
@@ -1622,9 +1750,11 @@ function drawOffstageIndicator(
   ctx.save();
   ctx.translate(bx, by);
 
+  const sc = getSlotColor(fighter.slot);
+
   ctx.save();
   ctx.rotate(ang);
-  ctx.fillStyle = fighter.slot === 0 ? '#EF4444' : '#3B82F6';
+  ctx.fillStyle = sc.main;
   ctx.beginPath();
   ctx.moveTo(30, 0);
   ctx.lineTo(18, -8);
@@ -1634,7 +1764,7 @@ function drawOffstageIndicator(
   ctx.restore();
 
   ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-  ctx.strokeStyle = fighter.slot === 0 ? '#EF4444' : '#3B82F6';
+  ctx.strokeStyle = sc.main;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(0, 0, 21, 0, Math.PI * 2);
@@ -1645,6 +1775,6 @@ function drawOffstageIndicator(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#F8FAFC';
-  ctx.fillText(fighter.slot === 0 ? 'P1' : fighter.isCpu ? 'CPU' : 'P2', 0, 1);
+  ctx.fillText(getSlotLabel(fighter), 0, 1);
   ctx.restore();
 }

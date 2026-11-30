@@ -147,6 +147,8 @@ export interface RuntimePlatform extends Platform {
 
 export type StageHazardKind = 'solar_pillar' | 'storm_updraft';
 
+export const MAX_CHAOS_PLAYERS = 6;
+
 export interface StageHazardSpec {
   kind: StageHazardKind;
   period: number;
@@ -169,14 +171,30 @@ export interface ActiveHazardState {
   phase: 'idle' | 'telegraph' | 'active';
   phaseProgress: number; // 0..1 within current phase
   x: number;
+  extraX?: number[];
   spotIndex: number;
-  hitSlots: [boolean, boolean];
+  hitSlots: boolean[];
+  stormStrikePhase?: 'none' | 'telegraph' | 'active';
+  stormStrikeHitSlots?: boolean[];
+}
+
+export interface ChaosMeteorState {
+  id: number;
+  x: number;
+  targetY: number;
+  y: number;
+  radius: number;
+  phase: 'telegraph' | 'falling' | 'impact';
+  phaseProgress: number;
+  hitSlots: boolean[];
 }
 
 export interface StageRuntime {
   platforms: RuntimePlatform[];
   hazard: ActiveHazardState | null;
+  meteors: ChaosMeteorState[];
   cycleTimer: number;
+  chaosMode: boolean;
 }
 
 export interface StageSpec {
@@ -185,7 +203,7 @@ export interface StageSpec {
   subtitle: string;
   platforms: Platform[];
   hazard?: StageHazardSpec;
-  spawns: [ { x: number; y: number; facing: 1 | -1 }, { x: number; y: number; facing: 1 | -1 } ];
+  spawns: { x: number; y: number; facing: 1 | -1 }[];
   blastZones: {
     left: number;
     right: number;
@@ -230,7 +248,7 @@ export interface LedgeGrabState {
 }
 
 export interface FighterRuntime {
-  slot: 0 | 1;
+  slot: number;
   spec: FighterSpec;
   isCpu: boolean;
   x: number; // center X
@@ -271,12 +289,12 @@ export interface FighterRuntime {
   deaths: number;
   damageDealt: number;
   peakDamage: number;
-  lastHitBySlot: 0 | 1 | null;
+  lastHitBySlot: number | null;
 }
 
 export interface ProjectileRuntime {
   id: number;
-  ownerSlot: 0 | 1;
+  ownerSlot: number;
   visual: ProjectileVisual;
   x: number;
   y: number;
@@ -298,6 +316,16 @@ export interface ProjectileRuntime {
   chillsTarget?: boolean;
 }
 
+export interface LobbyPlayerInfo {
+  clientId: string;
+  slot: number;
+  label: string;
+  fighter: FighterId;
+  ready: boolean;
+  isHost: boolean;
+  isCpu?: boolean;
+}
+
 export interface MatchConfig {
   mode: GameMode;
   p1Fighter: FighterId;
@@ -306,12 +334,17 @@ export interface MatchConfig {
   stocks: number;
   difficulty: CpuDifficulty;
   onlineRole?: OnlineRole;
+  chaosMode?: boolean;
+  fighters?: FighterId[];
+  cpuSlots?: boolean[];
+  localPlayerSlot?: number;
 }
 
 export interface FighterHudSnapshot {
-  slot: 0 | 1;
+  slot: number;
   id: FighterId;
   name: string;
+  label?: string;
   isCpu: boolean;
   isLocalControl?: boolean;
   damage: number;
@@ -325,18 +358,32 @@ export interface FighterHudSnapshot {
 }
 
 export interface MatchHudSnapshot {
-  fighters: [FighterHudSnapshot, FighterHudSnapshot];
+  fighters: FighterHudSnapshot[];
   elapsedSeconds: number;
   countdownText: string | null;
-  winnerSlot: 0 | 1 | null;
+  winnerSlot: number | null;
   koBannerText: string | null;
+  chaosMode?: boolean;
+}
+
+export interface FighterMatchStats {
+  slot: number;
+  label: string;
+  name: string;
+  fighterId: FighterId;
+  kos: number;
+  stocksLeft: number;
+  damageDealt: number;
+  peakDamage: number;
+  isCpu?: boolean;
 }
 
 export interface MatchResultSnapshot {
-  winnerSlot: 0 | 1;
+  winnerSlot: number;
   winnerName: string;
   loserName: string;
   mode: GameMode;
+  chaosMode?: boolean;
   stageName: string;
   durationSeconds: number;
   p1Stats: {
@@ -355,4 +402,5 @@ export interface MatchResultSnapshot {
     damageDealt: number;
     peakDamage: number;
   };
+  allStats?: FighterMatchStats[];
 }

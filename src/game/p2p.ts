@@ -6,10 +6,28 @@ import {
   normalizeRoomCode,
   roomCodeToPeerId,
 } from './netcode';
-import { OnlineConnectionStatus, OnlineRole } from './types';
-import { RelayControlMessage, WssRelayClient } from './wssRelay';
+import { MAX_CHAOS_PLAYERS, OnlineConnectionStatus, OnlineRole } from './types';
+import { WssRelayClient } from './wssRelay';
 
 export type TransportMode = 'webrtc' | 'relay';
+
+export type RoomRelayControl =
+  | { __sbRelay: 'hello'; nonce: string; clientId: string }
+  | { __sbRelay: 'ack'; nonce: string; toClientId?: string; assignedSlot?: number }
+  | { __sbRelay: 'full'; nonce: string; toClientId: string };
+
+interface RelayEnvelope {
+  __sbFrom: string;
+  msg: NetMessage;
+}
+
+export interface HostGuestPeer {
+  clientId: string;
+  slot: number;
+  conn: DataConnection | null;
+  viaRelay: boolean;
+  lastRxAt: number;
+}
 
 export interface P2PEvents {
   onStatusChange: (
@@ -18,8 +36,11 @@ export interface P2PEvents {
     mode?: TransportMode | null
   ) => void;
   onRoomReady: (roomCode: string) => void;
-  onMessage: (msg: NetMessage) => void;
+  onMessage: (msg: NetMessage, senderClientId?: string, senderSlot?: number) => void;
   onPingUpdate: (pingMs: number | null) => void;
+  onPeerJoined?: (clientId: string, slot: number) => void;
+  onPeerLeft?: (clientId: string, slot: number) => void;
+  onAssignedSlot?: (slot: number) => void;
 }
 
 const ICE_CONFIG: RTCConfiguration = {
@@ -44,7 +65,7 @@ function relayTopics(roomCode: string): { h2c: string; c2h: string } {
   };
 }
 
-function isRelayControl(raw: unknown): raw is RelayControlMessage {
+function isRelayControl(raw: unknown): raw is RoomRelayControl {
   return (
     Boolean(raw) &&
     typeof raw === 'object' &&
@@ -52,14 +73,28 @@ function isRelayControl(raw: unknown): raw is RelayControlMessage {
   );
 }
 
+function isRelayEnvelope(raw: unknown): raw is RelayEnvelope {
+  return (
+    Boolean(raw) &&
+    typeof raw === 'object' &&
+    '__sbFrom' in (raw as Record<string, unknown>) &&
+    'msg' in (raw as Record<string, unknown>)
+  );
+}
+
 export class P2PTransport {
+  private readonly localClientId: string;
   private peer: Peer | null = null;
-  private conn: DataConnection | null = null;
+  private guestConn: DataConnection | null = null;
+  private hostGuests = new Map<string, HostGuestPeer>();
+  private connToClientId = new Map<DataConnection, string>();
   private relay: WssRelayClient | null = null;
   private activeMode: TransportMode | null = null;
   private events: P2PEvents;
   private role: OnlineRole | null = null;
   private roomCode = '';
+  private maxPlayers = 2;
+  private localSlot = 0;
   private pingTimer: number | null = null;
   private connectTimeout: number | null = null;
   private relayFallbackTimer: number | null = null;
@@ -71,11 +106,15 @@ export class P2PTransport {
   private relayErrored = false;
   private relayHandshakeActive = false;
   private relayNonce = '';
-  private lastAckedGuestNonce = '';
   private lastRxAt = 0;
 
   constructor(events: P2PEvents) {
     this.events = events;
+    this.localClientId = `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  public getClientId(): string {
+    return this.localClientId;
   }
 
   public getRole(): OnlineRole | null {
@@ -86,13 +125,31 @@ export class P2PTransport {
     return this.roomCode;
   }
 
+  public getMaxPlayers(): number {
+    return this.maxPlayers;
+  }
+
+  public getLocalSlot(): number {
+    return this.localSlot;
+  }
+
+  public getConnectedGuestCount(): number {
+    if (this.role === 'host') {
+      return this.hostGuests.size;
+    }
+    return this.isConnected() ? 1 : 0;
+  }
+
   public getTransportMode(): TransportMode | null {
     return this.activeMode;
   }
 
   public isConnected(): boolean {
+    if (this.role === 'host') {
+      return this.hostGuests.size > 0;
+    }
     if (this.activeMode === 'webrtc') {
-      return Boolean(this.conn && this.conn.open);
+      return Boolean(this.guestConn && this.guestConn.open);
     }
     if (this.activeMode === 'relay') {
       return Boolean(this.relay && this.relay.isReady());
@@ -100,15 +157,16 @@ export class P2PTransport {
     return false;
   }
 
-  public hostRoom(preferredCode?: string): void {
+  public hostRoom(preferredCode?: string, options?: { maxPlayers?: number }): void {
     this.cleanupAll();
     this.destroyed = false;
     this.role = 'host';
+    this.localSlot = 0;
+    this.maxPlayers = Math.max(2, Math.min(MAX_CHAOS_PLAYERS, options?.maxPlayers ?? 2));
     this.roomCode = preferredCode ? normalizeRoomCode(preferredCode) : generateRoomCode(6);
     this.hostReadyEmitted = false;
     this.peerErrored = false;
     this.relayErrored = false;
-    this.lastAckedGuestNonce = '';
     this.events.onStatusChange('creating', undefined, null);
     this.events.onPingUpdate(null);
 
@@ -160,34 +218,21 @@ export class P2PTransport {
         incoming.close();
         return;
       }
-      if (this.activeMode === 'webrtc' && this.conn && this.conn.open) {
+      if (this.hostGuests.size >= this.maxPlayers - 1) {
         incoming.close();
         return;
       }
-      if (this.activeMode === 'relay') {
-        incoming.close();
-        return;
-      }
-      if (this.conn && !this.conn.open) {
-        try {
-          this.conn.close();
-        } catch {
-          // Ignore stale half-open socket
-        }
-        this.conn = null;
-      }
-      this.attachWebRtcConnection(incoming);
+      this.attachHostWebRtcConnection(incoming);
     });
 
     peer.on('error', (err) => {
       if (this.destroyed || this.peer !== peer) return;
       const errType = (err as { type?: string })?.type;
       if (errType === 'unavailable-id' && !preferredCode && !this.hostReadyEmitted) {
-        this.hostRoom();
+        this.hostRoom(undefined, { maxPlayers: this.maxPlayers });
         return;
       }
       this.peerErrored = true;
-      // Keep room alive if WSS Relay is ready or still connecting
       if (this.relayErrored && !this.hostReadyEmitted) {
         this.events.onStatusChange(
           'error',
@@ -196,6 +241,99 @@ export class P2PTransport {
         );
       }
     });
+  }
+
+  private allocateHostSlot(): number | null {
+    const used = new Set<number>([0]);
+    for (const g of this.hostGuests.values()) {
+      used.add(g.slot);
+    }
+    for (let s = 1; s < this.maxPlayers; s++) {
+      if (!used.has(s)) return s;
+    }
+    return null;
+  }
+
+  private registerHostGuest(
+    clientId: string,
+    conn: DataConnection | null,
+    viaRelay: boolean
+  ): HostGuestPeer | null {
+    const existing = this.hostGuests.get(clientId);
+    if (existing) {
+      if (conn) {
+        existing.conn = conn;
+        this.connToClientId.set(conn, clientId);
+      }
+      if (viaRelay) {
+        existing.viaRelay = true;
+      }
+      existing.lastRxAt = performance.now();
+      return existing;
+    }
+
+    const slot = this.allocateHostSlot();
+    if (slot === null) return null;
+
+    const record: HostGuestPeer = {
+      clientId,
+      slot,
+      conn,
+      viaRelay,
+      lastRxAt: performance.now(),
+    };
+    this.hostGuests.set(clientId, record);
+    if (conn) {
+      this.connToClientId.set(conn, clientId);
+    }
+
+    this.activeMode = this.computeHostAggregateMode();
+    this.events.onStatusChange('connected', undefined, this.activeMode);
+    this.startPingLoop();
+    this.events.onPeerJoined?.(clientId, slot);
+    return record;
+  }
+
+  private removeHostGuest(clientId: string, reasonDetail: string): void {
+    const record = this.hostGuests.get(clientId);
+    if (!record) return;
+
+    this.hostGuests.delete(clientId);
+    if (record.conn) {
+      this.connToClientId.delete(record.conn);
+      try {
+        record.conn.close();
+      } catch {
+        // Ignore
+      }
+    }
+
+    this.events.onPeerLeft?.(clientId, record.slot);
+
+    if (this.hostGuests.size === 0) {
+      this.stopPingLoop();
+      this.activeMode = null;
+      this.events.onPingUpdate(null);
+      if (this.maxPlayers <= 2) {
+        this.events.onStatusChange('disconnected', reasonDetail, null);
+      } else {
+        this.events.onStatusChange('waiting', reasonDetail, null);
+      }
+    } else {
+      this.activeMode = this.computeHostAggregateMode();
+    }
+  }
+
+  private computeHostAggregateMode(): TransportMode | null {
+    let hasWebRtc = false;
+    let hasRelay = false;
+    for (const g of this.hostGuests.values()) {
+      if (g.conn && g.conn.open) hasWebRtc = true;
+      if (g.viaRelay) hasRelay = true;
+    }
+    if (hasRelay && !hasWebRtc) return 'relay';
+    if (hasWebRtc) return 'webrtc';
+    return hasRelay ? 'relay' : null;
   }
 
   private markHostRoomReady(): void {
@@ -215,6 +353,7 @@ export class P2PTransport {
     this.cleanupAll();
     this.destroyed = false;
     this.role = 'guest';
+    this.localSlot = 1;
     this.roomCode = code;
     this.peerErrored = false;
     this.relayErrored = false;
@@ -279,14 +418,13 @@ export class P2PTransport {
         reliable: true,
         serialization: 'json',
       });
-      this.attachWebRtcConnection(conn);
+      this.attachGuestWebRtcConnection(conn);
     });
 
     peer.on('error', () => {
       if (this.destroyed || this.peer !== peer) return;
       this.peerErrored = true;
       if (this.activeMode !== 'webrtc') {
-        // Trigger relay immediately instead of making the user wait 3.5s
         this.activateRelayFallback();
       }
       if (this.relayErrored && !this.isConnected()) {
@@ -311,7 +449,11 @@ export class P2PTransport {
         this.stopRelayRetry();
         return;
       }
-      const ctrl: RelayControlMessage = { __sbRelay: 'hello', nonce: this.relayNonce };
+      const ctrl: RoomRelayControl = {
+        __sbRelay: 'hello',
+        nonce: this.relayNonce,
+        clientId: this.localClientId,
+      };
       this.relay?.publishJson(ctrl);
     };
     sendHello();
@@ -336,18 +478,89 @@ export class P2PTransport {
 
     if (isRelayControl(parsed)) {
       if (parsed.__sbRelay === 'hello' && this.role === 'host') {
-        if (this.activeMode === 'webrtc') return;
-        const ack: RelayControlMessage = { __sbRelay: 'ack', nonce: parsed.nonce };
-        this.relay?.publishJson(ack);
-        if (this.activeMode !== 'relay' || this.lastAckedGuestNonce !== parsed.nonce) {
-          this.lastAckedGuestNonce = parsed.nonce;
-          this.promoteRelayConnection();
+        const guestClientId = parsed.clientId || `relay_${parsed.nonce}`;
+        const existing = this.hostGuests.get(guestClientId);
+        if (existing) {
+          existing.viaRelay = true;
+          existing.lastRxAt = performance.now();
+          const ack: RoomRelayControl = {
+            __sbRelay: 'ack',
+            nonce: parsed.nonce,
+            toClientId: guestClientId,
+            assignedSlot: existing.slot,
+          };
+          this.relay?.publishJson(ack);
+          return;
         }
+
+        const record = this.registerHostGuest(guestClientId, null, true);
+        if (!record) {
+          const fullMsg: RoomRelayControl = {
+            __sbRelay: 'full',
+            nonce: parsed.nonce,
+            toClientId: guestClientId,
+          };
+          this.relay?.publishJson(fullMsg);
+          return;
+        }
+
+        const ack: RoomRelayControl = {
+          __sbRelay: 'ack',
+          nonce: parsed.nonce,
+          toClientId: guestClientId,
+          assignedSlot: record.slot,
+        };
+        this.relay?.publishJson(ack);
       } else if (parsed.__sbRelay === 'ack' && this.role === 'guest') {
-        if (parsed.nonce === this.relayNonce && this.activeMode !== 'webrtc') {
-          this.promoteRelayConnection();
+        if (
+          parsed.nonce === this.relayNonce &&
+          (!parsed.toClientId || parsed.toClientId === this.localClientId) &&
+          this.activeMode !== 'webrtc'
+        ) {
+          if (typeof parsed.assignedSlot === 'number') {
+            this.localSlot = parsed.assignedSlot;
+            this.events.onAssignedSlot?.(this.localSlot);
+          }
+          this.promoteGuestRelayConnection();
+        }
+      } else if (parsed.__sbRelay === 'full' && this.role === 'guest') {
+        if (parsed.toClientId === this.localClientId) {
+          this.events.onStatusChange('error', 'Room is full.', null);
+          this.cleanupAll();
         }
       }
+      return;
+    }
+
+    if (this.role === 'host') {
+      let senderClientId: string | undefined;
+      let msg: unknown = parsed;
+      if (isRelayEnvelope(parsed)) {
+        senderClientId = parsed.__sbFrom;
+        msg = parsed.msg;
+      }
+      if (!senderClientId && typeof msg === 'object' && msg !== null && 'clientId' in msg) {
+        const cid = (msg as { clientId?: unknown }).clientId;
+        if (typeof cid === 'string') senderClientId = cid;
+      }
+      if (!senderClientId) {
+        // Fallback: match single relay guest if present
+        for (const g of this.hostGuests.values()) {
+          if (g.viaRelay) {
+            senderClientId = g.clientId;
+            break;
+          }
+        }
+      }
+      if (!senderClientId) return;
+
+      let guest = this.hostGuests.get(senderClientId);
+      if (!guest && msg && typeof msg === 'object' && (msg as NetMessage).type === 'join_hello') {
+        guest = this.registerHostGuest(senderClientId, null, true) ?? undefined;
+      }
+      if (!guest) return;
+      guest.lastRxAt = performance.now();
+      this.handleNetMessage(msg, senderClientId, guest.slot);
       return;
     }
 
@@ -355,16 +568,16 @@ export class P2PTransport {
     this.handleNetMessage(parsed);
   }
 
-  private promoteRelayConnection(): void {
+  private promoteGuestRelayConnection(): void {
     if (this.destroyed) return;
+    const alreadyRelay = this.activeMode === 'relay';
     this.activeMode = 'relay';
     this.lastRxAt = performance.now();
     this.clearConnectTimers();
 
-    // Close any unused WebRTC objects so they cannot fire stale disconnect events
-    if (this.conn) {
-      const oldConn = this.conn;
-      this.conn = null;
+    if (this.guestConn) {
+      const oldConn = this.guestConn;
+      this.guestConn = null;
       try {
         oldConn.close();
       } catch {
@@ -381,20 +594,85 @@ export class P2PTransport {
       }
     }
 
-    this.events.onStatusChange('connected', undefined, 'relay');
-    this.startPingLoop();
+    if (!alreadyRelay) {
+      this.events.onStatusChange('connected', undefined, 'relay');
+      this.startPingLoop();
+    }
   }
 
-  private attachWebRtcConnection(conn: DataConnection): void {
-    this.conn = conn;
+  private attachHostWebRtcConnection(conn: DataConnection): void {
+    let assignedClientId: string | null = null;
 
-    // Monitor underlying RTCPeerConnection ICE state to fail over quickly on strict NATs
+    conn.on('open', () => {
+      if (this.destroyed || !this.peer) {
+        conn.close();
+        return;
+      }
+      const fallbackId = conn.peer || `rtc_${Math.random().toString(36).slice(2, 9)}`;
+      assignedClientId = fallbackId;
+      const guest = this.registerHostGuest(fallbackId, conn, false);
+      if (!guest) {
+        conn.close();
+      }
+    });
+
+    conn.on('data', (raw) => {
+      if (this.destroyed) return;
+      const msg = raw as NetMessage;
+      if (msg && typeof msg === 'object' && msg.type === 'join_hello' && msg.clientId) {
+        const oldId = assignedClientId;
+        if (oldId && oldId !== msg.clientId) {
+          const prev = this.hostGuests.get(oldId);
+          if (prev) {
+            this.hostGuests.delete(oldId);
+            prev.clientId = msg.clientId;
+            this.hostGuests.set(msg.clientId, prev);
+            this.connToClientId.set(conn, msg.clientId);
+          }
+        }
+        assignedClientId = msg.clientId;
+      }
+
+      const cid = assignedClientId ?? this.connToClientId.get(conn);
+      if (!cid) return;
+      const guest = this.hostGuests.get(cid);
+      if (!guest) return;
+      guest.lastRxAt = performance.now();
+      this.handleNetMessage(raw, cid, guest.slot);
+    });
+
+    conn.on('close', () => {
+      if (this.destroyed) return;
+      const cid = assignedClientId ?? this.connToClientId.get(conn);
+      if (cid) {
+        const guest = this.hostGuests.get(cid);
+        if (guest && !guest.viaRelay) {
+          this.removeHostGuest(cid, 'A player left the room.');
+        }
+      }
+    });
+
+    conn.on('error', () => {
+      if (this.destroyed) return;
+      const cid = assignedClientId ?? this.connToClientId.get(conn);
+      if (cid) {
+        const guest = this.hostGuests.get(cid);
+        if (guest && !guest.viaRelay) {
+          this.removeHostGuest(cid, 'Peer connection error.');
+        }
+      }
+    });
+  }
+
+  private attachGuestWebRtcConnection(conn: DataConnection): void {
+    this.guestConn = conn;
+
     const pc = (conn as unknown as { peerConnection?: RTCPeerConnection }).peerConnection;
     if (pc) {
       pc.addEventListener('iceconnectionstatechange', () => {
-        if (this.destroyed || this.conn !== conn) return;
+        if (this.destroyed || this.guestConn !== conn) return;
         if (pc.iceConnectionState === 'failed') {
-          if (this.activeMode === null && this.role === 'guest') {
+          if (this.activeMode === null) {
             this.activateRelayFallback();
           }
         }
@@ -402,7 +680,7 @@ export class P2PTransport {
     }
 
     conn.on('open', () => {
-      if (this.destroyed || this.conn !== conn || this.activeMode === 'relay') return;
+      if (this.destroyed || this.guestConn !== conn || this.activeMode === 'relay') return;
       this.activeMode = 'webrtc';
       this.lastRxAt = performance.now();
       this.clearConnectTimers();
@@ -415,31 +693,27 @@ export class P2PTransport {
     });
 
     conn.on('data', (raw) => {
-      if (this.destroyed || this.conn !== conn || this.activeMode !== 'webrtc') return;
+      if (this.destroyed || this.guestConn !== conn || this.activeMode !== 'webrtc') return;
       this.handleNetMessage(raw);
     });
 
     conn.on('close', () => {
-      if (this.destroyed || this.conn !== conn) return;
-      this.conn = null;
+      if (this.destroyed || this.guestConn !== conn) return;
+      this.guestConn = null;
       if (this.activeMode !== 'webrtc') {
-        if (this.role === 'guest') this.activateRelayFallback();
+        this.activateRelayFallback();
         return;
       }
       this.stopPingLoop();
       this.activeMode = null;
       this.events.onPingUpdate(null);
-      this.events.onStatusChange(
-        'disconnected',
-        this.role === 'host' ? 'Opponent left the room.' : 'Disconnected from host.',
-        null
-      );
+      this.events.onStatusChange('disconnected', 'Disconnected from host.', null);
     });
 
     conn.on('error', () => {
-      if (this.destroyed || this.conn !== conn) return;
+      if (this.destroyed || this.guestConn !== conn) return;
       if (this.activeMode !== 'webrtc') {
-        if (this.role === 'guest') this.activateRelayFallback();
+        this.activateRelayFallback();
         return;
       }
       this.stopPingLoop();
@@ -449,41 +723,70 @@ export class P2PTransport {
     });
   }
 
-  private handleNetMessage(raw: unknown): void {
+  private handleNetMessage(
+    raw: unknown,
+    senderClientId?: string,
+    senderSlot?: number
+  ): void {
     const msg = raw as NetMessage;
     if (!msg || typeof msg !== 'object' || !('type' in msg)) return;
     this.lastRxAt = performance.now();
 
     if (msg.type === 'ping') {
-      this.send({ type: 'pong', ts: msg.ts });
+      const pong: NetMessage = { type: 'pong', ts: msg.ts, clientId: this.localClientId };
+      if (this.role === 'host' && senderClientId) {
+        this.sendToGuest(senderClientId, pong);
+      } else {
+        this.send(pong);
+      }
       return;
     }
+
     if (msg.type === 'pong') {
       const rtt = Math.max(1, Math.round(performance.now() - msg.ts));
       this.events.onPingUpdate(rtt);
       return;
     }
-    this.events.onMessage(msg);
+
+    if (msg.type === 'welcome' && this.role === 'guest') {
+      if (msg.targetClientId !== this.localClientId) return;
+      this.localSlot = msg.slot;
+      this.events.onAssignedSlot?.(this.localSlot);
+    }
+
+    this.events.onMessage(msg, senderClientId, senderSlot);
   }
 
   private startPingLoop(): void {
     this.stopPingLoop();
     this.lastRxAt = performance.now();
-    this.send({ type: 'ping', ts: performance.now() });
+    this.send({ type: 'ping', ts: performance.now(), clientId: this.localClientId });
     this.pingTimer = window.setInterval(() => {
       if (!this.isConnected()) return;
-      if (performance.now() - this.lastRxAt > HEARTBEAT_TIMEOUT_MS) {
-        this.stopPingLoop();
-        this.activeMode = null;
-        this.events.onPingUpdate(null);
-        this.events.onStatusChange(
-          'disconnected',
-          this.role === 'host' ? 'Opponent timed out.' : 'Lost connection to host.',
-          null
-        );
-        return;
+      const now = performance.now();
+      if (this.role === 'host') {
+        const timedOut: string[] = [];
+        for (const [cid, guest] of this.hostGuests.entries()) {
+          if (now - guest.lastRxAt > HEARTBEAT_TIMEOUT_MS) {
+            timedOut.push(cid);
+          }
+        }
+        for (const cid of timedOut) {
+          this.removeHostGuest(cid, 'Player timed out.');
+        }
+        if (this.hostGuests.size > 0) {
+          this.send({ type: 'ping', ts: now });
+        }
+      } else {
+        if (now - this.lastRxAt > HEARTBEAT_TIMEOUT_MS) {
+          this.stopPingLoop();
+          this.activeMode = null;
+          this.events.onPingUpdate(null);
+          this.events.onStatusChange('disconnected', 'Lost connection to host.', null);
+          return;
+        }
+        this.send({ type: 'ping', ts: now, clientId: this.localClientId });
       }
-      this.send({ type: 'ping', ts: performance.now() });
     }, 2000);
   }
 
@@ -506,17 +809,55 @@ export class P2PTransport {
     this.stopRelayRetry();
   }
 
+  public sendToGuest(clientId: string, msg: NetMessage): void {
+    if (this.role !== 'host') return;
+    const guest = this.hostGuests.get(clientId);
+    if (!guest) return;
+    if (guest.conn && guest.conn.open) {
+      try {
+        guest.conn.send(msg);
+      } catch {
+        // Ignore transient closed-channel send race
+      }
+    } else if (guest.viaRelay && this.relay?.isReady()) {
+      this.relay.publishJson(msg);
+    }
+  }
+
   public send(msg: NetMessage): void {
+    if (this.role === 'host') {
+      let needsRelayBroadcast = false;
+      for (const guest of this.hostGuests.values()) {
+        if (guest.conn && guest.conn.open) {
+          try {
+            guest.conn.send(msg);
+          } catch {
+            // Ignore transient closed-channel send race
+          }
+        } else if (guest.viaRelay) {
+          needsRelayBroadcast = true;
+        }
+      }
+      if (needsRelayBroadcast && this.relay?.isReady()) {
+        this.relay.publishJson(msg);
+      }
+      return;
+    }
+
     if (this.activeMode === 'webrtc') {
-      if (this.conn && this.conn.open) {
+      if (this.guestConn && this.guestConn.open) {
         try {
-          this.conn.send(msg);
+          this.guestConn.send(msg);
         } catch {
           // Ignore transient closed-channel send race
         }
       }
     } else if (this.activeMode === 'relay') {
-      this.relay?.publishJson(msg);
+      const envelope: RelayEnvelope = {
+        __sbFrom: this.localClientId,
+        msg,
+      };
+      this.relay?.publishJson(envelope);
     }
   }
 
@@ -525,18 +866,31 @@ export class P2PTransport {
     this.clearConnectTimers();
     this.activeMode = null;
     this.relayHandshakeActive = false;
+    this.maxPlayers = 2;
+    this.localSlot = 0;
     if (this.relay) {
       this.relay.close();
       this.relay = null;
     }
-    if (this.conn) {
+    if (this.guestConn) {
       try {
-        this.conn.close();
+        this.guestConn.close();
       } catch {
         // Ignore
       }
-      this.conn = null;
+      this.guestConn = null;
     }
+    for (const guest of this.hostGuests.values()) {
+      if (guest.conn) {
+        try {
+          guest.conn.close();
+        } catch {
+          // Ignore
+        }
+      }
+    }
+    this.hostGuests.clear();
+    this.connToClientId.clear();
     if (this.peer) {
       try {
         this.peer.destroy();

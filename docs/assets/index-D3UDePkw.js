@@ -11645,47 +11645,75 @@ function FighterEmblem({ id, className = "w-9 h-9" }) {
 	});
 }
 // src/components/GameHud.tsx
+var SLOT_CARD_STYLES = [
+	{
+		border: "border-red-500/75",
+		tagBg: "bg-red-600"
+	},
+	{
+		border: "border-blue-500/75",
+		tagBg: "bg-blue-600"
+	},
+	{
+		border: "border-emerald-500/75",
+		tagBg: "bg-emerald-600"
+	},
+	{
+		border: "border-amber-500/75",
+		tagBg: "bg-amber-600"
+	},
+	{
+		border: "border-pink-500/75",
+		tagBg: "bg-pink-600"
+	},
+	{
+		border: "border-violet-500/75",
+		tagBg: "bg-violet-600"
+	}
+];
+function getSlotCardStyle(slot) {
+	return SLOT_CARD_STYLES[slot % SLOT_CARD_STYLES.length] ?? SLOT_CARD_STYLES[0];
+}
 function getDamageColor(damage) {
 	if (damage >= 120) return "text-red-400";
 	if (damage >= 70) return "text-amber-300";
 	return "text-slate-50";
 }
-function FighterCard({ fighter }) {
-	const isP1 = fighter.slot === 0;
-	const tagLabel = fighter.isLocalControl === true ? "YOU" : isP1 ? "P1" : fighter.isCpu ? "CPU" : "P2";
-	const accentBorder = isP1 ? "border-red-500/75" : "border-blue-500/75";
-	const tagBg = isP1 ? "bg-red-600" : "bg-blue-600";
+function FighterCard({ fighter, compact = false }) {
+	const slotStyle = getSlotCardStyle(fighter.slot);
+	const tagLabel = fighter.isLocalControl === true ? "YOU" : fighter.label ?? (fighter.isCpu ? "CPU" : `P${fighter.slot + 1}`);
+	const eliminated = fighter.stocks <= 0;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `flex items-center gap-2 sm:gap-3 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-950/90 border-2 ${accentBorder} shadow-[0_8px_20px_rgba(0,0,0,0.55)] flex-1 max-w-[180px] sm:flex-none sm:max-w-none sm:min-w-[235px] min-w-0`,
+		className: `flex items-center rounded-xl bg-slate-950/90 border-2 ${slotStyle.border} shadow-[0_8px_20px_rgba(0,0,0,0.55)] min-w-0 transition-opacity ${eliminated ? "opacity-45 grayscale-[35%]" : ""} ${compact ? "gap-1.5 sm:gap-2 px-2 py-1 sm:px-2.5 sm:py-1.5 min-w-[122px] sm:min-w-[162px] max-w-[175px]" : "gap-2 sm:gap-3 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 flex-1 max-w-[180px] sm:flex-none sm:max-w-none sm:min-w-[235px]"}`,
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "relative shrink-0",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
 				id: fighter.id,
-				className: "w-8 h-8 sm:w-11 sm:h-11"
+				className: compact ? "w-7 h-7 sm:w-8 sm:h-8" : "w-8 h-8 sm:w-11 sm:h-11"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: `absolute -bottom-1 -right-1 px-1 sm:px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-extrabold tracking-wide text-white ${tagBg}`,
+				className: `absolute -bottom-1 -right-1 px-1 py-0.2 rounded text-[8px] sm:text-[9px] font-extrabold tracking-wide text-white ${slotStyle.tagBg}`,
 				children: tagLabel
 			})]
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "flex flex-col flex-1 min-w-0",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-baseline justify-between gap-1.5 sm:gap-2",
+				className: "flex items-baseline justify-between gap-1 sm:gap-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-display text-sm sm:text-lg font-bold tracking-wide text-slate-100 leading-none truncate",
+					className: `font-display font-bold tracking-wide text-slate-100 leading-none truncate ${compact ? "text-xs sm:text-sm" : "text-sm sm:text-lg"}`,
 					children: fighter.name
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					"data-testid": `damage-p${fighter.slot + 1}`,
-					className: `font-display text-2xl sm:text-3xl font-extrabold leading-none tabular-nums hud-stroke ${getDamageColor(fighter.damage)}`,
-					children: [fighter.damage, "%"]
+					className: `font-display font-extrabold leading-none tabular-nums hud-stroke ${compact ? "text-lg sm:text-2xl" : "text-2xl sm:text-3xl"} ${getDamageColor(fighter.damage)}`,
+					children: eliminated ? "OUT" : `${fighter.damage}%`
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex items-center gap-1 sm:gap-1.5 mt-1 sm:mt-1.5",
+				className: `flex items-center gap-1 ${compact ? "mt-0.5 sm:mt-1" : "sm:gap-1.5 mt-1 sm:mt-1.5"}`,
 				"aria-label": `${fighter.stocks} stocks remaining`,
 				children: Array.from({ length: fighter.maxStocks }).map((_, idx) => {
 					const alive = idx < fighter.stocks;
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
 						viewBox: "0 0 14 14",
-						className: "w-3 h-3 sm:w-3.5 sm:h-3.5",
+						className: compact ? "w-2.5 h-2.5 sm:w-3 sm:h-3" : "w-3 h-3 sm:w-3.5 sm:h-3.5",
 						"aria-hidden": "true",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 							cx: "7",
@@ -11704,6 +11732,8 @@ function FighterCard({ fighter }) {
 function GameHud({ hud, muted, isOnline = false, touchActive = false, onToggleMute, onPause, onRestart, onShowHotkeys }) {
 	const mins = Math.floor(hud.elapsedSeconds / 60);
 	const secs = String(hud.elapsedSeconds % 60).padStart(2, "0");
+	const isMulti = hud.fighters.length > 2;
+	const isDramaticBanner = hud.koBannerText === "KO!" || hud.koBannerText === "GAME!" || Boolean(hud.koBannerText?.endsWith("OUT!"));
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-5",
 		children: [
@@ -11712,28 +11742,40 @@ function GameHud({ hud, muted, isOnline = false, touchActive = false, onToggleMu
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-start justify-between gap-2",
 					children: [
-						touchActive ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						touchActive && !isMulti ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "hidden sm:flex items-start gap-2.5",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, { fighter: hud.fighters[0] }),
+								hud.fighters[0] && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, { fighter: hud.fighters[0] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "px-3 py-1 rounded-lg bg-slate-950/88 border border-slate-700/75 text-slate-100 font-mono-tabular text-sm font-bold shadow-md self-center",
-									children: [
-										mins,
-										":",
-										secs
-									]
+									className: "flex flex-col items-center gap-1 self-center",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "px-3 py-1 rounded-lg bg-slate-950/88 border border-slate-700/75 text-slate-100 font-mono-tabular text-sm font-bold shadow-md",
+										children: [
+											mins,
+											":",
+											secs
+										]
+									}), hud.chaosMode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "px-2 py-0.5 rounded bg-orange-950/90 border border-orange-500/70 text-[9px] font-extrabold uppercase tracking-wider text-orange-300",
+										children: "Chaos Hazards"
+									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, { fighter: hud.fighters[1] })
+								hud.fighters[1] && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, { fighter: hud.fighters[1] })
 							]
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-28 hidden sm:block" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: `px-3.5 py-1 rounded-lg bg-slate-950/88 border border-slate-700/75 text-slate-100 font-mono-tabular text-sm font-bold shadow-md ${touchActive ? "sm:hidden" : ""}`,
-							children: [
-								mins,
-								":",
-								secs
-							]
+							className: `flex items-center gap-2 ${touchActive && !isMulti ? "sm:hidden" : ""}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-3.5 py-1 rounded-lg bg-slate-950/88 border border-slate-700/75 text-slate-100 font-mono-tabular text-sm font-bold shadow-md",
+								children: [
+									mins,
+									":",
+									secs
+								]
+							}), hud.chaosMode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "px-2.5 py-1 rounded-lg bg-orange-950/90 border border-orange-500/75 text-orange-300 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shadow-md",
+								children: "Chaos Hazards"
+							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2 pointer-events-auto shrink-0",
@@ -11862,27 +11904,33 @@ function GameHud({ hud, muted, isOnline = false, touchActive = false, onToggleMu
 							]
 						})
 					]
-				}), touchActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex sm:hidden items-start justify-center gap-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, { fighter: hud.fighters[0] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, { fighter: hud.fighters[1] })]
+				}), touchActive && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: `${isMulti ? "flex flex-wrap" : "flex sm:hidden"} items-start justify-center gap-1.5 sm:gap-2`,
+					children: hud.fighters.map((f) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, {
+						fighter: f,
+						compact: isMulti
+					}, `touch-hud-${f.slot}`))
 				})]
 			}),
 			(hud.countdownText || hud.koBannerText) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "fixed inset-0 pointer-events-none flex items-center justify-center",
-				children: hud.koBannerText === "KO!" || hud.koBannerText === "GAME!" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: isDramaticBanner && hud.koBannerText ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "relative flex items-center justify-center animate-ko-slam",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: `absolute -inset-x-20 sm:-inset-x-28 h-14 sm:h-16 -skew-x-12 rounded-sm shadow-[0_12px_36px_rgba(0,0,0,0.6)] border-y-2 ${hud.koBannerText === "GAME!" ? "bg-gradient-to-r from-transparent via-red-600/90 to-transparent border-amber-300" : "bg-gradient-to-r from-transparent via-amber-500/90 to-transparent border-yellow-200"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: `relative font-display italic font-extrabold text-7xl sm:text-9xl tracking-widest hud-stroke drop-shadow-[0_6px_22px_rgba(251,191,36,0.65)] ${hud.koBannerText === "GAME!" ? "text-yellow-300" : "text-white"}`,
+						className: `relative font-display italic font-extrabold text-6xl sm:text-9xl tracking-widest hud-stroke drop-shadow-[0_6px_22px_rgba(251,191,36,0.65)] ${hud.koBannerText === "GAME!" ? "text-yellow-300" : "text-white"}`,
 						children: hud.koBannerText
 					})]
 				}, hud.koBannerText) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "font-display italic font-extrabold text-7xl sm:text-8xl tracking-wider text-amber-400 hud-stroke",
+					className: "font-display italic font-extrabold text-6xl sm:text-8xl tracking-wider text-amber-400 hud-stroke",
 					children: hud.countdownText ?? hud.koBannerText
 				})
 			}),
-			!touchActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-end justify-center gap-2.5 sm:gap-10 pb-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, { fighter: hud.fighters[0] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, { fighter: hud.fighters[1] })]
+			!touchActive && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: `flex items-end justify-center pb-1 ${isMulti ? "flex-wrap gap-1.5 sm:gap-2.5" : "gap-2.5 sm:gap-10"}`,
+				children: hud.fighters.map((f) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterCard, {
+					fighter: f,
+					compact: isMulti
+				}, `hud-${f.slot}`))
 			})
 		]
 	});
@@ -11950,41 +11998,149 @@ function PauseModal({ isOnline = false, controlSummary, showTouchEdit = false, i
 		})
 	});
 }
+var RESULT_SLOT_STYLES = [
+	{
+		border: "border-red-500",
+		text: "text-red-400",
+		bg: "bg-red-600"
+	},
+	{
+		border: "border-blue-500",
+		text: "text-blue-400",
+		bg: "bg-blue-600"
+	},
+	{
+		border: "border-emerald-500",
+		text: "text-emerald-400",
+		bg: "bg-emerald-600"
+	},
+	{
+		border: "border-amber-500",
+		text: "text-amber-400",
+		bg: "bg-amber-600"
+	},
+	{
+		border: "border-pink-500",
+		text: "text-pink-400",
+		bg: "bg-pink-600"
+	},
+	{
+		border: "border-violet-500",
+		text: "text-violet-400",
+		bg: "bg-violet-600"
+	}
+];
 function GameOverModal({ result, isOnline = false, onlineRole, rematchRequested = false, opponentRematchRequested = false, onRequestRematch, onPlayAgain, onReturnTitle }) {
 	const p1Won = result.winnerSlot === 0;
 	const p2Label = result.mode === "cpu" ? "CPU" : "P2";
 	const isGuest = isOnline && onlineRole === "guest";
+	const isMulti = Boolean(result.allStats && result.allStats.length > 2);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/78 p-4",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Match Results",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "my-auto w-full max-w-lg rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5",
+			className: `my-auto w-full rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl flex flex-col gap-5 ${isMulti ? "max-w-xl" : "max-w-lg"}`,
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "text-center",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-xs font-semibold uppercase tracking-widest text-amber-400",
-							children: [
+							className: "flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-400",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 								result.stageName,
 								" · ",
 								result.durationSeconds,
 								"s"
-							]
+							] }), result.chaosMode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "px-2 py-0.5 rounded bg-orange-950/90 border border-orange-500/70 text-[10px] font-extrabold text-orange-300 tracking-wider",
+								children: "Chaos Mode"
+							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-							className: "font-display text-5xl font-extrabold italic tracking-wide text-white mt-1",
+							className: "font-display text-4xl sm:text-5xl font-extrabold italic tracking-wide text-white mt-1",
 							children: [result.winnerName, " WINS!"]
 						}),
 						isOnline && opponentRematchRequested && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-xs font-semibold text-emerald-400 mt-1.5",
-							children: "Opponent wants a rematch!"
+							children: isMulti ? "Another player wants a rematch!" : "Opponent wants a rematch!"
 						})
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				isMulti && result.allStats ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5",
+					children: result.allStats.map((st, idx) => {
+						const slotStyle = RESULT_SLOT_STYLES[st.slot % RESULT_SLOT_STYLES.length] ?? RESULT_SLOT_STYLES[0];
+						const isWinner = idx === 0 || st.slot === result.winnerSlot;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `rounded-lg p-3 border ${isWinner ? `bg-slate-800/95 ${slotStyle.border} shadow-[0_0_18px_rgba(245,158,11,0.18)]` : "bg-slate-950/80 border-slate-800"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2 mb-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 min-w-0",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: `px-1.5 py-0.5 rounded text-[10px] font-extrabold text-white shrink-0 ${slotStyle.bg}`,
+											children: ["#", idx + 1]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+											id: st.fighterId,
+											className: "w-7 h-7 shrink-0"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: `text-[11px] font-bold ${slotStyle.text}`,
+												children: st.label
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-sm font-bold text-white leading-none truncate",
+												children: st.name
+											})]
+										})
+									]
+								}), isWinner && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[10px] font-extrabold uppercase tracking-wider text-amber-300 shrink-0",
+									children: "Winner"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-3 gap-1.5 text-[11px] tabular-nums border-t border-slate-800/80 pt-1.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-col",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-400 text-[10px]",
+											children: "KOs"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-bold text-white",
+											children: st.kos
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-col",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-400 text-[10px]",
+											children: "Damage"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-bold text-white",
+											children: [st.damageDealt, "%"]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-col",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-400 text-[10px]",
+											children: "Stocks"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-bold text-white",
+											children: st.stocksLeft
+										})]
+									})
+								]
+							})]
+						}, `res-slot-${st.slot}`);
+					})
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "grid grid-cols-2 gap-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: `rounded-lg p-3.5 border ${p1Won ? "bg-slate-800/90 border-red-500" : "bg-slate-950/80 border-slate-800"}`,
@@ -13536,15 +13692,38 @@ var STAGES = {
 			knockbackGrowth: 2.8,
 			angleDeg: 85
 		},
-		spawns: [{
-			x: -175,
-			y: 120,
-			facing: 1
-		}, {
-			x: 175,
-			y: 120,
-			facing: -1
-		}],
+		spawns: [
+			{
+				x: -195,
+				y: 120,
+				facing: 1
+			},
+			{
+				x: 195,
+				y: 120,
+				facing: -1
+			},
+			{
+				x: -205,
+				y: 12,
+				facing: 1
+			},
+			{
+				x: 205,
+				y: 12,
+				facing: -1
+			},
+			{
+				x: 0,
+				y: -96,
+				facing: 1
+			},
+			{
+				x: 0,
+				y: 120,
+				facing: -1
+			}
+		],
 		blastZones: {
 			left: -760,
 			right: 760,
@@ -13639,15 +13818,38 @@ var STAGES = {
 			angleDeg: 90,
 			liftAccel: 2050
 		},
-		spawns: [{
-			x: -270,
-			y: 128,
-			facing: 1
-		}, {
-			x: 270,
-			y: 128,
-			facing: -1
-		}],
+		spawns: [
+			{
+				x: -275,
+				y: 128,
+				facing: 1
+			},
+			{
+				x: 275,
+				y: 128,
+				facing: -1
+			},
+			{
+				x: -265,
+				y: -48,
+				facing: 1
+			},
+			{
+				x: 265,
+				y: -48,
+				facing: -1
+			},
+			{
+				x: 0,
+				y: 52,
+				facing: 1
+			},
+			{
+				x: 185,
+				y: 128,
+				facing: -1
+			}
+		],
 		blastZones: {
 			left: -780,
 			right: 780,
@@ -13663,6 +13865,41 @@ var STAGES = {
 };
 var STAGE_LIST = [STAGES.sky_temple, STAGES.twin_pillars];
 // src/components/TitleScreen.tsx
+var LOBBY_SLOT_STYLES = [
+	{
+		border: "border-red-500",
+		text: "text-red-400",
+		bg: "bg-red-600"
+	},
+	{
+		border: "border-blue-500",
+		text: "text-blue-400",
+		bg: "bg-blue-600"
+	},
+	{
+		border: "border-emerald-500",
+		text: "text-emerald-400",
+		bg: "bg-emerald-600"
+	},
+	{
+		border: "border-amber-500",
+		text: "text-amber-400",
+		bg: "bg-amber-600"
+	},
+	{
+		border: "border-pink-500",
+		text: "text-pink-400",
+		bg: "bg-pink-600"
+	},
+	{
+		border: "border-violet-500",
+		text: "text-violet-400",
+		bg: "bg-violet-600"
+	}
+];
+function getLobbySlotStyle(slot) {
+	return LOBBY_SLOT_STYLES[slot % LOBBY_SLOT_STYLES.length] ?? LOBBY_SLOT_STYLES[0];
+}
 function getStatusText(online, onlineTab, quickMatchStatus, quickMatchError) {
 	if (onlineTab === "quick" && online.status !== "connected") {
 		if (quickMatchStatus === "searching") return "Searching for opponent...";
@@ -13671,12 +13908,12 @@ function getStatusText(online, onlineTab, quickMatchStatus, quickMatchError) {
 		return "Pick a fighter and search for an opponent.";
 	}
 	switch (online.status) {
-		case "creating": return "Opening room...";
-		case "waiting": return "Waiting for opponent to join...";
+		case "creating": return online.chaosMode ? "Opening Chaos Room..." : "Opening room...";
+		case "waiting": return online.chaosMode ? `Waiting for players (${online.players.length}/${online.maxPlayers})...` : "Waiting for opponent to join...";
 		case "connecting": return `Joining room ${online.roomCode}...`;
 		case "connected": {
 			const modeLabel = online.transportMode === "relay" ? "Relay" : online.transportMode === "webrtc" ? "Direct P2P" : null;
-			const parts = ["Connected"];
+			const parts = [online.maxPlayers > 2 ? `${online.players.length}/${online.maxPlayers} Players` : "Connected"];
 			if (modeLabel) parts.push(modeLabel);
 			if (online.pingMs !== null) parts.push(`${online.pingMs} ms`);
 			return parts.join(" · ");
@@ -13742,17 +13979,39 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 		});
 	};
 	const openModeSetup = (mode) => {
+		const count = mode === "local" ? 2 : Math.max(2, config.fighters?.length ?? 2);
 		onChangeConfig({
 			...config,
 			mode,
-			onlineRole: void 0
+			onlineRole: void 0,
+			fighters: mode === "local" ? void 0 : config.fighters,
+			cpuSlots: mode === "local" ? void 0 : config.cpuSlots,
+			chaosMode: mode === "local" ? Boolean(config.chaosMode) : count > 2 ? true : Boolean(config.chaosMode)
 		});
 		onChangeMenuView("setup");
 	};
-	const openOnlineMenu = () => {
+	const setCpuBrawlCount = (count) => {
+		if (count <= 2) {
+			update({
+				fighters: void 0,
+				cpuSlots: void 0
+			});
+			return;
+		}
+		const pool = FIGHTER_LIST.map((f) => f.id);
+		const roster = [config.p1Fighter, config.p2Fighter];
+		for (let i = 2; i < count; i++) roster.push(pool[(i + 1) % pool.length]);
+		const cpus = roster.map((_, idx) => idx > 0);
+		update({
+			fighters: roster,
+			cpuSlots: cpus,
+			chaosMode: true
+		});
+	};
+	const openOnlineMenu = (chaos = false) => {
 		onChangeMenuView("online");
 		onChangeOnlineTab("host");
-		if (onlineState.status === "idle" || onlineState.status === "error" || onlineState.status === "disconnected") onHostOnline();
+		if (onlineState.status === "idle" || onlineState.status === "error" || onlineState.status === "disconnected" || onlineState.chaosMode !== chaos) onHostOnline({ chaos });
 	};
 	const copyText = async (value, kind) => {
 		try {
@@ -13861,10 +14120,19 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 								type: "button",
 								onClick: (e) => {
 									e.currentTarget.blur();
-									openOnlineMenu();
+									openOnlineMenu(false);
 								},
 								className: "w-full py-2 px-6 rounded-lg bg-blue-600/95 hover:bg-blue-500 text-white font-display text-xl font-bold uppercase tracking-wide border border-blue-400/60 transition-colors cursor-pointer whitespace-nowrap",
 								children: "Online Rooms"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: (e) => {
+									e.currentTarget.blur();
+									openOnlineMenu(true);
+								},
+								className: "w-full py-2 px-6 rounded-lg bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-display text-xl font-extrabold uppercase tracking-wide border border-orange-400/75 shadow-[0_3px_0_#7C2D12] transition-colors cursor-pointer whitespace-nowrap",
+								children: "Chaos Rooms (2–6P)"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
@@ -14077,7 +14345,7 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 							});
 						})(),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800",
+							className: "flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-800",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "flex items-center gap-1.5",
 								children: STAGE_LIST.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -14098,6 +14366,47 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 									className: `px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${config.difficulty === diff ? "bg-blue-500 text-white" : "bg-slate-900 text-slate-400 hover:text-slate-200"}`,
 									children: label
 								}, diff))
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-semibold text-slate-300",
+									children: "Hazards"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1 p-0.5 rounded bg-slate-950 border border-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => update({ chaosMode: false }),
+										className: `px-2 py-0.5 rounded text-[11px] font-bold transition-colors cursor-pointer ${!config.chaosMode ? "bg-slate-200 text-slate-950" : "text-slate-400 hover:text-white"}`,
+										children: "Standard"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => update({ chaosMode: true }),
+										className: `px-2 py-0.5 rounded text-[11px] font-bold transition-colors cursor-pointer ${config.chaosMode ? "bg-orange-500 text-slate-950" : "text-slate-400 hover:text-orange-300"}`,
+										children: "Chaos"
+									})]
+								})]
+							}), config.mode === "cpu" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-semibold text-slate-300",
+									children: "Fighters"
+								}), [
+									2,
+									4,
+									6
+								].map((cnt) => {
+									const activeCnt = config.fighters?.length ?? 2;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setCpuBrawlCount(cnt),
+										className: `px-2 py-0.5 rounded text-[11px] font-bold transition-colors cursor-pointer ${activeCnt === cnt ? "bg-orange-500 text-slate-950" : "bg-slate-950 text-slate-300 hover:text-white border border-slate-800"}`,
+										children: [cnt, "P"]
+									}, `cpu-cnt-${cnt}`);
+								})]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -14452,14 +14761,20 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 					]
 				}),
 				menuView === "online" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					"aria-label": "Online 1v1 Lobby",
-					className: "pointer-events-auto mx-auto my-auto w-full max-w-[460px] [@media(min-height:540px)]:max-h-[calc(100dvh-72px)] [@media(min-height:540px)]:overflow-y-auto rounded-xl bg-slate-950/95 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-4",
+					"aria-label": "Online Lobby",
+					className: "pointer-events-auto mx-auto my-auto w-full max-w-[490px] [@media(min-height:540px)]:max-h-[calc(100dvh-72px)] [@media(min-height:540px)]:overflow-y-auto rounded-xl bg-slate-950/95 border border-slate-700/85 p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "font-display text-2xl font-extrabold uppercase tracking-wide text-white leading-none",
-								children: "Online 1v1"
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "font-display text-2xl font-extrabold uppercase tracking-wide text-white leading-none",
+									children: onlineTab !== "quick" && onlineState.chaosMode ? `Chaos Room · 2–${onlineState.maxPlayers}P` : "Online Arena"
+								}), onlineTab !== "quick" && onlineState.chaosMode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "px-2 py-0.5 rounded bg-orange-950 border border-orange-500/75 text-[10px] font-extrabold uppercase tracking-wider text-orange-300",
+									children: "Chaos Hazards"
+								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								"data-testid": "online-status-text",
 								className: `text-xs font-medium mt-1 ${onlineState.status === "connected" ? "text-emerald-400" : onlineTab === "quick" && quickMatchStatus === "error" || onlineState.status === "error" || onlineState.status === "disconnected" ? "text-rose-400" : onlineTab === "quick" && (quickMatchStatus === "searching" || quickMatchStatus === "matched") ? "text-amber-300" : "text-slate-400"}`,
@@ -14491,7 +14806,7 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 									onClick: () => {
 										onCancelQuickMatch();
 										onChangeOnlineTab("host");
-										if (onlineState.role !== "host" || onlineState.status === "idle" || onlineState.status === "error" || onlineState.status === "disconnected") onHostOnline();
+										if (onlineState.role !== "host" || onlineState.status === "idle" || onlineState.status === "error" || onlineState.status === "disconnected") onHostOnline({ chaos: onlineState.chaosMode });
 									},
 									className: `py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer ${onlineTab === "host" ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`,
 									children: "Create Room"
@@ -14644,6 +14959,42 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 							})
 						] }) : onlineTab === "host" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/90 border border-slate-800",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1 p-0.5 rounded-md bg-slate-950 border border-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											if (onlineState.chaosMode) onHostOnline({ chaos: false });
+										},
+										className: `px-2.5 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${!onlineState.chaosMode ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"}`,
+										children: "1v1 Room (2P)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											if (!onlineState.chaosMode) onHostOnline({ chaos: true });
+										},
+										className: `px-2.5 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${onlineState.chaosMode ? "bg-gradient-to-r from-orange-500 to-red-600 text-white" : "text-slate-400 hover:text-orange-300"}`,
+										children: "Chaos Room (2–6P)"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[11px] font-semibold text-slate-400",
+									children: [
+										onlineState.players.length,
+										"/",
+										onlineState.maxPlayers,
+										" Joined"
+									]
+								})]
+							}),
+							onlineState.chaosMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-lg bg-orange-950/45 border border-orange-500/45 px-3 py-2 text-[11px] text-orange-200 leading-snug",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-extrabold text-orange-400 uppercase tracking-wide mr-1",
+									children: "Chaos Hazards Active:"
+								}), "Twin Solar Pillars, Storm Lightning Strikes, Falling Meteors, and rapid shifting platforms."]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-[11px] uppercase tracking-wider text-slate-400 font-semibold",
@@ -14671,7 +15022,7 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 							}),
 							(onlineState.status === "error" || onlineState.status === "disconnected") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: onHostOnline,
+								onClick: () => onHostOnline({ chaos: onlineState.chaosMode }),
 								className: "w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition-colors cursor-pointer",
 								children: "Open New Room"
 							}),
@@ -14687,20 +15038,55 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => setP1(f.id),
-											className: `flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-red-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
+											className: `flex items-center gap-2 p-1.5 sm:p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-red-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
 												id: f.id,
-												className: "w-7 h-7 shrink-0"
+												className: "w-6 h-6 sm:w-7 sm:h-7 shrink-0"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-sm font-bold",
+												className: "text-xs sm:text-sm font-bold",
 												children: f.name
 											})]
 										}, `host-p1-${f.id}`);
 									})
 								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-xs font-semibold text-blue-400 mb-1.5",
-									children: "Opponent (P2)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									children: onlineState.chaosMode ? `Players (${onlineState.players.length}/${onlineState.maxPlayers})` : "Opponent (P2)"
+								}), onlineState.chaosMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col gap-1.5",
+									children: [onlineState.players.map((pl) => {
+										const style = getLobbySlotStyle(pl.slot);
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: `flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-slate-900/90 border ${style.border}/60`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-1.5 min-w-0",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: `px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white shrink-0 ${style.bg}`,
+														children: ["P", pl.slot + 1]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+														id: pl.fighter,
+														className: "w-5 h-5 shrink-0"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-bold text-white truncate",
+														children: FIGHTERS[pl.fighter].name
+													})
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `text-[10px] font-bold uppercase shrink-0 ${pl.isHost ? "text-amber-300" : pl.ready ? "text-emerald-400" : "text-slate-400"}`,
+												children: pl.isHost ? "Host" : pl.ready ? "Ready" : "Pick"
+											})]
+										}, `host-roster-${pl.clientId}`);
+									}), onlineState.players.length < 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "rounded-lg bg-slate-900/70 border border-dashed border-slate-800 p-2.5 text-center text-[11px] text-slate-400 leading-snug",
+										children: [
+											"Share code or invite link so up to ",
+											onlineState.maxPlayers - 1,
+											" friends can join."
+										]
+									})]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
 									children: isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
@@ -14753,7 +15139,7 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 								disabled: !isConnected,
 								onClick: onStartOnlineMatch,
 								className: "w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-display text-2xl font-extrabold uppercase tracking-wide shadow-[0_4px_0_#92400E] disabled:shadow-none transition-colors cursor-pointer disabled:cursor-not-allowed",
-								children: isConnected ? "Start Online Match" : "Waiting for Opponent..."
+								children: isConnected ? onlineState.chaosMode ? `Launch Chaos Match (${onlineState.players.length}P)` : "Start Online Match" : "Waiting for Players..."
 							})
 						] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -14777,66 +15163,123 @@ function TitleScreen({ config, hotkeys, muted, touchMode, touchLayout, showTouch
 									children: onlineState.status === "connecting" ? "Joining..." : "Connect"
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs font-semibold text-red-400 mb-1.5",
-									children: "Host (P1)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
-									children: isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-											id: config.p1Fighter,
-											className: "w-11 h-11"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-sm font-bold text-white",
-											children: FIGHTERS[config.p1Fighter].name
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[11px] text-slate-400",
-											children: [
-												STAGES[config.stage].name,
-												" · ",
-												config.stocks,
-												" Stocks"
-											]
-										})
-									] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs text-slate-400 leading-relaxed",
-										children: "Enter the host's room code to join their lobby."
-									})
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs font-semibold text-blue-400 mb-1.5",
-									children: "Your Fighter (P2)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex flex-col gap-1.5",
-									children: FIGHTER_LIST.map((f) => {
-										const selected = config.p2Fighter === f.id;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => {
-												setP2(f.id);
-												onGuestChoice(f.id, onlineState.guestReady);
-											},
-											className: `flex items-center gap-2.5 p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? "bg-slate-800 border-blue-500 text-white" : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
-												id: f.id,
-												className: "w-7 h-7 shrink-0"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-sm font-bold",
-												children: f.name
-											})]
-										}, `guest-p2-${f.id}`);
-									})
-								})] })]
+							isConnected && onlineState.chaosMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-lg bg-orange-950/45 border border-orange-500/45 px-3 py-2 text-[11px] text-orange-200 leading-snug",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-extrabold text-orange-400 uppercase tracking-wide mr-1",
+										children: "Chaos Room:"
+									}),
+									"Dangerous Chaos Stage Hazards active · ",
+									STAGES[config.stage].name,
+									" · ",
+									config.stocks,
+									" Stocks"
+								]
 							}),
+							(() => {
+								const mySlot = onlineState.localSlot;
+								const mySlotStyle = getLobbySlotStyle(mySlot);
+								const myFighter = onlineState.players.find((p) => p.slot === mySlot)?.fighter ?? config.p2Fighter;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-2 gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs font-semibold text-slate-300 mb-1.5",
+										children: onlineState.chaosMode ? `Room Roster (${onlineState.players.length}/${onlineState.maxPlayers})` : "Host (P1)"
+									}), !isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs text-slate-400 leading-relaxed",
+											children: "Enter the host's room code to join their lobby."
+										})
+									}) : onlineState.chaosMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex flex-col gap-1.5",
+										children: onlineState.players.map((pl) => {
+											const style = getLobbySlotStyle(pl.slot);
+											const isMe = pl.slot === mySlot;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: `flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-slate-900/90 border ${style.border}/60`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-1.5 min-w-0",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: `px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white shrink-0 ${style.bg}`,
+															children: isMe ? "YOU" : `P${pl.slot + 1}`
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+															id: pl.fighter,
+															className: "w-5 h-5 shrink-0"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "text-xs font-bold text-white truncate",
+															children: FIGHTERS[pl.fighter].name
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: `text-[10px] font-bold uppercase shrink-0 ${pl.isHost ? "text-amber-300" : pl.ready ? "text-emerald-400" : "text-slate-400"}`,
+													children: pl.isHost ? "Host" : pl.ready ? "Ready" : "Pick"
+												})]
+											}, `guest-roster-${pl.clientId}`);
+										})
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "h-[136px] rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex flex-col items-center justify-center text-center gap-2",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+												id: config.p1Fighter,
+												className: "w-11 h-11"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-sm font-bold text-white",
+												children: FIGHTERS[config.p1Fighter].name
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[11px] text-slate-400",
+												children: [
+													STAGES[config.stage].name,
+													" · ",
+													config.stocks,
+													" Stocks"
+												]
+											})
+										]
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: `text-xs font-semibold mb-1.5 ${mySlotStyle.text}`,
+										children: [
+											"Your Fighter (P",
+											mySlot + 1,
+											")"
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex flex-col gap-1.5",
+										children: FIGHTER_LIST.map((f) => {
+											const selected = myFighter === f.id;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													setP2(f.id);
+													onGuestChoice(f.id, onlineState.localReady);
+												},
+												className: `flex items-center gap-2 p-1.5 sm:p-2 rounded-lg border text-left transition-colors cursor-pointer ${selected ? `bg-slate-800 ${mySlotStyle.border} text-white` : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FighterEmblem, {
+													id: f.id,
+													className: "w-6 h-6 sm:w-7 sm:h-7 shrink-0"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs sm:text-sm font-bold",
+													children: f.name
+												})]
+											}, `guest-pick-${f.id}`);
+										})
+									})] })]
+								});
+							})(),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								disabled: !isConnected,
-								onClick: () => onGuestChoice(config.p2Fighter, !onlineState.guestReady),
-								className: `w-full py-3 rounded-lg font-display text-2xl font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed ${!isConnected ? "bg-slate-800 text-slate-500" : onlineState.guestReady ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-amber-500 hover:bg-amber-400 text-slate-950"}`,
-								children: !isConnected ? "Connect to Ready Up" : onlineState.guestReady ? "Ready! Waiting for Host..." : "Ready Up"
+								onClick: () => {
+									onGuestChoice(onlineState.players.find((p) => p.slot === onlineState.localSlot)?.fighter ?? config.p2Fighter, !onlineState.localReady);
+								},
+								className: `w-full py-3 rounded-lg font-display text-2xl font-extrabold uppercase tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed ${!isConnected ? "bg-slate-800 text-slate-500" : onlineState.localReady ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-amber-500 hover:bg-amber-400 text-slate-950"}`,
+								children: !isConnected ? "Connect to Ready Up" : onlineState.localReady ? "Ready! Waiting for Host..." : "Ready Up"
 							})
 						] })
 					]
@@ -17019,7 +17462,11 @@ function computeCpuInput(cpu, opponent, stage, difficulty, brain, dt, platformsO
 }
 // src/game/combat.ts
 function createFighterRuntime(slot, spec, isCpu, stage, stocks) {
-	const spawn = stage.spawns[slot];
+	const spawn = stage.spawns[slot % stage.spawns.length] ?? {
+		x: 0,
+		y: 120,
+		facing: 1
+	};
 	return {
 		slot,
 		spec,
@@ -17277,11 +17724,19 @@ function checkBlastZone(fighter, stage) {
 	return null;
 }
 function respawnFighter(fighter, stage) {
-	fighter.x = fighter.slot === 0 ? -90 : 90;
+	const respawnXs = [
+		-140,
+		140,
+		-60,
+		60,
+		-220,
+		220
+	];
+	fighter.x = respawnXs[fighter.slot % respawnXs.length] ?? 0;
 	fighter.y = -180;
 	fighter.vx = 0;
 	fighter.vy = 0;
-	fighter.facing = fighter.slot === 0 ? 1 : -1;
+	fighter.facing = fighter.slot % 2 === 0 ? 1 : -1;
 	fighter.grounded = false;
 	fighter.onPassThrough = false;
 	fighter.groundedPlatformId = null;
@@ -17340,7 +17795,20 @@ function tryReflectProjectiles(reflector, projectiles) {
 	return reflectedCount;
 }
 // src/game/hazards.ts
-function createStageRuntime(stage) {
+var CHAOS_METEOR_SPOTS = [
+	-250,
+	160,
+	-70,
+	260,
+	20,
+	-175
+];
+var METEOR_INITIAL_DELAY = 3;
+var METEOR_PERIOD = 4.4;
+var METEOR_TELEGRAPH_DUR = .85;
+var METEOR_FALL_DUR = .32;
+var METEOR_IMPACT_DUR = .25;
+function createStageRuntime(stage, chaosMode = false) {
 	return {
 		platforms: stage.platforms.map((p) => ({
 			...p,
@@ -17359,18 +17827,27 @@ function createStageRuntime(stage) {
 			phase: "idle",
 			phaseProgress: 0,
 			x: stage.hazard.xSpots[0] ?? 0,
+			extraX: [],
 			spotIndex: 0,
-			hitSlots: [false, false]
+			hitSlots: [],
+			stormStrikePhase: "none",
+			stormStrikeHitSlots: []
 		} : null,
-		cycleTimer: 0
+		meteors: [],
+		cycleTimer: 0,
+		chaosMode
 	};
 }
 function stepStageRuntime(runtime, elapsed, options) {
 	const hazardsEnabled = options?.hazardsEnabled ?? true;
+	const chaos = options?.chaos ?? runtime.chaosMode;
+	runtime.chaosMode = chaos;
 	runtime.cycleTimer = elapsed;
 	const events = {
 		telegraphStarted: false,
 		erupted: false,
+		meteorImpact: null,
+		stormStrike: null,
 		collapsedPlatforms: [],
 		reformedPlatforms: []
 	};
@@ -17386,10 +17863,12 @@ function stepStageRuntime(runtime, elapsed, options) {
 			continue;
 		}
 		if (behavior.kind === "move") {
-			const t = elapsed + (behavior.phase ?? 0);
+			const speedMul = chaos ? 1.4 : 1;
+			const ampMul = chaos ? 1.18 : 1;
+			const t = elapsed * speedMul + (behavior.phase ?? 0);
 			const wave = Math.sin(t / behavior.period * Math.PI * 2);
-			plat.x = plat.baseX + behavior.ampX * wave;
-			plat.y = plat.baseY + behavior.ampY * wave;
+			plat.x = plat.baseX + behavior.ampX * ampMul * wave;
+			plat.y = plat.baseY + behavior.ampY * ampMul * wave;
 			plat.width = plat.baseWidth;
 			plat.active = true;
 			plat.warningRatio = 0;
@@ -17402,17 +17881,21 @@ function stepStageRuntime(runtime, elapsed, options) {
 				plat.warningRatio = 0;
 			} else {
 				const wasActive = plat.active;
-				const minW = behavior.minWidth ?? 40;
-				const cycleT = ((elapsed + (behavior.phase ?? 0)) % behavior.period + behavior.period) % behavior.period;
-				const warnEnd = behavior.solidDuration + behavior.warnDuration;
-				const goneEnd = warnEnd + behavior.goneDuration;
+				const speedMul = chaos ? 1.52 : 1;
+				const minW = chaos ? Math.max(24, (behavior.minWidth ?? 40) * .65) : behavior.minWidth ?? 40;
+				const cycleT = ((elapsed * speedMul + (behavior.phase ?? 0)) % behavior.period + behavior.period) % behavior.period;
+				const solidDur = chaos ? behavior.solidDuration * .78 : behavior.solidDuration;
+				const warnDur = chaos ? behavior.warnDuration * .85 : behavior.warnDuration;
+				const goneDur = chaos ? behavior.goneDuration * 1.25 : behavior.goneDuration;
+				const warnEnd = solidDur + warnDur;
+				const goneEnd = Math.min(behavior.period - .15, warnEnd + goneDur);
 				const centerX = plat.baseX + plat.baseWidth * .5;
-				if (cycleT < behavior.solidDuration) {
+				if (cycleT < solidDur) {
 					plat.width = plat.baseWidth;
 					plat.active = true;
 					plat.warningRatio = 0;
 				} else if (cycleT < warnEnd) {
-					const p = (cycleT - behavior.solidDuration) / Math.max(.01, behavior.warnDuration);
+					const p = (cycleT - solidDur) / Math.max(.01, warnDur);
 					plat.width = plat.baseWidth - (plat.baseWidth - minW) * p;
 					plat.active = true;
 					plat.warningRatio = p;
@@ -17438,62 +17921,178 @@ function stepStageRuntime(runtime, elapsed, options) {
 	}
 	if (runtime.hazard) {
 		const haz = runtime.hazard;
-		const spec = haz.spec;
+		const baseSpec = haz.spec;
+		const initialDelay = chaos ? Math.min(2.2, baseSpec.initialDelay * .52) : baseSpec.initialDelay;
+		const period = chaos ? baseSpec.period * .56 : baseSpec.period;
+		const telegraphDuration = chaos ? baseSpec.telegraphDuration * .74 : baseSpec.telegraphDuration;
+		const activeDuration = chaos ? baseSpec.kind === "solar_pillar" ? baseSpec.activeDuration * 1.25 : baseSpec.activeDuration * 1.15 : baseSpec.activeDuration;
 		const prevPhase = haz.phase;
-		if (!hazardsEnabled || elapsed < spec.initialDelay) {
+		const prevStormPhase = haz.stormStrikePhase ?? "none";
+		if (!hazardsEnabled || elapsed < initialDelay) {
 			haz.phase = "idle";
 			haz.phaseProgress = 0;
-			haz.hitSlots = [false, false];
+			haz.extraX = [];
+			haz.hitSlots = [];
+			haz.stormStrikePhase = "none";
+			haz.stormStrikeHitSlots = [];
 		} else {
-			const t = elapsed - spec.initialDelay;
-			const cycleIndex = Math.floor(t / spec.period);
-			const cycleT = t % spec.period;
-			const spotIndex = cycleIndex % Math.max(1, spec.xSpots.length);
+			const t = elapsed - initialDelay;
+			const cycleIndex = Math.floor(t / period);
+			const cycleT = t % period;
+			const spots = baseSpec.xSpots;
+			const spotIndex = cycleIndex % Math.max(1, spots.length);
 			haz.spotIndex = spotIndex;
-			haz.x = spec.xSpots[spotIndex] ?? 0;
-			if (cycleT < spec.telegraphDuration) {
+			haz.x = spots[spotIndex] ?? 0;
+			if (chaos && baseSpec.kind === "solar_pillar" && spots.length > 1) {
+				const sx = spots[(spotIndex + 1 + cycleIndex % 2) % spots.length];
+				haz.extraX = sx !== void 0 && sx !== haz.x ? [sx] : [];
+			} else haz.extraX = [];
+			if (cycleT < telegraphDuration) {
 				haz.phase = "telegraph";
-				haz.phaseProgress = cycleT / Math.max(.01, spec.telegraphDuration);
-				haz.hitSlots = [false, false];
+				haz.phaseProgress = cycleT / Math.max(.01, telegraphDuration);
+				haz.hitSlots = [];
+				haz.stormStrikePhase = "none";
+				haz.stormStrikeHitSlots = [];
 				if (prevPhase !== "telegraph") events.telegraphStarted = true;
-			} else if (cycleT < spec.telegraphDuration + spec.activeDuration) {
+			} else if (cycleT < telegraphDuration + activeDuration) {
 				haz.phase = "active";
-				haz.phaseProgress = (cycleT - spec.telegraphDuration) / Math.max(.01, spec.activeDuration);
+				haz.phaseProgress = (cycleT - telegraphDuration) / Math.max(.01, activeDuration);
 				if (prevPhase !== "active") events.erupted = true;
+				if (chaos && baseSpec.kind === "storm_updraft") {
+					if (haz.phaseProgress >= .25 && haz.phaseProgress < .55) {
+						haz.stormStrikePhase = "telegraph";
+						haz.stormStrikeHitSlots = [];
+					} else if (haz.phaseProgress >= .55 && haz.phaseProgress < .84) {
+						haz.stormStrikePhase = "active";
+						if (prevStormPhase !== "active") events.stormStrike = { x: haz.x };
+					} else haz.stormStrikePhase = "none";
+				} else haz.stormStrikePhase = "none";
 			} else {
 				haz.phase = "idle";
 				haz.phaseProgress = 0;
-				haz.hitSlots = [false, false];
+				haz.hitSlots = [];
+				haz.stormStrikePhase = "none";
+				haz.stormStrikeHitSlots = [];
 			}
 		}
+	}
+	if (!hazardsEnabled || !chaos || elapsed < METEOR_INITIAL_DELAY) runtime.meteors = [];
+	else {
+		const mt = elapsed - METEOR_INITIAL_DELAY;
+		const mIdx = Math.floor(mt / METEOR_PERIOD);
+		const mCycleT = mt % METEOR_PERIOD;
+		if (mCycleT < 1.42) {
+			const targetX = CHAOS_METEOR_SPOTS[mIdx % CHAOS_METEOR_SPOTS.length];
+			const targetY = 120;
+			const startY = -380;
+			let existing = runtime.meteors[0];
+			if (!existing || existing.id !== mIdx + 1) {
+				existing = {
+					id: mIdx + 1,
+					x: targetX,
+					targetY,
+					y: startY,
+					radius: 56,
+					phase: "telegraph",
+					phaseProgress: 0,
+					hitSlots: []
+				};
+				runtime.meteors = [existing];
+			}
+			const prevPhase = existing.phase;
+			if (mCycleT < METEOR_TELEGRAPH_DUR) {
+				existing.phase = "telegraph";
+				existing.phaseProgress = mCycleT / METEOR_TELEGRAPH_DUR;
+				existing.y = startY;
+			} else if (mCycleT < 1.17) {
+				existing.phase = "falling";
+				const fp = (mCycleT - METEOR_TELEGRAPH_DUR) / METEOR_FALL_DUR;
+				existing.phaseProgress = fp;
+				existing.y = startY + 500 * (fp * fp);
+			} else {
+				existing.phase = "impact";
+				existing.phaseProgress = (mCycleT - METEOR_TELEGRAPH_DUR - METEOR_FALL_DUR) / METEOR_IMPACT_DUR;
+				existing.y = targetY;
+				if (prevPhase !== "impact") events.meteorImpact = {
+					x: existing.x,
+					y: targetY
+				};
+			}
+		} else runtime.meteors = [];
 	}
 	return events;
 }
 function applyStageHazardEffects(runtime, fighters, dt) {
-	const haz = runtime.hazard;
-	if (!haz || haz.phase !== "active") return [];
-	const spec = haz.spec;
-	const hazBox = {
-		left: haz.x - spec.width * .5,
-		right: haz.x + spec.width * .5,
-		top: spec.yTop,
-		bottom: spec.yBottom
-	};
+	const chaos = runtime.chaosMode;
 	const hits = [];
-	for (const f of fighters) {
-		if (f.stocks <= 0 || f.respawnTimer > 0) continue;
-		if (!boxesOverlap(hazBox, getHurtbox(f))) continue;
-		if (spec.kind === "storm_updraft") {
-			const lift = spec.liftAccel ?? 1900;
-			if (!f.grounded && f.invulnTimer <= 0) {
-				f.vy = Math.max(-460, f.vy - lift * dt);
-				f.upSpecialUsed = false;
+	const haz = runtime.hazard;
+	if (haz && haz.phase === "active") {
+		const spec = haz.spec;
+		const effectiveWidth = chaos ? spec.width * 1.28 : spec.width;
+		const activeXs = [haz.x, ...haz.extraX ?? []];
+		for (const f of fighters) {
+			if (f.stocks <= 0 || f.respawnTimer > 0) continue;
+			const hurtbox = getHurtbox(f);
+			let insideColumn = false;
+			let columnCenterX = haz.x;
+			for (const hx of activeXs) if (boxesOverlap({
+				left: hx - effectiveWidth * .5,
+				right: hx + effectiveWidth * .5,
+				top: spec.yTop,
+				bottom: spec.yBottom
+			}, hurtbox)) {
+				insideColumn = true;
+				columnCenterX = hx;
+				break;
 			}
-		} else {
-			if (haz.hitSlots[f.slot]) continue;
-			const res = applyHit(null, f.slot === 0 ? 1 : 0, f.x >= haz.x ? 1 : -1, f, spec.damage, spec.baseKnockback, spec.knockbackGrowth, spec.angleDeg, .05);
+			if (!insideColumn) continue;
+			if (spec.kind === "storm_updraft") {
+				const lift = (spec.liftAccel ?? 1900) * (chaos ? 1.24 : 1);
+				if (!f.grounded && f.invulnTimer <= 0) {
+					f.vy = Math.max(chaos ? -540 : -460, f.vy - lift * dt);
+					f.upSpecialUsed = false;
+				}
+				if (chaos && haz.stormStrikePhase === "active") {
+					haz.stormStrikeHitSlots = haz.stormStrikeHitSlots ?? [];
+					if (!haz.stormStrikeHitSlots[f.slot]) {
+						const pushDir = f.x >= columnCenterX ? 1 : -1;
+						const res = applyHit(null, f.lastHitBySlot ?? -1, pushDir, f, 15, 300, 3.9, 76, .06);
+						if (res.connected) {
+							haz.stormStrikeHitSlots[f.slot] = true;
+							hits.push(res);
+						}
+					}
+				}
+			} else {
+				if (haz.hitSlots[f.slot]) continue;
+				const pushDir = f.x >= columnCenterX ? 1 : -1;
+				const dmg = chaos ? Math.round(spec.damage * 1.75) : spec.damage;
+				const baseKb = chaos ? Math.round(spec.baseKnockback * 1.52) : spec.baseKnockback;
+				const kbGrowth = chaos ? Math.round(spec.knockbackGrowth * 1.6 * 10) / 10 : spec.knockbackGrowth;
+				const res = applyHit(null, f.lastHitBySlot ?? -1, pushDir, f, dmg, baseKb, kbGrowth, spec.angleDeg, chaos ? .07 : .05);
+				if (res.connected) {
+					haz.hitSlots[f.slot] = true;
+					hits.push(res);
+				}
+			}
+		}
+	}
+	if (chaos) for (const meteor of runtime.meteors) {
+		if (meteor.phase !== "falling" && meteor.phase !== "impact") continue;
+		const blastR = meteor.phase === "impact" ? meteor.radius * 1.25 : meteor.radius * .72;
+		const meteorBox = {
+			left: meteor.x - blastR,
+			right: meteor.x + blastR,
+			top: meteor.y - blastR,
+			bottom: meteor.y + blastR * .65
+		};
+		for (const f of fighters) {
+			if (f.stocks <= 0 || f.respawnTimer > 0 || meteor.hitSlots[f.slot]) continue;
+			if (!boxesOverlap(meteorBox, getHurtbox(f))) continue;
+			const pushDir = f.x >= meteor.x ? 1 : -1;
+			const res = applyHit(null, f.lastHitBySlot ?? -1, pushDir, f, 14, 290, 3.9, 68, .06);
 			if (res.connected) {
-				haz.hitSlots[f.slot] = true;
+				meteor.hitSlots[f.slot] = true;
 				hits.push(res);
 			}
 		}
@@ -18002,21 +18601,37 @@ function applyMovementAndPlatforms(fighter, platforms, dt, events) {
 		}
 	}
 }
-function computeDynamicCamera(f1, f2, stage, viewportW, viewportH) {
-	const clampX = (val) => Math.max(stage.blastZones.left * .45, Math.min(stage.blastZones.right * .45, val));
-	const clampY = (val) => Math.max(stage.blastZones.top * .45, Math.min(stage.blastZones.bottom * .35, val));
-	const x1 = clampX(f1.x);
-	const y1 = clampY(f1.y - 36);
-	const x2 = clampX(f2.x);
-	const y2 = clampY(f2.y - 36);
-	const midX = (x1 + x2) * .5;
-	const midY = (y1 + y2) * .5 - 22;
-	const spanX = Math.max(460, Math.abs(x1 - x2) + 360);
-	const spanY = Math.max(300, Math.abs(y1 - y2) + 260);
+function computeDynamicCamera(fighters, stage, viewportW, viewportH) {
+	const clampX = (val) => Math.max(stage.blastZones.left * .48, Math.min(stage.blastZones.right * .48, val));
+	const clampY = (val) => Math.max(stage.blastZones.top * .48, Math.min(stage.blastZones.bottom * .38, val));
+	const alive = fighters.filter((f) => f.stocks > 0);
+	const targets = alive.length > 0 ? alive : fighters;
+	if (targets.length === 0) return {
+		x: 0,
+		y: 0,
+		zoom: Math.min(viewportW / 1180, viewportH / 680)
+	};
+	let minX = 1e400;
+	let maxX = -1e400;
+	let minY = 1e400;
+	let maxY = -1e400;
+	for (const f of targets) {
+		const fx = clampX(f.x);
+		const fy = clampY(f.y - 36);
+		if (fx < minX) minX = fx;
+		if (fx > maxX) maxX = fx;
+		if (fy < minY) minY = fy;
+		if (fy > maxY) maxY = fy;
+	}
+	const midX = (minX + maxX) * .5;
+	const midY = (minY + maxY) * .5 - 22;
+	const spanX = Math.max(480, maxX - minX + 360);
+	const spanY = Math.max(320, maxY - minY + 260);
 	const zoomX = viewportW / spanX;
 	const zoomY = viewportH / spanY;
 	const baseScale = Math.min(viewportW / 1180, viewportH / 680);
-	const zoom = Math.max(baseScale * .72, Math.min(baseScale * 1.18, Math.min(zoomX, zoomY)));
+	const minZoom = targets.length > 2 ? baseScale * .58 : baseScale * .72;
+	const zoom = Math.max(minZoom, Math.min(baseScale * 1.18, Math.min(zoomX, zoomY)));
 	return {
 		x: midX * .55,
 		y: midY * .55,
@@ -18024,6 +18639,45 @@ function computeDynamicCamera(f1, f2, stage, viewportW, viewportH) {
 	};
 }
 // src/game/renderer.ts
+var SLOT_COLORS = [
+	{
+		main: "#EF4444",
+		light: "#FCA5A5",
+		tint: "rgba(239, 68, 68, 0.28)"
+	},
+	{
+		main: "#3B82F6",
+		light: "#93C5FD",
+		tint: "rgba(59, 130, 246, 0.28)"
+	},
+	{
+		main: "#10B981",
+		light: "#6EE7B7",
+		tint: "rgba(16, 185, 129, 0.28)"
+	},
+	{
+		main: "#F59E0B",
+		light: "#FDE68A",
+		tint: "rgba(245, 158, 11, 0.28)"
+	},
+	{
+		main: "#EC4899",
+		light: "#F9A8D4",
+		tint: "rgba(236, 72, 153, 0.28)"
+	},
+	{
+		main: "#8B5CF6",
+		light: "#C4B5FD",
+		tint: "rgba(139, 92, 246, 0.28)"
+	}
+];
+function getSlotColor(slot) {
+	return SLOT_COLORS[slot % SLOT_COLORS.length] ?? SLOT_COLORS[0];
+}
+function getSlotLabel(f) {
+	if (f.isCpu) return f.slot > 1 ? `CPU${f.slot}` : "CPU";
+	return `P${f.slot + 1}`;
+}
 var cachedBgCanvas = null;
 var cachedBgKey = "";
 function getStaticBackdrop(width, height, stage) {
@@ -18059,7 +18713,8 @@ function renderArena(ctx, width, height, state) {
 	ctx.translate(width * .5 + state.shakeX, height * .52 + state.shakeY);
 	ctx.scale(state.camZoom, state.camZoom);
 	ctx.translate(-state.camX, -state.camY);
-	if (activeHazard && activeHazard.phase !== "idle") drawStageHazard(ctx, activeHazard, worldTime);
+	if (activeHazard && activeHazard.phase !== "idle") drawStageHazard(ctx, activeHazard, worldTime, Boolean(state.chaosMode));
+	if (state.meteors && state.meteors.length > 0) drawChaosMeteors(ctx, state.meteors, worldTime);
 	drawStagePlatforms(ctx, stage, platforms, worldTime);
 	for (const beam of blastBeams) drawBlastBeamSpectacle(ctx, beam);
 	for (const fighter of fighters) {
@@ -18136,40 +18791,45 @@ function drawBlastBeamSpectacle(ctx, beam) {
 	ctx.fill();
 	ctx.restore();
 }
-function drawStageHazard(ctx, hazard, worldTime) {
+function drawStageHazard(ctx, hazard, worldTime, chaosMode) {
 	const { spec, phase, phaseProgress, x } = hazard;
-	const halfW = spec.width * .5;
+	const effWidth = chaosMode ? spec.width * 1.28 : spec.width;
+	const halfW = effWidth * .5;
 	const height = spec.yBottom - spec.yTop;
+	const xs = [x, ...hazard.extraX ?? []];
 	ctx.save();
 	if (spec.kind === "solar_pillar") {
-		if (phase === "telegraph") {
+		for (const hx of xs) if (phase === "telegraph") {
 			const pulse = .55 + Math.sin(worldTime * 22) * .3;
-			ctx.fillStyle = `rgba(251, 146, 60, ${.1 + phaseProgress * .22})`;
-			ctx.fillRect(x - halfW, spec.yTop, spec.width, height);
+			const beamAlpha = .12 + phaseProgress * .24;
+			ctx.fillStyle = chaosMode ? `rgba(239, 68, 68, ${beamAlpha + .06})` : `rgba(251, 146, 60, ${beamAlpha})`;
+			ctx.fillRect(hx - halfW, spec.yTop, effWidth, height);
 			ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
-			ctx.fillRect(x - halfW, spec.yBottom - 6, spec.width, 8);
+			ctx.fillRect(hx - halfW, spec.yBottom - 6, effWidth, 8);
 			ctx.fillStyle = "#FEF08A";
-			ctx.fillRect(x - halfW * phaseProgress, spec.yBottom - 4, spec.width * phaseProgress, 4);
+			ctx.fillRect(hx - halfW * phaseProgress, spec.yBottom - 4, effWidth * phaseProgress, 4);
 		} else if (phase === "active") {
-			ctx.globalAlpha = Math.max(.2, 1 - phaseProgress * .65);
-			ctx.fillStyle = "#FB923C";
-			ctx.fillRect(x - halfW, spec.yTop, spec.width, height);
+			ctx.globalAlpha = Math.max(.24, 1 - phaseProgress * .65);
+			ctx.fillStyle = chaosMode ? "#EF4444" : "#FB923C";
+			ctx.fillRect(hx - halfW, spec.yTop, effWidth, height);
 			ctx.fillStyle = "#FEF08A";
-			ctx.fillRect(x - halfW * .52, spec.yTop, spec.width * .52 * 2, height);
+			ctx.fillRect(hx - halfW * .56, spec.yTop, effWidth * .56, height);
 			ctx.fillStyle = "#FFFFFF";
-			ctx.fillRect(x - halfW * .2, spec.yTop, spec.width * .4, height);
+			ctx.fillRect(hx - halfW * .22, spec.yTop, effWidth * .44, height);
 		}
 	} else if (spec.kind === "storm_updraft") {
 		const isTel = phase === "telegraph";
-		ctx.fillStyle = isTel ? `rgba(103, 232, 249, ${.06 + phaseProgress * .1})` : "rgba(103, 232, 249, 0.14)";
-		ctx.fillRect(x - halfW, spec.yTop, spec.width, height);
-		const streamCount = 4;
-		ctx.strokeStyle = isTel ? "rgba(103, 232, 249, 0.45)" : "rgba(186, 230, 253, 0.72)";
+		const strikeTel = hazard.stormStrikePhase === "telegraph";
+		const strikeActive = hazard.stormStrikePhase === "active";
+		ctx.fillStyle = strikeActive ? "rgba(250, 204, 21, 0.24)" : strikeTel ? `rgba(244, 63, 94, ${.14 + Math.sin(worldTime * 28) * .08})` : isTel ? `rgba(103, 232, 249, ${.06 + phaseProgress * .1})` : "rgba(103, 232, 249, 0.15)";
+		ctx.fillRect(x - halfW, spec.yTop, effWidth, height);
+		const streamCount = chaosMode ? 6 : 4;
+		ctx.strokeStyle = strikeActive ? "#FEF08A" : strikeTel ? "rgba(251, 113, 133, 0.85)" : isTel ? "rgba(103, 232, 249, 0.45)" : "rgba(186, 230, 253, 0.72)";
 		ctx.lineWidth = isTel ? 2 : 3;
 		ctx.lineCap = "round";
 		for (let i = 0; i < streamCount; i++) {
-			const sx = x - halfW * .65 + i / 3 * spec.width * .65;
-			const offset = (worldTime * (isTel ? 140 : 340) + i * 95) % height;
+			const sx = x - halfW * .68 + i / (streamCount - 1) * effWidth * .68;
+			const offset = (worldTime * (isTel ? 140 : chaosMode ? 420 : 340) + i * 95) % height;
 			const sy = spec.yBottom - offset;
 			const len = isTel ? 28 : 48;
 			ctx.beginPath();
@@ -18177,7 +18837,23 @@ function drawStageHazard(ctx, hazard, worldTime) {
 			ctx.lineTo(sx, Math.max(spec.yTop, sy - len));
 			ctx.stroke();
 		}
-		if (!isTel) {
+		if (strikeActive) {
+			ctx.strokeStyle = "#FACC15";
+			ctx.lineWidth = 7;
+			ctx.beginPath();
+			let ly = spec.yTop;
+			ctx.moveTo(x, ly);
+			const segments = 7;
+			for (let s = 1; s <= segments; s++) {
+				ly = spec.yTop + height * s / segments;
+				const jitter = Math.sin(worldTime * 45 + s * 2.1) * (halfW * .48);
+				ctx.lineTo(x + jitter, ly);
+			}
+			ctx.stroke();
+			ctx.strokeStyle = "#FFFFFF";
+			ctx.lineWidth = 3;
+			ctx.stroke();
+		} else if (!isTel) {
 			const chevY = spec.yBottom - 40 - worldTime * 200 % (height - 80);
 			ctx.beginPath();
 			ctx.moveTo(x - 18, chevY + 12);
@@ -18187,6 +18863,58 @@ function drawStageHazard(ctx, hazard, worldTime) {
 		}
 	}
 	ctx.restore();
+}
+function drawChaosMeteors(ctx, meteors, worldTime) {
+	for (const m of meteors) {
+		ctx.save();
+		if (m.phase === "telegraph") {
+			ctx.strokeStyle = `rgba(239, 68, 68, ${.45 + Math.sin(worldTime * 24) * .35})`;
+			ctx.lineWidth = 2.5;
+			ctx.setLineDash([8, 6]);
+			ctx.beginPath();
+			ctx.moveTo(m.x, -360);
+			ctx.lineTo(m.x, m.targetY);
+			ctx.stroke();
+			ctx.setLineDash([]);
+			ctx.fillStyle = `rgba(249, 115, 22, ${.18 + m.phaseProgress * .28})`;
+			ctx.beginPath();
+			ctx.ellipse(m.x, m.targetY, m.radius * (.4 + .6 * m.phaseProgress), 10, 0, 0, Math.PI * 2);
+			ctx.fill();
+		} else if (m.phase === "falling") {
+			ctx.fillStyle = "rgba(251, 146, 60, 0.5)";
+			ctx.beginPath();
+			ctx.moveTo(m.x - 24, m.y);
+			ctx.lineTo(m.x, m.y - 120);
+			ctx.lineTo(m.x + 24, m.y);
+			ctx.closePath();
+			ctx.fill();
+			ctx.fillStyle = "#EA580C";
+			ctx.strokeStyle = "#FEF08A";
+			ctx.lineWidth = 3;
+			ctx.beginPath();
+			ctx.arc(m.x, m.y, 24, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.stroke();
+			ctx.fillStyle = "#FFFFFF";
+			ctx.beginPath();
+			ctx.arc(m.x, m.y + 4, 11, 0, Math.PI * 2);
+			ctx.fill();
+		} else {
+			const alpha = Math.max(0, 1 - m.phaseProgress);
+			const r = m.radius * (.65 + m.phaseProgress * .8);
+			ctx.globalAlpha = alpha;
+			ctx.fillStyle = "rgba(251, 146, 60, 0.55)";
+			ctx.beginPath();
+			ctx.arc(m.x, m.targetY - 10, r, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.strokeStyle = "#FEF08A";
+			ctx.lineWidth = 4;
+			ctx.beginPath();
+			ctx.arc(m.x, m.targetY - 10, r * .85, 0, Math.PI * 2);
+			ctx.stroke();
+		}
+		ctx.restore();
+	}
 }
 function drawStagePlatforms(ctx, stage, platforms, worldTime) {
 	for (const plat of platforms) {
@@ -18274,8 +19002,9 @@ function drawFighter(ctx, f, time, isTitleTour) {
 		ctx.fill();
 	}
 	if (f.ledgeGrab) {
+		const sc = getSlotColor(f.slot);
 		ctx.save();
-		ctx.strokeStyle = f.slot === 0 ? "#FCA5A5" : "#93C5FD";
+		ctx.strokeStyle = sc.light;
 		ctx.fillStyle = f.spec.accentColor;
 		ctx.lineWidth = 2.5;
 		ctx.beginPath();
@@ -18311,8 +19040,9 @@ function drawFighter(ctx, f, time, isTitleTour) {
 	if (f.shielding && f.shieldHealth > 0) {
 		const ratio = Math.max(.25, f.shieldHealth / 100);
 		const shieldR = Math.max(f.spec.width, f.spec.height) * .68 * ratio;
-		ctx.fillStyle = f.slot === 0 ? "rgba(239, 68, 68, 0.28)" : "rgba(59, 130, 246, 0.28)";
-		ctx.strokeStyle = f.slot === 0 ? "#FCA5A5" : "#93C5FD";
+		const sc = getSlotColor(f.slot);
+		ctx.fillStyle = sc.tint;
+		ctx.strokeStyle = sc.light;
 		ctx.lineWidth = 2.5;
 		ctx.beginPath();
 		ctx.arc(0, -f.spec.height * .5, shieldR, 0, Math.PI * 2);
@@ -18343,8 +19073,8 @@ function drawFighter(ctx, f, time, isTitleTour) {
 	if (!isTitleTour) {
 		ctx.save();
 		const tagY = f.y - f.spec.height - 22;
-		const label = f.slot === 0 ? "P1" : f.isCpu ? "CPU" : "P2";
-		ctx.fillStyle = f.slot === 0 ? "#EF4444" : "#3B82F6";
+		const label = getSlotLabel(f);
+		ctx.fillStyle = getSlotColor(f.slot).main;
 		ctx.beginPath();
 		ctx.moveTo(f.x - 6, tagY + 4);
 		ctx.lineTo(f.x + 6, tagY + 4);
@@ -19265,9 +19995,10 @@ function drawOffstageIndicator(ctx, width, height, fighter, state) {
 	const ang = Math.atan2(sy - by, sx - bx);
 	ctx.save();
 	ctx.translate(bx, by);
+	const sc = getSlotColor(fighter.slot);
 	ctx.save();
 	ctx.rotate(ang);
-	ctx.fillStyle = fighter.slot === 0 ? "#EF4444" : "#3B82F6";
+	ctx.fillStyle = sc.main;
 	ctx.beginPath();
 	ctx.moveTo(30, 0);
 	ctx.lineTo(18, -8);
@@ -19276,7 +20007,7 @@ function drawOffstageIndicator(ctx, width, height, fighter, state) {
 	ctx.fill();
 	ctx.restore();
 	ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-	ctx.strokeStyle = fighter.slot === 0 ? "#EF4444" : "#3B82F6";
+	ctx.strokeStyle = sc.main;
 	ctx.lineWidth = 3;
 	ctx.beginPath();
 	ctx.arc(0, 0, 21, 0, Math.PI * 2);
@@ -19286,7 +20017,7 @@ function drawOffstageIndicator(ctx, width, height, fighter, state) {
 	ctx.textAlign = "center";
 	ctx.textBaseline = "middle";
 	ctx.fillStyle = "#F8FAFC";
-	ctx.fillText(fighter.slot === 0 ? "P1" : fighter.isCpu ? "CPU" : "P2", 0, 1);
+	ctx.fillText(getSlotLabel(fighter), 0, 1);
 	ctx.restore();
 }
 // src/game/engine.ts
@@ -19307,9 +20038,10 @@ var GameEngine = class {
 		this.audio = new SoundSynth();
 		this.particles = new ParticlePool();
 		this.screenState = "title";
+		this.fighters = [];
 		this.projectiles = [];
 		this.blastBeams = [];
-		this.cpuBrain = createCpuBrain();
+		this.cpuBrains = /* @__PURE__ */ new Map();
 		this.keysHeld = /* @__PURE__ */ new Set();
 		this.keysJustPressed = /* @__PURE__ */ new Set();
 		this.hotkeys = createDefaultHotkeys();
@@ -19333,7 +20065,7 @@ var GameEngine = class {
 		this.winnerSlot = null;
 		this.nextProjId = 1;
 		this.lastHudKey = "";
-		this.remoteInputTracker = new NetInputTracker();
+		this.remoteInputTrackers = /* @__PURE__ */ new Map();
 		this.pendingNetEvents = [];
 		this.nextNetEventSeq = 1;
 		this.netStateSeq = 0;
@@ -19406,7 +20138,7 @@ var GameEngine = class {
 		this.callbacks = callbacks;
 		this.config = { ...initialConfig };
 		this.stage = STAGES[this.config.stage];
-		this.stageRuntime = createStageRuntime(this.stage);
+		this.stageRuntime = createStageRuntime(this.stage, Boolean(this.config.chaosMode));
 		this.canvas = document.createElement("canvas");
 		this.canvas.className = "block w-full h-full outline-none";
 		this.canvas.tabIndex = 0;
@@ -19415,15 +20147,23 @@ var GameEngine = class {
 		const ctx = this.canvas.getContext("2d");
 		if (!ctx) throw new Error("Could not initialize 2D context");
 		this.ctx = ctx;
-		this.fighters = this.spawnPair();
+		this.fighters = this.spawnRoster();
 		this.setupResize(container);
 		this.bindEvents();
 		this.emitHudSnapshot();
 		this.lastTime = performance.now();
 		this.loop(this.lastTime);
 	}
-	spawnPair() {
-		return [createFighterRuntime(0, FIGHTERS[this.config.p1Fighter], false, this.stage, this.config.stocks), createFighterRuntime(1, FIGHTERS[this.config.p2Fighter], this.config.mode === "cpu", this.stage, this.config.stocks)];
+	spawnRoster() {
+		const ids = this.config.fighters && this.config.fighters.length >= 2 ? this.config.fighters : [this.config.p1Fighter, this.config.p2Fighter];
+		this.cpuBrains.clear();
+		this.remoteInputTrackers.clear();
+		return ids.map((fid, slot) => {
+			const isCpu = this.config.cpuSlots ? Boolean(this.config.cpuSlots[slot]) : this.config.mode === "cpu" && slot === 1;
+			if (isCpu) this.cpuBrains.set(slot, createCpuBrain());
+			this.remoteInputTrackers.set(slot, new NetInputTracker());
+			return createFighterRuntime(slot, FIGHTERS[fid], isCpu, this.stage, this.config.stocks);
+		});
 	}
 	setupResize(container) {
 		const updateSize = () => {
@@ -19515,9 +20255,9 @@ var GameEngine = class {
 	updatePreviewConfig(config) {
 		this.config = { ...config };
 		this.stage = STAGES[this.config.stage];
-		this.stageRuntime = createStageRuntime(this.stage);
+		this.stageRuntime = createStageRuntime(this.stage, Boolean(this.config.chaosMode));
 		if (this.screenState === "title") {
-			this.fighters = this.spawnPair();
+			this.fighters = this.spawnRoster();
 			this.projectiles = [];
 			this.particles.clear();
 			this.emitHudSnapshot();
@@ -19526,12 +20266,11 @@ var GameEngine = class {
 	startNewMatch(config, skipCountdown = false) {
 		this.config = { ...config };
 		this.stage = STAGES[this.config.stage];
-		this.stageRuntime = createStageRuntime(this.stage);
-		this.fighters = this.spawnPair();
+		this.stageRuntime = createStageRuntime(this.stage, Boolean(this.config.chaosMode));
+		this.fighters = this.spawnRoster();
 		this.projectiles = [];
 		this.blastBeams = [];
 		this.particles.clear();
-		this.cpuBrain = createCpuBrain();
 		this.matchElapsed = 0;
 		this.countdownTimer = skipCountdown ? 0 : 1.5;
 		this.lastCountdownInt = skipCountdown ? 0 : 4;
@@ -19541,7 +20280,6 @@ var GameEngine = class {
 		this.koBannerText = null;
 		this.matchEndDelayTimer = -1;
 		this.winnerSlot = null;
-		this.remoteInputTracker.reset();
 		this.pendingNetEvents = [];
 		this.nextNetEventSeq = 1;
 		this.netStateSeq = 0;
@@ -19565,8 +20303,33 @@ var GameEngine = class {
 			this.scheduleNextFrame(0);
 		} else if (this.isPausedFreeze()) this.renderFrame();
 	}
-	pushRemoteInput(payload) {
-		this.remoteInputTracker.pushRemote(payload);
+	pushRemoteInput(payload, slot = 1) {
+		let tracker = this.remoteInputTrackers.get(slot);
+		if (!tracker) {
+			tracker = new NetInputTracker();
+			this.remoteInputTrackers.set(slot, tracker);
+		}
+		tracker.pushRemote(payload);
+	}
+	eliminateRemoteSlot(slot) {
+		if (this.config.mode !== "online" || this.config.onlineRole !== "host") return;
+		const victim = this.fighters[slot];
+		if (!victim || victim.stocks <= 0) return;
+		victim.stocks = 0;
+		victim.respawnTimer = 0;
+		victim.damage = 0;
+		const alive = this.fighters.filter((f) => f.stocks > 0);
+		if (alive.length <= 1 && this.winnerSlot === null) {
+			this.winnerSlot = alive[0]?.slot ?? 0;
+			this.koBannerText = "GAME!";
+			this.koBannerTimer = 1.45;
+			this.matchEndDelayTimer = .85;
+		} else {
+			this.koBannerText = `P${slot + 1} LEFT`;
+			this.koBannerTimer = 1.05;
+		}
+		this.emitHudSnapshot();
+		this.broadcastHostState(true);
 	}
 	applyRemoteState(payload) {
 		if (this.config.mode !== "online" || this.config.onlineRole !== "guest") return;
@@ -19586,10 +20349,13 @@ var GameEngine = class {
 		else if (!payload.banner && this.koBannerTimer <= 0) this.koBannerText = null;
 		if (payload.banner) this.koBannerText = payload.banner;
 		this.winnerSlot = payload.win;
-		applyFighterState(this.fighters[0], payload.f[0]);
-		applyFighterState(this.fighters[1], payload.f[1]);
+		if (this.fighters.length !== payload.f.length) this.fighters = payload.f.map((nf, idx) => createFighterRuntime(idx, FIGHTERS[nf.id], false, this.stage, this.config.stocks));
+		for (let i = 0; i < payload.f.length; i++) applyFighterState(this.fighters[i], payload.f[i]);
 		this.projectiles = deserializeProjectiles(payload.p);
-		stepStageRuntime(this.stageRuntime, this.matchElapsed, { hazardsEnabled: this.countdownTimer <= 0 });
+		stepStageRuntime(this.stageRuntime, this.matchElapsed, {
+			hazardsEnabled: this.countdownTimer <= 0,
+			chaos: Boolean(this.config.chaosMode)
+		});
 		for (const ev of payload.ev) {
 			if (ev.seq <= this.lastRemoteEventSeq) continue;
 			this.lastRemoteEventSeq = ev.seq;
@@ -19650,8 +20416,8 @@ var GameEngine = class {
 				if (ev.flag) this.trauma = Math.min(1, this.trauma + .55);
 				break;
 			case "ko": {
-				const victimSlot = ev.dir === 1 ? 1 : 0;
-				const spec = this.fighters[victimSlot].spec;
+				const victimSlot = Math.max(0, Math.min(this.fighters.length - 1, ev.dir ?? 0));
+				const spec = this.fighters[victimSlot]?.spec ?? FIGHTERS.blaze;
 				this.triggerKoSpectacle(ev.x, ev.y, ev.angle ?? 0, ev.color ?? spec.primaryColor, spec.accentColor, Boolean(ev.flag));
 				break;
 			}
@@ -19704,7 +20470,11 @@ var GameEngine = class {
 		else this.rafId = requestAnimationFrame(this.loop);
 	}
 	stepTitlePreview(dt) {
-		stepStageRuntime(this.stageRuntime, this.worldTime, { hazardsEnabled: false });
+		const chaos = Boolean(this.config.chaosMode);
+		stepStageRuntime(this.stageRuntime, this.worldTime, {
+			hazardsEnabled: false,
+			chaos
+		});
 		this.camX = Math.sin(this.worldTime * .35) * 70;
 		this.camY = -12 + Math.cos(this.worldTime * .25) * 14;
 		const baseScale = Math.min(this.viewportW / 1180, this.viewportH / 680);
@@ -19746,12 +20516,17 @@ var GameEngine = class {
 			this.guestInputAccum = 0;
 			this.callbacks.onSendNetMessage?.({
 				type: "input",
+				slot: this.config.localPlayerSlot ?? 1,
 				payload
 			});
 		}
+		const chaos = Boolean(this.config.chaosMode);
 		if (this.countdownTimer <= 0) {
 			this.matchElapsed += dt;
-			stepStageRuntime(this.stageRuntime, this.matchElapsed, { hazardsEnabled: true });
+			stepStageRuntime(this.stageRuntime, this.matchElapsed, {
+				hazardsEnabled: true,
+				chaos
+			});
 			for (const f of this.fighters) {
 				if (f.stocks <= 0 || f.respawnTimer > 0 || f.ledgeGrab) continue;
 				f.x += f.vx * dt * .55;
@@ -19761,7 +20536,10 @@ var GameEngine = class {
 				p.x += p.vx * dt;
 				p.y += p.vy * dt;
 			}
-		} else stepStageRuntime(this.stageRuntime, this.matchElapsed, { hazardsEnabled: false });
+		} else stepStageRuntime(this.stageRuntime, this.matchElapsed, {
+			hazardsEnabled: false,
+			chaos
+		});
 		this.updateCamera(dt);
 		this.emitHudSnapshot();
 	}
@@ -19779,11 +20557,25 @@ var GameEngine = class {
 				cd: Math.round(this.countdownTimer * 1e3) / 1e3,
 				banner: this.koBannerText,
 				win: this.winnerSlot,
-				f: [serializeFighterState(this.fighters[0]), serializeFighterState(this.fighters[1])],
+				f: this.fighters.map((f) => serializeFighterState(f)),
 				p: serializeProjectiles(this.projectiles),
 				ev
 			}
 		});
+	}
+	findNearestAliveOpponent(source) {
+		let best = null;
+		let bestDist = 1e400;
+		for (const candidate of this.fighters) {
+			if (candidate.slot === source.slot || candidate.stocks <= 0) continue;
+			const dist = Math.hypot(candidate.x - source.x, candidate.y - source.y);
+			if (dist < bestDist) {
+				bestDist = dist;
+				best = candidate;
+			}
+		}
+		if (best) return best;
+		return this.fighters.find((f) => f.slot !== source.slot) ?? source;
 	}
 	stepPlaying(dt) {
 		if (this.config.mode === "online" && this.config.onlineRole === "guest") {
@@ -19833,7 +20625,11 @@ var GameEngine = class {
 			return;
 		}
 		this.matchElapsed += dt;
-		const stageEvents = stepStageRuntime(this.stageRuntime, this.matchElapsed, { hazardsEnabled: true });
+		const chaos = Boolean(this.config.chaosMode);
+		const stageEvents = stepStageRuntime(this.stageRuntime, this.matchElapsed, {
+			hazardsEnabled: true,
+			chaos
+		});
 		if (stageEvents.telegraphStarted) {
 			this.audio.playHazardTelegraph();
 			this.queueNetEvent("hazardTelegraph", 0, 0);
@@ -19843,14 +20639,42 @@ var GameEngine = class {
 			const isWind = haz.spec.kind === "storm_updraft";
 			const eruptY = isWind ? 80 : haz.spec.yBottom - 16;
 			this.audio.playHazardErupt(isWind);
-			this.particles.spawnBurst(haz.x, eruptY, 14, 360, isWind ? "#67E8F9" : "#FEF08A", isWind ? "spark" : "star");
-			if (!isWind) this.trauma = Math.min(1, this.trauma + .28);
+			this.particles.spawnBurst(haz.x, eruptY, chaos ? 20 : 14, chaos ? 420 : 360, isWind ? "#67E8F9" : "#FEF08A", isWind ? "spark" : "star");
+			if (!isWind) this.trauma = Math.min(1, this.trauma + (chaos ? .42 : .28));
 			this.queueNetEvent("hazardErupt", haz.x, eruptY, { flag: isWind });
+		}
+		if (stageEvents.stormStrike) {
+			this.audio.playHazardErupt(false);
+			this.trauma = Math.min(1, this.trauma + .38);
+			this.particles.spawnBurst(stageEvents.stormStrike.x, 40, 18, 420, "#FACC15", "star");
+			this.queueNetEvent("hazardErupt", stageEvents.stormStrike.x, 40, { flag: false });
+		}
+		if (stageEvents.meteorImpact) {
+			const { x: mx, y: my } = stageEvents.meteorImpact;
+			this.audio.playHazardErupt(false);
+			this.trauma = Math.min(1, this.trauma + .45);
+			this.particles.spawnBurst(mx, my - 10, 20, 440, "#FB923C", "star");
+			this.particles.spawnRing(mx, my - 10, "#FEF08A", 24, 300);
+			this.queueNetEvent("hazardErupt", mx, my - 10, { flag: false });
 		}
 		for (const collapsed of stageEvents.collapsedPlatforms) this.particles.spawnDust(collapsed.baseX + collapsed.baseWidth * .5, collapsed.baseY, 0, 8);
 		for (const reformed of stageEvents.reformedPlatforms) this.particles.spawnRing(reformed.baseX + reformed.baseWidth * .5, reformed.baseY + reformed.height * .5, "#94A3B8", 12, 140);
-		const inputs = [this.readPlayerInput(0), this.config.mode === "cpu" ? computeCpuInput(this.fighters[1], this.fighters[0], this.stage, this.config.difficulty, this.cpuBrain, dt, this.stageRuntime.platforms, this.stageRuntime.hazard) : this.config.mode === "online" ? this.remoteInputTracker.consumeFrameInput() : this.readPlayerInput(1)];
-		for (let i = 0; i < 2; i++) {
+		const inputs = this.fighters.map((f) => {
+			if (f.isCpu) {
+				let brain = this.cpuBrains.get(f.slot);
+				if (!brain) {
+					brain = createCpuBrain();
+					this.cpuBrains.set(f.slot, brain);
+				}
+				return computeCpuInput(f, this.findNearestAliveOpponent(f), this.stage, this.config.difficulty, brain, dt, this.stageRuntime.platforms, this.stageRuntime.hazard);
+			}
+			if (this.config.mode === "online") {
+				if (f.slot === 0) return this.readPlayerInput(0);
+				return this.remoteInputTrackers.get(f.slot)?.consumeFrameInput() ?? { ...EMPTY_INPUT };
+			}
+			return this.readPlayerInput(f.slot === 0 ? 0 : 1);
+		});
+		for (let i = 0; i < this.fighters.length; i++) {
 			const f = this.fighters[i];
 			if (f.stocks <= 0) continue;
 			const ev = stepFighterPhysics(f, inputs[i], this.stage, dt, this.stageRuntime.platforms);
@@ -19958,16 +20782,14 @@ var GameEngine = class {
 			}
 			if (f.attack && isAttackActive(f.attack)) {
 				const spec = f.attack.spec;
-				if (spec.pullsTarget) {
-					const opp = this.fighters[f.slot === 0 ? 1 : 0];
-					if (opp.stocks > 0 && opp.respawnTimer <= 0 && !opp.shielding && opp.invulnTimer <= 0) {
-						const dxPull = f.x - opp.x;
-						const dyPull = f.y - 42 - (opp.y - opp.spec.height * .5);
-						const distPull = Math.hypot(dxPull, dyPull);
-						if (distPull > 16 && distPull < 150) {
-							opp.x += dxPull / distPull * 145 * dt;
-							opp.y += dyPull / distPull * 85 * dt;
-						}
+				if (spec.pullsTarget) for (const opp of this.fighters) {
+					if (opp.slot === f.slot || opp.stocks <= 0 || opp.respawnTimer > 0 || opp.shielding || opp.invulnTimer > 0) continue;
+					const dxPull = f.x - opp.x;
+					const dyPull = f.y - 42 - (opp.y - opp.spec.height * .5);
+					const distPull = Math.hypot(dxPull, dyPull);
+					if (distPull > 16 && distPull < 150) {
+						opp.x += dxPull / distPull * 145 * dt;
+						opp.y += dyPull / distPull * 85 * dt;
 					}
 				}
 				if (spec.skyBolt && !f.attack.specialTriggered) {
@@ -19990,8 +20812,10 @@ var GameEngine = class {
 				this.particles.spawn("smoke", f.x, f.y - f.spec.height * .5, (Math.random() - .5) * 35, (Math.random() - .5) * 35, 9, 12, .34, f.damage > 120 ? "#94A3B8" : "#CBD5E1", .75);
 			}
 		}
-		this.resolveMeleePair(this.fighters[0], this.fighters[1]);
-		this.resolveMeleePair(this.fighters[1], this.fighters[0]);
+		for (let a = 0; a < this.fighters.length; a++) for (let d = 0; d < this.fighters.length; d++) {
+			if (a === d) continue;
+			this.resolveMeleePair(this.fighters[a], this.fighters[d]);
+		}
 		for (const f of this.fighters) {
 			if (f.stocks <= 0) continue;
 			if (tryReflectProjectiles(f, this.projectiles) > 0) {
@@ -20009,8 +20833,17 @@ var GameEngine = class {
 				const dir = p.originDir ?? (p.vx >= 0 ? 1 : -1);
 				p.vx -= dir * 1150 * dt;
 			} else if (p.behavior === "homing" && p.life < 1.1) {
-				const homingTarget = this.fighters[p.ownerSlot === 0 ? 1 : 0];
-				if (homingTarget.stocks > 0 && homingTarget.respawnTimer <= 0) {
+				let homingTarget = null;
+				let bestHomingDist = 1e400;
+				for (const candidate of this.fighters) {
+					if (candidate.slot === p.ownerSlot || candidate.stocks <= 0 || candidate.respawnTimer > 0) continue;
+					const d = Math.hypot(candidate.x - p.x, candidate.y - candidate.spec.height * .5 - p.y);
+					if (d < bestHomingDist) {
+						bestHomingDist = d;
+						homingTarget = candidate;
+					}
+				}
+				if (homingTarget) {
 					const tx = homingTarget.x - p.x;
 					const ty = homingTarget.y - homingTarget.spec.height * .5 - p.y;
 					const desiredAngle = Math.atan2(ty, tx);
@@ -20074,20 +20907,26 @@ var GameEngine = class {
 			if (p.visual === "fireball" && Math.random() < .45) this.particles.spawn("spark", p.x, p.y, -p.vx * .15, -25, 4, -4, .18, "#FB923C", .85);
 			else if (p.visual === "shockwave" && Math.random() < .6) this.particles.spawn("dust", p.x, p.y + 8, -p.vx * .12, -30, 5, 4, .2, "#D97706", .8);
 			const owner = this.fighters[p.ownerSlot];
-			if (p.behavior === "boomerang" && p.life > .48 && owner.stocks > 0 && Math.hypot(owner.x - p.x, owner.y - owner.spec.height * .5 - p.y) < 34) {
+			if (owner && p.behavior === "boomerang" && p.life > .48 && owner.stocks > 0 && Math.hypot(owner.x - p.x, owner.y - owner.spec.height * .5 - p.y) < 34) {
 				coolRangedHeat(owner, .1);
 				this.projectiles.splice(i, 1);
 				continue;
 			}
-			const target = this.fighters[p.ownerSlot === 0 ? 1 : 0];
-			const attacker = owner;
-			const res = target.stocks > 0 ? checkProjectileHit(p, target, attacker) : null;
-			if (res && res.connected) {
-				if (res.countered) {
-					this.particles.spawnRing(target.x, target.y - 34, "#67E8F9", 16, 240);
-					this.particles.spawnBurst(target.x, target.y - 34, 12, 260, "#E0F2FE", "star");
-					this.audio.playShieldBlock(false);
-				} else this.onHitConnected(res, p.visual === "boulder" || p.visual === "shockwave");
+			let hitTarget = false;
+			for (const target of this.fighters) {
+				if (target.slot === p.ownerSlot || target.stocks <= 0) continue;
+				const res = checkProjectileHit(p, target, owner ?? null);
+				if (res && res.connected) {
+					if (res.countered) {
+						this.particles.spawnRing(target.x, target.y - 34, "#67E8F9", 16, 240);
+						this.particles.spawnBurst(target.x, target.y - 34, 12, 260, "#E0F2FE", "star");
+						this.audio.playShieldBlock(false);
+					} else this.onHitConnected(res, p.visual === "boulder" || p.visual === "shockwave");
+					hitTarget = true;
+					break;
+				}
+			}
+			if (hitTarget) {
 				this.projectiles.splice(i, 1);
 				continue;
 			}
@@ -20154,12 +20993,16 @@ var GameEngine = class {
 	handleBlastKo(victim, side) {
 		victim.stocks = Math.max(0, victim.stocks - 1);
 		victim.deaths += 1;
-		const other = this.fighters[victim.slot === 0 ? 1 : 0];
-		if (victim.lastHitBySlot === other.slot || victim.lastHitBySlot === null) other.kos += 1;
+		if (victim.lastHitBySlot !== null && victim.lastHitBySlot !== victim.slot && this.fighters[victim.lastHitBySlot]) this.fighters[victim.lastHitBySlot].kos += 1;
+		else if (this.fighters.length === 2 && victim.lastHitBySlot === null) {
+			const other = this.fighters[victim.slot === 0 ? 1 : 0];
+			if (other) other.kos += 1;
+		}
 		const angle = side === "left" ? 0 : side === "right" ? Math.PI : side === "top" ? Math.PI * .5 : -Math.PI * .5;
 		const bx = Math.max(this.stage.blastZones.left, Math.min(this.stage.blastZones.right, victim.x));
 		const by = Math.max(this.stage.blastZones.top, Math.min(this.stage.blastZones.bottom, victim.y));
-		const isFinal = victim.stocks === 0;
+		const aliveAfter = this.fighters.filter((f) => f.stocks > 0);
+		const isFinal = victim.stocks === 0 && aliveAfter.length <= 1;
 		this.triggerKoSpectacle(bx, by, angle, victim.spec.primaryColor, victim.spec.accentColor, isFinal);
 		this.hitstopTimer = isFinal ? .16 : .11;
 		this.queueNetEvent("ko", bx, by, {
@@ -20172,11 +21015,14 @@ var GameEngine = class {
 			respawnFighter(victim, this.stage);
 			this.koBannerText = "KO!";
 			this.koBannerTimer = 1.05;
-		} else {
-			this.winnerSlot = other.slot;
+		} else if (aliveAfter.length <= 1) {
+			this.winnerSlot = aliveAfter[0]?.slot ?? (victim.lastHitBySlot !== null ? victim.lastHitBySlot : 0);
 			this.koBannerText = "GAME!";
 			this.koBannerTimer = 1.45;
 			this.matchEndDelayTimer = 1.05;
+		} else {
+			this.koBannerText = `P${victim.slot + 1} OUT!`;
+			this.koBannerTimer = 1.05;
 		}
 		this.emitHudSnapshot();
 		this.broadcastHostState(true);
@@ -20196,16 +21042,38 @@ var GameEngine = class {
 		this.audio.playBlastKo(isFinal);
 		this.trauma = isFinal ? 1 : .92;
 	}
+	formatSlotLabel(f) {
+		if (f.isCpu) return f.slot > 1 ? `CPU${f.slot}` : "CPU";
+		return `P${f.slot + 1}`;
+	}
 	finalizeMatch(winnerSlot) {
 		const f1 = this.fighters[0];
-		const f2 = this.fighters[1];
-		const winner = this.fighters[winnerSlot];
-		const loser = this.fighters[winnerSlot === 0 ? 1 : 0];
+		const f2 = this.fighters[1] ?? this.fighters[0];
+		const winner = this.fighters[winnerSlot] ?? f1;
+		const loser = this.fighters.find((f) => f.slot !== winner.slot) ?? f2;
+		const allStats = this.fighters.map((f) => ({
+			slot: f.slot,
+			label: this.formatSlotLabel(f),
+			name: f.spec.name,
+			fighterId: f.spec.id,
+			kos: f.kos,
+			stocksLeft: f.stocks,
+			damageDealt: Math.round(f.damageDealt),
+			peakDamage: Math.round(f.peakDamage),
+			isCpu: f.isCpu
+		})).sort((a, b) => {
+			if (a.slot === winnerSlot) return -1;
+			if (b.slot === winnerSlot) return 1;
+			if (b.stocksLeft !== a.stocksLeft) return b.stocksLeft - a.stocksLeft;
+			if (b.kos !== a.kos) return b.kos - a.kos;
+			return b.damageDealt - a.damageDealt;
+		});
 		const result = {
 			winnerSlot,
-			winnerName: winner.slot === 0 ? `P1 · ${winner.spec.name}` : `${winner.isCpu ? "CPU" : "P2"} · ${winner.spec.name}`,
-			loserName: loser.slot === 0 ? `P1 · ${loser.spec.name}` : `${loser.isCpu ? "CPU" : "P2"} · ${loser.spec.name}`,
+			winnerName: `${this.formatSlotLabel(winner)} · ${winner.spec.name}`,
+			loserName: `${this.formatSlotLabel(loser)} · ${loser.spec.name}`,
 			mode: this.config.mode,
+			chaosMode: Boolean(this.config.chaosMode),
 			stageName: this.stage.name,
 			durationSeconds: Math.round(this.matchElapsed),
 			p1Stats: {
@@ -20223,7 +21091,8 @@ var GameEngine = class {
 				stocksLeft: f2.stocks,
 				damageDealt: Math.round(f2.damageDealt),
 				peakDamage: Math.round(f2.peakDamage)
-			}
+			},
+			allStats
 		};
 		this.broadcastHostState(true);
 		if (this.config.mode === "online" && this.config.onlineRole === "host") this.callbacks.onSendNetMessage?.({
@@ -20234,7 +21103,7 @@ var GameEngine = class {
 		this.callbacks.onMatchEnd(result);
 	}
 	updateCamera(dt) {
-		const target = computeDynamicCamera(this.fighters[0], this.fighters[1], this.stage, this.viewportW, this.viewportH);
+		const target = computeDynamicCamera(this.fighters, this.stage, this.viewportW, this.viewportH);
 		const rate = 1 - Math.exp(-7.5 * dt);
 		this.camX += (target.x - this.camX) * rate;
 		this.camY += (target.y - this.camY) * rate;
@@ -20248,6 +21117,8 @@ var GameEngine = class {
 			stage: this.stage,
 			platforms: this.stageRuntime.platforms,
 			activeHazard: this.stageRuntime.hazard,
+			meteors: this.stageRuntime.meteors,
+			chaosMode: Boolean(this.config.chaosMode),
 			fighters: this.fighters,
 			projectiles: this.projectiles,
 			particles: this.particles,
@@ -20262,11 +21133,13 @@ var GameEngine = class {
 		});
 	}
 	toHudFighter(f) {
-		const isLocalControl = this.config.mode === "online" ? f.slot === (this.config.onlineRole === "guest" ? 1 : 0) : void 0;
+		const localSlot = this.config.localPlayerSlot ?? (this.config.onlineRole === "guest" ? 1 : 0);
+		const isLocalControl = this.config.mode === "online" ? f.slot === localSlot : void 0;
 		return {
 			slot: f.slot,
 			id: f.spec.id,
 			name: f.spec.name,
+			label: this.formatSlotLabel(f),
 			isCpu: f.isCpu,
 			isLocalControl,
 			damage: Math.round(f.damage),
@@ -20285,20 +21158,18 @@ var GameEngine = class {
 			const sec = Math.ceil(this.countdownTimer * 2);
 			countdownText = sec > 0 ? String(sec) : null;
 		}
-		const f1 = this.toHudFighter(this.fighters[0]);
-		const f2 = this.toHudFighter(this.fighters[1]);
+		const hudFighters = this.fighters.map((f) => this.toHudFighter(f));
 		const elapsedSeconds = Math.floor(this.matchElapsed);
-		const s1 = Math.round(f1.shieldRatio * 20);
-		const s2 = Math.round(f2.shieldRatio * 20);
-		const hudKey = `${f1.id}:${f1.damage}:${f1.stocks}:${s1}:${f1.isLocalControl ?? ""}|${f2.id}:${f2.damage}:${f2.stocks}:${s2}:${f2.isLocalControl ?? ""}|${elapsedSeconds}|${countdownText ?? ""}|${this.koBannerText ?? ""}|${this.winnerSlot ?? ""}`;
+		const hudKey = `${hudFighters.map((f) => `${f.id}:${f.damage}:${f.stocks}:${Math.round(f.shieldRatio * 20)}:${f.isLocalControl ?? ""}`).join("|")}|${elapsedSeconds}|${countdownText ?? ""}|${this.koBannerText ?? ""}|${this.winnerSlot ?? ""}|${Boolean(this.config.chaosMode)}`;
 		if (hudKey === this.lastHudKey) return;
 		this.lastHudKey = hudKey;
 		this.callbacks.onHudUpdate({
-			fighters: [f1, f2],
+			fighters: hudFighters,
 			elapsedSeconds,
 			countdownText,
 			winnerSlot: this.winnerSlot,
-			koBannerText: this.koBannerText
+			koBannerText: this.koBannerText,
+			chaosMode: Boolean(this.config.chaosMode)
 		});
 	}
 };
@@ -24904,14 +25775,21 @@ function relayTopics(roomCode) {
 function isRelayControl(raw) {
 	return Boolean(raw) && typeof raw === "object" && "__sbRelay" in raw;
 }
+function isRelayEnvelope(raw) {
+	return Boolean(raw) && typeof raw === "object" && "__sbFrom" in raw && "msg" in raw;
+}
 var P2PTransport = class {
 	constructor(events) {
 		this.peer = null;
-		this.conn = null;
+		this.guestConn = null;
+		this.hostGuests = /* @__PURE__ */ new Map();
+		this.connToClientId = /* @__PURE__ */ new Map();
 		this.relay = null;
 		this.activeMode = null;
 		this.role = null;
 		this.roomCode = "";
+		this.maxPlayers = 2;
+		this.localSlot = 0;
 		this.pingTimer = null;
 		this.connectTimeout = null;
 		this.relayFallbackTimer = null;
@@ -24922,9 +25800,12 @@ var P2PTransport = class {
 		this.relayErrored = false;
 		this.relayHandshakeActive = false;
 		this.relayNonce = "";
-		this.lastAckedGuestNonce = "";
 		this.lastRxAt = 0;
 		this.events = events;
+		this.localClientId = `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+	}
+	getClientId() {
+		return this.localClientId;
 	}
 	getRole() {
 		return this.role;
@@ -24932,23 +25813,35 @@ var P2PTransport = class {
 	getRoomCode() {
 		return this.roomCode;
 	}
+	getMaxPlayers() {
+		return this.maxPlayers;
+	}
+	getLocalSlot() {
+		return this.localSlot;
+	}
+	getConnectedGuestCount() {
+		if (this.role === "host") return this.hostGuests.size;
+		return this.isConnected() ? 1 : 0;
+	}
 	getTransportMode() {
 		return this.activeMode;
 	}
 	isConnected() {
-		if (this.activeMode === "webrtc") return Boolean(this.conn && this.conn.open);
+		if (this.role === "host") return this.hostGuests.size > 0;
+		if (this.activeMode === "webrtc") return Boolean(this.guestConn && this.guestConn.open);
 		if (this.activeMode === "relay") return Boolean(this.relay && this.relay.isReady());
 		return false;
 	}
-	hostRoom(preferredCode) {
+	hostRoom(preferredCode, options) {
 		this.cleanupAll();
 		this.destroyed = false;
 		this.role = "host";
+		this.localSlot = 0;
+		this.maxPlayers = Math.max(2, Math.min(6, options?.maxPlayers ?? 2));
 		this.roomCode = preferredCode ? normalizeRoomCode(preferredCode) : generateRoomCode(6);
 		this.hostReadyEmitted = false;
 		this.peerErrored = false;
 		this.relayErrored = false;
-		this.lastAckedGuestNonce = "";
 		this.events.onStatusChange("creating", void 0, null);
 		this.events.onPingUpdate(null);
 		const codeForAttempt = this.roomCode;
@@ -24988,31 +25881,85 @@ var P2PTransport = class {
 				incoming.close();
 				return;
 			}
-			if (this.activeMode === "webrtc" && this.conn && this.conn.open) {
+			if (this.hostGuests.size >= this.maxPlayers - 1) {
 				incoming.close();
 				return;
 			}
-			if (this.activeMode === "relay") {
-				incoming.close();
-				return;
-			}
-			if (this.conn && !this.conn.open) {
-				try {
-					this.conn.close();
-				} catch {}
-				this.conn = null;
-			}
-			this.attachWebRtcConnection(incoming);
+			this.attachHostWebRtcConnection(incoming);
 		});
 		peer.on("error", (err) => {
 			if (this.destroyed || this.peer !== peer) return;
 			if (err?.type === "unavailable-id" && !preferredCode && !this.hostReadyEmitted) {
-				this.hostRoom();
+				this.hostRoom(void 0, { maxPlayers: this.maxPlayers });
 				return;
 			}
 			this.peerErrored = true;
 			if (this.relayErrored && !this.hostReadyEmitted) this.events.onStatusChange("error", err?.message || "Could not reach room signaling service.", null);
 		});
+	}
+	allocateHostSlot() {
+		const used = /* @__PURE__ */ new Set([0]);
+		for (const g of this.hostGuests.values()) used.add(g.slot);
+		for (let s = 1; s < this.maxPlayers; s++) if (!used.has(s)) return s;
+		return null;
+	}
+	registerHostGuest(clientId, conn, viaRelay) {
+		const existing = this.hostGuests.get(clientId);
+		if (existing) {
+			if (conn) {
+				existing.conn = conn;
+				this.connToClientId.set(conn, clientId);
+			}
+			if (viaRelay) existing.viaRelay = true;
+			existing.lastRxAt = performance.now();
+			return existing;
+		}
+		const slot = this.allocateHostSlot();
+		if (slot === null) return null;
+		const record = {
+			clientId,
+			slot,
+			conn,
+			viaRelay,
+			lastRxAt: performance.now()
+		};
+		this.hostGuests.set(clientId, record);
+		if (conn) this.connToClientId.set(conn, clientId);
+		this.activeMode = this.computeHostAggregateMode();
+		this.events.onStatusChange("connected", void 0, this.activeMode);
+		this.startPingLoop();
+		this.events.onPeerJoined?.(clientId, slot);
+		return record;
+	}
+	removeHostGuest(clientId, reasonDetail) {
+		const record = this.hostGuests.get(clientId);
+		if (!record) return;
+		this.hostGuests.delete(clientId);
+		if (record.conn) {
+			this.connToClientId.delete(record.conn);
+			try {
+				record.conn.close();
+			} catch {}
+		}
+		this.events.onPeerLeft?.(clientId, record.slot);
+		if (this.hostGuests.size === 0) {
+			this.stopPingLoop();
+			this.activeMode = null;
+			this.events.onPingUpdate(null);
+			if (this.maxPlayers <= 2) this.events.onStatusChange("disconnected", reasonDetail, null);
+			else this.events.onStatusChange("waiting", reasonDetail, null);
+		} else this.activeMode = this.computeHostAggregateMode();
+	}
+	computeHostAggregateMode() {
+		let hasWebRtc = false;
+		let hasRelay = false;
+		for (const g of this.hostGuests.values()) {
+			if (g.conn && g.conn.open) hasWebRtc = true;
+			if (g.viaRelay) hasRelay = true;
+		}
+		if (hasRelay && !hasWebRtc) return "relay";
+		if (hasWebRtc) return "webrtc";
+		return hasRelay ? "relay" : null;
 	}
 	markHostRoomReady() {
 		if (this.hostReadyEmitted || this.destroyed) return;
@@ -25029,6 +25976,7 @@ var P2PTransport = class {
 		this.cleanupAll();
 		this.destroyed = false;
 		this.role = "guest";
+		this.localSlot = 1;
 		this.roomCode = code;
 		this.peerErrored = false;
 		this.relayErrored = false;
@@ -25077,7 +26025,7 @@ var P2PTransport = class {
 				reliable: true,
 				serialization: "json"
 			});
-			this.attachWebRtcConnection(conn);
+			this.attachGuestWebRtcConnection(conn);
 		});
 		peer.on("error", () => {
 			if (this.destroyed || this.peer !== peer) return;
@@ -25103,7 +26051,8 @@ var P2PTransport = class {
 			}
 			const ctrl = {
 				__sbRelay: "hello",
-				nonce: this.relayNonce
+				nonce: this.relayNonce,
+				clientId: this.localClientId
 			};
 			this.relay?.publishJson(ctrl);
 		};
@@ -25126,32 +26075,90 @@ var P2PTransport = class {
 		}
 		if (isRelayControl(parsed)) {
 			if (parsed.__sbRelay === "hello" && this.role === "host") {
-				if (this.activeMode === "webrtc") return;
+				const guestClientId = parsed.clientId || `relay_${parsed.nonce}`;
+				const existing = this.hostGuests.get(guestClientId);
+				if (existing) {
+					existing.viaRelay = true;
+					existing.lastRxAt = performance.now();
+					const ack = {
+						__sbRelay: "ack",
+						nonce: parsed.nonce,
+						toClientId: guestClientId,
+						assignedSlot: existing.slot
+					};
+					this.relay?.publishJson(ack);
+					return;
+				}
+				const record = this.registerHostGuest(guestClientId, null, true);
+				if (!record) {
+					const fullMsg = {
+						__sbRelay: "full",
+						nonce: parsed.nonce,
+						toClientId: guestClientId
+					};
+					this.relay?.publishJson(fullMsg);
+					return;
+				}
 				const ack = {
 					__sbRelay: "ack",
-					nonce: parsed.nonce
+					nonce: parsed.nonce,
+					toClientId: guestClientId,
+					assignedSlot: record.slot
 				};
 				this.relay?.publishJson(ack);
-				if (this.activeMode !== "relay" || this.lastAckedGuestNonce !== parsed.nonce) {
-					this.lastAckedGuestNonce = parsed.nonce;
-					this.promoteRelayConnection();
-				}
 			} else if (parsed.__sbRelay === "ack" && this.role === "guest") {
-				if (parsed.nonce === this.relayNonce && this.activeMode !== "webrtc") this.promoteRelayConnection();
+				if (parsed.nonce === this.relayNonce && (!parsed.toClientId || parsed.toClientId === this.localClientId) && this.activeMode !== "webrtc") {
+					if (typeof parsed.assignedSlot === "number") {
+						this.localSlot = parsed.assignedSlot;
+						this.events.onAssignedSlot?.(this.localSlot);
+					}
+					this.promoteGuestRelayConnection();
+				}
+			} else if (parsed.__sbRelay === "full" && this.role === "guest") {
+				if (parsed.toClientId === this.localClientId) {
+					this.events.onStatusChange("error", "Room is full.", null);
+					this.cleanupAll();
+				}
 			}
+			return;
+		}
+		if (this.role === "host") {
+			let senderClientId;
+			let msg = parsed;
+			if (isRelayEnvelope(parsed)) {
+				senderClientId = parsed.__sbFrom;
+				msg = parsed.msg;
+			}
+			if (!senderClientId && typeof msg === "object" && msg !== null && "clientId" in msg) {
+				const cid = msg.clientId;
+				if (typeof cid === "string") senderClientId = cid;
+			}
+			if (!senderClientId) {
+				for (const g of this.hostGuests.values()) if (g.viaRelay) {
+					senderClientId = g.clientId;
+					break;
+				}
+			}
+			if (!senderClientId) return;
+			let guest = this.hostGuests.get(senderClientId);
+			if (!guest && msg && typeof msg === "object" && msg.type === "join_hello") guest = this.registerHostGuest(senderClientId, null, true) ?? void 0;
+			if (!guest) return;
+			guest.lastRxAt = performance.now();
+			this.handleNetMessage(msg, senderClientId, guest.slot);
 			return;
 		}
 		if (this.activeMode !== "relay") return;
 		this.handleNetMessage(parsed);
 	}
-	promoteRelayConnection() {
+	promoteGuestRelayConnection() {
 		if (this.destroyed) return;
+		const alreadyRelay = this.activeMode === "relay";
 		this.activeMode = "relay";
 		this.lastRxAt = performance.now();
 		this.clearConnectTimers();
-		if (this.conn) {
-			const oldConn = this.conn;
-			this.conn = null;
+		if (this.guestConn) {
+			const oldConn = this.guestConn;
+			this.guestConn = null;
 			try {
 				oldConn.close();
 			} catch {}
@@ -25163,20 +26170,73 @@ var P2PTransport = class {
 				oldPeer.destroy();
 			} catch {}
 		}
-		this.events.onStatusChange("connected", void 0, "relay");
-		this.startPingLoop();
+		if (!alreadyRelay) {
+			this.events.onStatusChange("connected", void 0, "relay");
+			this.startPingLoop();
+		}
 	}
-	attachWebRtcConnection(conn) {
-		this.conn = conn;
+	attachHostWebRtcConnection(conn) {
+		let assignedClientId = null;
+		conn.on("open", () => {
+			if (this.destroyed || !this.peer) {
+				conn.close();
+				return;
+			}
+			const fallbackId = conn.peer || `rtc_${Math.random().toString(36).slice(2, 9)}`;
+			assignedClientId = fallbackId;
+			if (!this.registerHostGuest(fallbackId, conn, false)) conn.close();
+		});
+		conn.on("data", (raw) => {
+			if (this.destroyed) return;
+			const msg = raw;
+			if (msg && typeof msg === "object" && msg.type === "join_hello" && msg.clientId) {
+				const oldId = assignedClientId;
+				if (oldId && oldId !== msg.clientId) {
+					const prev = this.hostGuests.get(oldId);
+					if (prev) {
+						this.hostGuests.delete(oldId);
+						prev.clientId = msg.clientId;
+						this.hostGuests.set(msg.clientId, prev);
+						this.connToClientId.set(conn, msg.clientId);
+					}
+				}
+				assignedClientId = msg.clientId;
+			}
+			const cid = assignedClientId ?? this.connToClientId.get(conn);
+			if (!cid) return;
+			const guest = this.hostGuests.get(cid);
+			if (!guest) return;
+			guest.lastRxAt = performance.now();
+			this.handleNetMessage(raw, cid, guest.slot);
+		});
+		conn.on("close", () => {
+			if (this.destroyed) return;
+			const cid = assignedClientId ?? this.connToClientId.get(conn);
+			if (cid) {
+				const guest = this.hostGuests.get(cid);
+				if (guest && !guest.viaRelay) this.removeHostGuest(cid, "A player left the room.");
+			}
+		});
+		conn.on("error", () => {
+			if (this.destroyed) return;
+			const cid = assignedClientId ?? this.connToClientId.get(conn);
+			if (cid) {
+				const guest = this.hostGuests.get(cid);
+				if (guest && !guest.viaRelay) this.removeHostGuest(cid, "Peer connection error.");
+			}
+		});
+	}
+	attachGuestWebRtcConnection(conn) {
+		this.guestConn = conn;
 		const pc = conn.peerConnection;
 		if (pc) pc.addEventListener("iceconnectionstatechange", () => {
-			if (this.destroyed || this.conn !== conn) return;
+			if (this.destroyed || this.guestConn !== conn) return;
 			if (pc.iceConnectionState === "failed") {
-				if (this.activeMode === null && this.role === "guest") this.activateRelayFallback();
+				if (this.activeMode === null) this.activateRelayFallback();
 			}
 		});
 		conn.on("open", () => {
-			if (this.destroyed || this.conn !== conn || this.activeMode === "relay") return;
+			if (this.destroyed || this.guestConn !== conn || this.activeMode === "relay") return;
 			this.activeMode = "webrtc";
 			this.lastRxAt = performance.now();
 			this.clearConnectTimers();
@@ -25188,25 +26248,25 @@ var P2PTransport = class {
 			this.startPingLoop();
 		});
 		conn.on("data", (raw) => {
-			if (this.destroyed || this.conn !== conn || this.activeMode !== "webrtc") return;
+			if (this.destroyed || this.guestConn !== conn || this.activeMode !== "webrtc") return;
 			this.handleNetMessage(raw);
 		});
 		conn.on("close", () => {
-			if (this.destroyed || this.conn !== conn) return;
-			this.conn = null;
+			if (this.destroyed || this.guestConn !== conn) return;
+			this.guestConn = null;
 			if (this.activeMode !== "webrtc") {
-				if (this.role === "guest") this.activateRelayFallback();
+				this.activateRelayFallback();
 				return;
 			}
 			this.stopPingLoop();
 			this.activeMode = null;
 			this.events.onPingUpdate(null);
-			this.events.onStatusChange("disconnected", this.role === "host" ? "Opponent left the room." : "Disconnected from host.", null);
+			this.events.onStatusChange("disconnected", "Disconnected from host.", null);
 		});
 		conn.on("error", () => {
-			if (this.destroyed || this.conn !== conn) return;
+			if (this.destroyed || this.guestConn !== conn) return;
 			if (this.activeMode !== "webrtc") {
-				if (this.role === "guest") this.activateRelayFallback();
+				this.activateRelayFallback();
 				return;
 			}
 			this.stopPingLoop();
@@ -25215,15 +26275,18 @@ var P2PTransport = class {
 			this.events.onStatusChange("error", "Peer connection error.", null);
 		});
 	}
-	handleNetMessage(raw) {
+	handleNetMessage(raw, senderClientId, senderSlot) {
 		const msg = raw;
 		if (!msg || typeof msg !== "object" || !("type" in msg)) return;
 		this.lastRxAt = performance.now();
 		if (msg.type === "ping") {
-			this.send({
+			const pong = {
 				type: "pong",
-				ts: msg.ts
-			});
+				ts: msg.ts,
+				clientId: this.localClientId
+			};
+			if (this.role === "host" && senderClientId) this.sendToGuest(senderClientId, pong);
+			else this.send(pong);
 			return;
 		}
 		if (msg.type === "pong") {
@@ -25231,28 +26294,46 @@ var P2PTransport = class {
 			this.events.onPingUpdate(rtt);
 			return;
 		}
-		this.events.onMessage(msg);
+		if (msg.type === "welcome" && this.role === "guest") {
+			if (msg.targetClientId !== this.localClientId) return;
+			this.localSlot = msg.slot;
+			this.events.onAssignedSlot?.(this.localSlot);
+		}
+		this.events.onMessage(msg, senderClientId, senderSlot);
 	}
 	startPingLoop() {
 		this.stopPingLoop();
 		this.lastRxAt = performance.now();
 		this.send({
 			type: "ping",
-			ts: performance.now()
+			ts: performance.now(),
+			clientId: this.localClientId
 		});
 		this.pingTimer = window.setInterval(() => {
 			if (!this.isConnected()) return;
-			if (performance.now() - this.lastRxAt > HEARTBEAT_TIMEOUT_MS) {
-				this.stopPingLoop();
-				this.activeMode = null;
-				this.events.onPingUpdate(null);
-				this.events.onStatusChange("disconnected", this.role === "host" ? "Opponent timed out." : "Lost connection to host.", null);
-				return;
+			const now = performance.now();
+			if (this.role === "host") {
+				const timedOut = [];
+				for (const [cid, guest] of this.hostGuests.entries()) if (now - guest.lastRxAt > HEARTBEAT_TIMEOUT_MS) timedOut.push(cid);
+				for (const cid of timedOut) this.removeHostGuest(cid, "Player timed out.");
+				if (this.hostGuests.size > 0) this.send({
+					type: "ping",
+					ts: now
+				});
+			} else {
+				if (now - this.lastRxAt > HEARTBEAT_TIMEOUT_MS) {
+					this.stopPingLoop();
+					this.activeMode = null;
+					this.events.onPingUpdate(null);
+					this.events.onStatusChange("disconnected", "Lost connection to host.", null);
+					return;
+				}
+				this.send({
+					type: "ping",
+					ts: now,
+					clientId: this.localClientId
+				});
 			}
-			this.send({
-				type: "ping",
-				ts: performance.now()
-			});
 		}, 2e3);
 	}
 	stopPingLoop() {
@@ -25272,28 +26353,59 @@ var P2PTransport = class {
 		}
 		this.stopRelayRetry();
 	}
+	sendToGuest(clientId, msg) {
+		if (this.role !== "host") return;
+		const guest = this.hostGuests.get(clientId);
+		if (!guest) return;
+		if (guest.conn && guest.conn.open) try {
+			guest.conn.send(msg);
+		} catch {}
+		else if (guest.viaRelay && this.relay?.isReady()) this.relay.publishJson(msg);
+	}
 	send(msg) {
-		if (this.activeMode === "webrtc") {
-			if (this.conn && this.conn.open) try {
-				this.conn.send(msg);
+		if (this.role === "host") {
+			let needsRelayBroadcast = false;
+			for (const guest of this.hostGuests.values()) if (guest.conn && guest.conn.open) try {
+				guest.conn.send(msg);
 			} catch {}
-		} else if (this.activeMode === "relay") this.relay?.publishJson(msg);
+			else if (guest.viaRelay) needsRelayBroadcast = true;
+			if (needsRelayBroadcast && this.relay?.isReady()) this.relay.publishJson(msg);
+			return;
+		}
+		if (this.activeMode === "webrtc") {
+			if (this.guestConn && this.guestConn.open) try {
+				this.guestConn.send(msg);
+			} catch {}
+		} else if (this.activeMode === "relay") {
+			const envelope = {
+				__sbFrom: this.localClientId,
+				msg
+			};
+			this.relay?.publishJson(envelope);
+		}
 	}
 	cleanupAll() {
 		this.stopPingLoop();
 		this.clearConnectTimers();
 		this.activeMode = null;
 		this.relayHandshakeActive = false;
+		this.maxPlayers = 2;
+		this.localSlot = 0;
 		if (this.relay) {
 			this.relay.close();
 			this.relay = null;
 		}
-		if (this.conn) {
+		if (this.guestConn) {
 			try {
-				this.conn.close();
+				this.guestConn.close();
 			} catch {}
-			this.conn = null;
+			this.guestConn = null;
 		}
+		for (const guest of this.hostGuests.values()) if (guest.conn) try {
+			guest.conn.close();
+		} catch {}
+		this.hostGuests.clear();
+		this.connToClientId.clear();
 		if (this.peer) {
 			try {
 				this.peer.destroy();
@@ -25317,7 +26429,8 @@ var INITIAL_CONFIG = {
 	p2Fighter: "gale",
 	stage: "sky_temple",
 	stocks: 3,
-	difficulty: "standard"
+	difficulty: "standard",
+	chaosMode: false
 };
 var INITIAL_ONLINE = {
 	status: "idle",
@@ -25326,7 +26439,12 @@ var INITIAL_ONLINE = {
 	roomCode: "",
 	pingMs: null,
 	guestReady: false,
-	transportMode: null
+	transportMode: null,
+	chaosMode: false,
+	maxPlayers: 2,
+	localSlot: 0,
+	players: [],
+	localReady: false
 };
 var INITIAL_HUD = {
 	fighters: [{
@@ -25385,6 +26503,10 @@ function App() {
 	const [joinCode, setJoinCode] = (0, import_react.useState)(() => initialInviteRoom.current ?? "");
 	const [onlineState, setOnlineState] = (0, import_react.useState)(INITIAL_ONLINE);
 	const onlineStateRef = (0, import_react.useRef)(INITIAL_ONLINE);
+	const guestFighterRef = (0, import_react.useRef)("gale");
+	const guestReadyRef = (0, import_react.useRef)(false);
+	const clientIdToMatchSlotRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const transportSlotToMatchSlotRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
 	const matchmakerRef = (0, import_react.useRef)(null);
 	const isQuickMatchRef = (0, import_react.useRef)(false);
 	const quickAutoStartTimerRef = (0, import_react.useRef)(null);
@@ -25439,6 +26561,29 @@ function App() {
 			guestJoinDelayTimerRef.current = null;
 		}
 	}, []);
+	const updateOnlineState = (0, import_react.useCallback)((updater) => {
+		setOnlineState((prev) => {
+			const next = updater(prev);
+			onlineStateRef.current = next;
+			return next;
+		});
+	}, []);
+	const syncHostLobbyPreview = (0, import_react.useCallback)((players, curConfig, chaosMode) => {
+		const sorted = [...players].sort((a, b) => a.slot - b.slot);
+		const rosterIds = sorted.length >= 2 ? sorted.map((p) => p.fighter) : [curConfig.p1Fighter, curConfig.p2Fighter];
+		const nextPreview = {
+			...curConfig,
+			p1Fighter: sorted[0]?.fighter ?? curConfig.p1Fighter,
+			p2Fighter: sorted[1]?.fighter ?? curConfig.p2Fighter,
+			chaosMode,
+			fighters: rosterIds.length > 2 ? rosterIds : void 0,
+			cpuSlots: rosterIds.length > 2 ? rosterIds.map(() => false) : void 0
+		};
+		configRef.current = nextPreview;
+		setConfig(nextPreview);
+		engineRef.current?.updatePreviewConfig(nextPreview);
+		return nextPreview;
+	}, []);
 	const launchHostOnlineMatch = (0, import_react.useCallback)(() => {
 		if (!p2pRef.current?.isConnected()) return;
 		clearQuickTimers();
@@ -25447,10 +26592,44 @@ function App() {
 		setQuickMatchError(null);
 		matchmakerRef.current?.stop();
 		matchmakerRef.current = null;
+		const lobby = onlineStateRef.current;
+		const sortedPlayers = [...lobby.players].sort((a, b) => a.slot - b.slot);
+		clientIdToMatchSlotRef.current.clear();
+		transportSlotToMatchSlotRef.current.clear();
+		const playerSlots = sortedPlayers.length >= 2 ? sortedPlayers.map((p, idx) => {
+			clientIdToMatchSlotRef.current.set(p.clientId, idx);
+			transportSlotToMatchSlotRef.current.set(p.slot, idx);
+			return {
+				clientId: p.clientId,
+				slot: idx,
+				label: `P${idx + 1}`,
+				fighter: p.fighter,
+				isCpu: false
+			};
+		}) : [{
+			clientId: p2pRef.current.getClientId(),
+			slot: 0,
+			label: "P1",
+			fighter: configRef.current.p1Fighter,
+			isCpu: false
+		}, {
+			clientId: "guest",
+			slot: 1,
+			label: "P2",
+			fighter: configRef.current.p2Fighter,
+			isCpu: false
+		}];
+		const fighters = playerSlots.map((ps) => ps.fighter);
 		const next = {
 			...configRef.current,
 			mode: "online",
-			onlineRole: "host"
+			onlineRole: "host",
+			chaosMode: lobby.chaosMode,
+			p1Fighter: fighters[0] ?? configRef.current.p1Fighter,
+			p2Fighter: fighters[1] ?? configRef.current.p2Fighter,
+			fighters: fighters.length > 2 ? fighters : void 0,
+			cpuSlots: fighters.map(() => false),
+			localPlayerSlot: 0
 		};
 		configRef.current = next;
 		setConfig(next);
@@ -25458,8 +26637,11 @@ function App() {
 			type: "start_match",
 			stage: next.stage,
 			stocks: next.stocks,
+			chaosMode: Boolean(next.chaosMode),
 			p1Fighter: next.p1Fighter,
-			p2Fighter: next.p2Fighter
+			p2Fighter: next.p2Fighter,
+			fighters,
+			playerSlots
 		});
 		setMatchResult(null);
 		setRematchRequested(false);
@@ -25472,13 +26654,6 @@ function App() {
 		setScreenState("playing");
 		engineRef.current?.startNewMatch(next, false);
 	}, [clearQuickTimers]);
-	const updateOnlineState = (0, import_react.useCallback)((updater) => {
-		setOnlineState((prev) => {
-			const next = updater(prev);
-			onlineStateRef.current = next;
-			return next;
-		});
-	}, []);
 	(0, import_react.useEffect)(() => {
 		screenStateRef.current = screenState;
 		document.body.dataset.state = screenState;
@@ -25505,15 +26680,20 @@ function App() {
 		engine.setHotkeys(hotkeysRef.current);
 		engineRef.current = engine;
 		setEngineInstance(engine);
-		const sendLobbySnapshot = (curConfig, guestReady) => {
+		const sendLobbySnapshot = (curConfig, players, chaosMode, maxPlayers) => {
+			const sorted = [...players].sort((a, b) => a.slot - b.slot);
+			const guestReady = sorted.length > 1 && sorted.slice(1).every((p) => p.ready);
 			p2pRef.current?.send({
 				type: "lobby",
 				stage: curConfig.stage,
 				stocks: curConfig.stocks,
-				p1Fighter: curConfig.p1Fighter,
-				p2Fighter: curConfig.p2Fighter,
+				chaosMode,
+				maxPlayers,
+				p1Fighter: sorted[0]?.fighter ?? curConfig.p1Fighter,
+				p2Fighter: sorted[1]?.fighter ?? curConfig.p2Fighter,
 				hostReady: true,
-				guestReady
+				guestReady,
+				players: sorted
 			});
 		};
 		const transport = new P2PTransport({
@@ -25534,7 +26714,7 @@ function App() {
 						matchmakerRef.current?.stop();
 						matchmakerRef.current = null;
 					}
-					sendLobbySnapshot(configRef.current, false);
+					sendLobbySnapshot(configRef.current, onlineStateRef.current.players, onlineStateRef.current.chaosMode, onlineStateRef.current.maxPlayers);
 					if (isQuickMatchRef.current && screenStateRef.current === "title") {
 						clearQuickTimers();
 						quickAutoStartTimerRef.current = window.setTimeout(() => {
@@ -25542,16 +26722,34 @@ function App() {
 						}, 2200);
 					}
 				}
-				if (status === "connected" && role === "guest" && isQuickMatchRef.current) {
-					const chosen = quickFighterRef.current;
-					updateOnlineState((prev) => ({
-						...prev,
-						guestReady: true
-					}));
-					p2pRef.current?.send({
-						type: "guest_choice",
-						fighter: chosen,
-						ready: true
+				if (status === "connected" && role === "guest") {
+					if (isQuickMatchRef.current) {
+						const chosen = quickFighterRef.current;
+						guestFighterRef.current = chosen;
+						guestReadyRef.current = true;
+						updateOnlineState((prev) => ({
+							...prev,
+							guestReady: true,
+							localReady: true
+						}));
+						transport.send({
+							type: "join_hello",
+							clientId: transport.getClientId(),
+							fighter: chosen,
+							ready: true
+						});
+						transport.send({
+							type: "guest_choice",
+							clientId: transport.getClientId(),
+							slot: transport.getLocalSlot(),
+							fighter: chosen,
+							ready: true
+						});
+					} else transport.send({
+						type: "join_hello",
+						clientId: transport.getClientId(),
+						fighter: guestFighterRef.current,
+						ready: guestReadyRef.current
 					});
 				}
 				if ((status === "disconnected" || status === "error") && screenStateRef.current === "title" && isQuickMatchRef.current) {
@@ -25568,50 +26766,187 @@ function App() {
 					roomCode
 				}));
 			},
+			onAssignedSlot: (slot) => {
+				updateOnlineState((prev) => ({
+					...prev,
+					localSlot: slot
+				}));
+				const next = {
+					...configRef.current,
+					localPlayerSlot: slot
+				};
+				configRef.current = next;
+				setConfig(next);
+			},
+			onPeerJoined: (clientId, slot) => {
+				if (transport.getRole() !== "host") return;
+				const defaultFighter = isQuickMatchRef.current ? configRef.current.p2Fighter : FIGHTER_LIST[slot % FIGHTER_LIST.length].id;
+				let updatedPlayers = [];
+				updateOnlineState((prev) => {
+					const without = prev.players.filter((p) => p.clientId !== clientId && p.slot !== slot);
+					const hostEntry = without.find((p) => p.isHost) ?? {
+						clientId: transport.getClientId(),
+						slot: 0,
+						label: "P1",
+						fighter: configRef.current.p1Fighter,
+						ready: true,
+						isHost: true
+					};
+					const others = without.filter((p) => !p.isHost);
+					others.push({
+						clientId,
+						slot,
+						label: `P${slot + 1}`,
+						fighter: defaultFighter,
+						ready: isQuickMatchRef.current,
+						isHost: false
+					});
+					updatedPlayers = [hostEntry, ...others].sort((a, b) => a.slot - b.slot);
+					const guestReady = updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+					return {
+						...prev,
+						players: updatedPlayers,
+						guestReady
+					};
+				});
+				const curLobby = onlineStateRef.current;
+				const syncedConfig = syncHostLobbyPreview(updatedPlayers, configRef.current, curLobby.chaosMode);
+				transport.sendToGuest(clientId, {
+					type: "welcome",
+					targetClientId: clientId,
+					slot,
+					chaosMode: curLobby.chaosMode,
+					maxPlayers: curLobby.maxPlayers,
+					players: updatedPlayers
+				});
+				sendLobbySnapshot(syncedConfig, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+			},
+			onPeerLeft: (clientId, slot) => {
+				if (transport.getRole() !== "host") return;
+				let updatedPlayers = [];
+				updateOnlineState((prev) => {
+					updatedPlayers = prev.players.filter((p) => p.clientId !== clientId).sort((a, b) => a.slot - b.slot);
+					const guestReady = updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+					return {
+						...prev,
+						players: updatedPlayers,
+						guestReady
+					};
+				});
+				if (screenStateRef.current === "title") {
+					const curLobby = onlineStateRef.current;
+					const syncedConfig = syncHostLobbyPreview(updatedPlayers, configRef.current, curLobby.chaosMode);
+					sendLobbySnapshot(syncedConfig, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+				} else {
+					const matchSlot = clientIdToMatchSlotRef.current.get(clientId) ?? transportSlotToMatchSlotRef.current.get(slot) ?? slot;
+					engineRef.current?.eliminateRemoteSlot(matchSlot);
+				}
+			},
 			onPingUpdate: (pingMs) => {
 				updateOnlineState((prev) => ({
 					...prev,
 					pingMs
 				}));
 			},
-			onMessage: (msg) => {
+			onMessage: (msg, senderClientId, senderSlot) => {
 				const role = transport.getRole();
 				switch (msg.type) {
+					case "welcome": {
+						if (role !== "guest" || msg.targetClientId !== transport.getClientId()) break;
+						updateOnlineState((prev) => ({
+							...prev,
+							localSlot: msg.slot,
+							chaosMode: msg.chaosMode,
+							maxPlayers: msg.maxPlayers,
+							players: msg.players
+						}));
+						const next = {
+							...configRef.current,
+							mode: "online",
+							onlineRole: "guest",
+							chaosMode: msg.chaosMode,
+							localPlayerSlot: msg.slot,
+							fighters: msg.players.length > 2 ? msg.players.map((p) => p.fighter) : void 0,
+							cpuSlots: msg.players.length > 2 ? msg.players.map(() => false) : void 0
+						};
+						configRef.current = next;
+						setConfig(next);
+						engineRef.current?.updatePreviewConfig(next);
+						break;
+					}
 					case "lobby": {
 						if (role !== "guest") break;
+						const chaos = Boolean(msg.chaosMode);
+						const players = msg.players && msg.players.length > 0 ? msg.players : [{
+							clientId: "host",
+							slot: 0,
+							label: "P1",
+							fighter: msg.p1Fighter,
+							ready: true,
+							isHost: true
+						}, {
+							clientId: transport.getClientId(),
+							slot: onlineStateRef.current.localSlot || 1,
+							label: `P${(onlineStateRef.current.localSlot || 1) + 1}`,
+							fighter: msg.p2Fighter,
+							ready: msg.guestReady,
+							isHost: false
+						}];
+						const mySlot = onlineStateRef.current.localSlot;
+						const myEntry = players.find((p) => p.slot === mySlot);
+						const rosterIds = players.length > 2 ? players.map((p) => p.fighter) : void 0;
 						const next = {
 							...configRef.current,
 							mode: "online",
 							onlineRole: "guest",
 							stage: msg.stage,
 							stocks: msg.stocks,
+							chaosMode: chaos,
 							p1Fighter: msg.p1Fighter,
-							p2Fighter: msg.p2Fighter
+							p2Fighter: myEntry?.fighter ?? msg.p2Fighter,
+							fighters: rosterIds,
+							cpuSlots: rosterIds ? rosterIds.map(() => false) : void 0,
+							localPlayerSlot: mySlot
 						};
 						configRef.current = next;
 						setConfig(next);
 						engineRef.current?.updatePreviewConfig(next);
 						updateOnlineState((prev) => ({
 							...prev,
-							guestReady: msg.guestReady
+							chaosMode: chaos,
+							maxPlayers: msg.maxPlayers ?? prev.maxPlayers,
+							guestReady: msg.guestReady,
+							players,
+							localReady: myEntry ? myEntry.ready : prev.localReady
 						}));
 						break;
 					}
+					case "join_hello":
 					case "guest_choice": {
 						if (role !== "host") break;
-						const next = {
-							...configRef.current,
-							p2Fighter: msg.fighter
-						};
-						configRef.current = next;
-						setConfig(next);
-						engineRef.current?.updatePreviewConfig(next);
-						updateOnlineState((prev) => ({
-							...prev,
-							guestReady: msg.ready
-						}));
-						sendLobbySnapshot(next, msg.ready);
-						if (isQuickMatchRef.current && msg.ready && screenStateRef.current === "title") launchHostOnlineMatch();
+						const cid = senderClientId ?? msg.clientId;
+						const msgSlot = senderSlot ?? (msg.type === "guest_choice" ? msg.slot : void 0);
+						let updatedPlayers = [];
+						updateOnlineState((prev) => {
+							updatedPlayers = prev.players.map((p) => {
+								if (cid && p.clientId === cid || msgSlot !== void 0 && p.slot === msgSlot) return {
+									...p,
+									fighter: msg.fighter,
+									ready: msg.ready
+								};
+								return p;
+							});
+							const guestReady = updatedPlayers.length > 1 && updatedPlayers.slice(1).every((p) => p.ready);
+							return {
+								...prev,
+								players: updatedPlayers,
+								guestReady
+							};
+						});
+						const curLobby = onlineStateRef.current;
+						const synced = syncHostLobbyPreview(updatedPlayers, configRef.current, curLobby.chaosMode);
+						sendLobbySnapshot(synced, updatedPlayers, curLobby.chaosMode, curLobby.maxPlayers);
+						if (msg.type === "guest_choice" && isQuickMatchRef.current && msg.ready && screenStateRef.current === "title") launchHostOnlineMatch();
 						break;
 					}
 					case "start_match": {
@@ -25621,14 +26956,22 @@ function App() {
 						setQuickMatchError(null);
 						matchmakerRef.current?.stop();
 						matchmakerRef.current = null;
+						const myId = transport.getClientId();
+						const mySlotEntry = msg.playerSlots?.find((ps) => ps.clientId === myId);
+						const myMatchSlot = role === "host" ? 0 : mySlotEntry?.slot ?? onlineStateRef.current.localSlot ?? 1;
+						const roster = msg.fighters && msg.fighters.length >= 2 ? msg.fighters : [msg.p1Fighter, msg.p2Fighter];
 						const next = {
 							...configRef.current,
 							mode: "online",
 							onlineRole: role ?? "guest",
 							stage: msg.stage,
 							stocks: msg.stocks,
-							p1Fighter: msg.p1Fighter,
-							p2Fighter: msg.p2Fighter
+							chaosMode: Boolean(msg.chaosMode),
+							p1Fighter: roster[0] ?? msg.p1Fighter,
+							p2Fighter: roster[1] ?? msg.p2Fighter,
+							fighters: roster.length > 2 ? roster : void 0,
+							cpuSlots: roster.map(() => false),
+							localPlayerSlot: myMatchSlot
 						};
 						configRef.current = next;
 						setConfig(next);
@@ -25645,7 +26988,10 @@ function App() {
 						break;
 					}
 					case "input":
-						if (role === "host") engineRef.current?.pushRemoteInput(msg.payload);
+						if (role === "host") {
+							const matchSlot = (senderClientId ? clientIdToMatchSlotRef.current.get(senderClientId) : void 0) ?? (senderSlot !== void 0 ? transportSlotToMatchSlotRef.current.get(senderSlot) : void 0) ?? msg.slot ?? senderSlot ?? 1;
+							engineRef.current?.pushRemoteInput(msg.payload, matchSlot);
+						}
 						break;
 					case "state":
 						if (role === "guest") engineRef.current?.applyRemoteState(msg.payload);
@@ -25699,22 +27045,39 @@ function App() {
 	}, [
 		clearQuickTimers,
 		launchHostOnlineMatch,
+		syncHostLobbyPreview,
 		updateOnlineState
 	]);
 	const handleChangeConfig = (0, import_react.useCallback)((next) => {
 		configRef.current = next;
 		setConfig(next);
 		engineRef.current?.updatePreviewConfig(next);
-		if (onlineStateRef.current.role === "host" && onlineStateRef.current.status === "connected") p2pRef.current?.send({
-			type: "lobby",
-			stage: next.stage,
-			stocks: next.stocks,
-			p1Fighter: next.p1Fighter,
-			p2Fighter: next.p2Fighter,
-			hostReady: true,
-			guestReady: onlineStateRef.current.guestReady
-		});
-	}, []);
+		if (onlineStateRef.current.role === "host") {
+			const updatedPlayers = onlineStateRef.current.players.map((p) => p.isHost ? {
+				...p,
+				fighter: next.p1Fighter
+			} : p);
+			updateOnlineState((prev) => ({
+				...prev,
+				players: updatedPlayers
+			}));
+			if (onlineStateRef.current.status === "connected") {
+				const sorted = [...updatedPlayers].sort((a, b) => a.slot - b.slot);
+				p2pRef.current?.send({
+					type: "lobby",
+					stage: next.stage,
+					stocks: next.stocks,
+					chaosMode: onlineStateRef.current.chaosMode,
+					maxPlayers: onlineStateRef.current.maxPlayers,
+					p1Fighter: sorted[0]?.fighter ?? next.p1Fighter,
+					p2Fighter: sorted[1]?.fighter ?? next.p2Fighter,
+					hostReady: true,
+					guestReady: sorted.length > 1 && sorted.slice(1).every((p) => p.ready),
+					players: sorted
+				});
+			}
+		}
+	}, [updateOnlineState]);
 	const handleChangeHotkeys = (0, import_react.useCallback)((next) => {
 		hotkeysRef.current = next;
 		setHotkeys(next);
@@ -25795,6 +27158,9 @@ function App() {
 			...configRef.current,
 			mode: "online",
 			onlineRole: void 0,
+			chaosMode: false,
+			fighters: void 0,
+			cpuSlots: void 0,
 			p1Fighter: chosen
 		};
 		configRef.current = searchConfig;
@@ -25820,6 +27186,9 @@ function App() {
 						...configRef.current,
 						mode: "online",
 						onlineRole: "host",
+						chaosMode: false,
+						fighters: void 0,
+						cpuSlots: void 0,
 						p1Fighter: result.myFighter,
 						p2Fighter: result.opponentFighter
 					};
@@ -25830,16 +27199,30 @@ function App() {
 						...INITIAL_ONLINE,
 						role: "host",
 						roomCode: result.roomCode,
-						status: "creating"
+						status: "creating",
+						players: [{
+							clientId: p2pRef.current?.getClientId() ?? "host",
+							slot: 0,
+							label: "P1",
+							fighter: result.myFighter,
+							ready: true,
+							isHost: true
+						}]
 					}));
-					p2pRef.current?.hostRoom(result.roomCode);
+					p2pRef.current?.hostRoom(result.roomCode, { maxPlayers: 2 });
 				} else {
+					guestFighterRef.current = result.myFighter;
+					guestReadyRef.current = true;
 					const guestConfig = {
 						...configRef.current,
 						mode: "online",
 						onlineRole: "guest",
+						chaosMode: false,
+						fighters: void 0,
+						cpuSlots: void 0,
 						p1Fighter: result.opponentFighter,
-						p2Fighter: result.myFighter
+						p2Fighter: result.myFighter,
+						localPlayerSlot: 1
 					};
 					configRef.current = guestConfig;
 					setConfig(guestConfig);
@@ -25848,7 +27231,9 @@ function App() {
 						...INITIAL_ONLINE,
 						role: "guest",
 						roomCode: result.roomCode,
-						status: "connecting"
+						status: "connecting",
+						localSlot: 1,
+						localReady: true
 					}));
 					clearQuickTimers();
 					guestJoinDelayTimerRef.current = window.setTimeout(() => {
@@ -25862,17 +27247,31 @@ function App() {
 		setMenuView("online");
 		setOnlineTab("quick");
 	}, []);
-	const handleHostOnline = (0, import_react.useCallback)(() => {
+	const handleHostOnline = (0, import_react.useCallback)((options) => {
 		clearQuickTimers();
 		isQuickMatchRef.current = false;
 		matchmakerRef.current?.stop();
 		matchmakerRef.current = null;
 		setQuickMatchStatus("idle");
 		setQuickMatchError(null);
+		const chaosMode = options?.chaos ?? onlineStateRef.current.chaosMode;
+		const maxPlayers = chaosMode ? 6 : 2;
+		const hostPlayer = {
+			clientId: p2pRef.current?.getClientId() ?? "host",
+			slot: 0,
+			label: "P1",
+			fighter: configRef.current.p1Fighter,
+			ready: true,
+			isHost: true
+		};
 		const next = {
 			...configRef.current,
 			mode: "online",
-			onlineRole: "host"
+			onlineRole: "host",
+			chaosMode,
+			fighters: void 0,
+			cpuSlots: void 0,
+			localPlayerSlot: 0
 		};
 		configRef.current = next;
 		setConfig(next);
@@ -25880,9 +27279,13 @@ function App() {
 		updateOnlineState(() => ({
 			...INITIAL_ONLINE,
 			role: "host",
-			status: "creating"
+			status: "creating",
+			chaosMode,
+			maxPlayers,
+			localSlot: 0,
+			players: [hostPlayer]
 		}));
-		p2pRef.current?.hostRoom();
+		p2pRef.current?.hostRoom(void 0, { maxPlayers });
 	}, [clearQuickTimers, updateOnlineState]);
 	const handleJoinOnline = (0, import_react.useCallback)((rawCode) => {
 		clearQuickTimers();
@@ -25891,11 +27294,14 @@ function App() {
 		matchmakerRef.current = null;
 		setQuickMatchStatus("idle");
 		setQuickMatchError(null);
+		guestReadyRef.current = false;
 		const code = normalizeRoomCode(rawCode);
 		const next = {
 			...configRef.current,
 			mode: "online",
-			onlineRole: "guest"
+			onlineRole: "guest",
+			fighters: void 0,
+			cpuSlots: void 0
 		};
 		configRef.current = next;
 		setConfig(next);
@@ -25904,7 +27310,8 @@ function App() {
 			...INITIAL_ONLINE,
 			role: "guest",
 			roomCode: code,
-			status: "connecting"
+			status: "connecting",
+			localSlot: 1
 		}));
 		p2pRef.current?.joinRoom(code);
 	}, [clearQuickTimers, updateOnlineState]);
@@ -25915,18 +27322,26 @@ function App() {
 		matchmakerRef.current = null;
 		setQuickMatchStatus("idle");
 		setQuickMatchError(null);
+		guestReadyRef.current = false;
 		p2pRef.current?.destroy();
 		updateOnlineState(() => INITIAL_ONLINE);
 		const next = {
 			...configRef.current,
 			mode: "cpu",
-			onlineRole: void 0
+			onlineRole: void 0,
+			chaosMode: false,
+			fighters: void 0,
+			cpuSlots: void 0,
+			localPlayerSlot: void 0
 		};
 		configRef.current = next;
 		setConfig(next);
 		engineRef.current?.updatePreviewConfig(next);
 	}, [clearQuickTimers, updateOnlineState]);
 	const handleGuestChoice = (0, import_react.useCallback)((fighter, ready) => {
+		guestFighterRef.current = fighter;
+		guestReadyRef.current = ready;
+		const mySlot = onlineStateRef.current.localSlot || 1;
 		const next = {
 			...configRef.current,
 			p2Fighter: fighter
@@ -25936,10 +27351,18 @@ function App() {
 		engineRef.current?.updatePreviewConfig(next);
 		updateOnlineState((prev) => ({
 			...prev,
-			guestReady: ready
+			guestReady: ready,
+			localReady: ready,
+			players: prev.players.map((p) => p.slot === mySlot ? {
+				...p,
+				fighter,
+				ready
+			} : p)
 		}));
 		p2pRef.current?.send({
 			type: "guest_choice",
+			clientId: p2pRef.current?.getClientId(),
+			slot: mySlot,
 			fighter,
 			ready
 		});
@@ -25949,7 +27372,11 @@ function App() {
 	}, [launchHostOnlineMatch]);
 	const handleRequestRematch = (0, import_react.useCallback)(() => {
 		setRematchRequested(true);
-		p2pRef.current?.send({ type: "rematch_request" });
+		p2pRef.current?.send({
+			type: "rematch_request",
+			clientId: p2pRef.current?.getClientId(),
+			slot: onlineStateRef.current.localSlot
+		});
 	}, []);
 	const handleResume = (0, import_react.useCallback)(() => {
 		setScreenState("playing");

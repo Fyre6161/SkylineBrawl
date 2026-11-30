@@ -1412,3 +1412,143 @@ test('CPU executes active hitstun DI, under-stage lip navigation, and clutch rec
   assert.equal(clutchInput.up, true);
   assert.equal(clutchInput.right, true);
 });
+
+import { computeDynamicCamera } from './physics';
+
+test('stages support up to 6 spaced fighter spawns and dynamic camera frames all alive fighters', () => {
+  for (const stage of [STAGES.sky_temple, STAGES.twin_pillars]) {
+    assert.equal(stage.spawns.length, 6, `${stage.name} should define 6 spawn positions`);
+    const squad = [
+      createFighterRuntime(0, FIGHTERS.blaze, false, stage, 3),
+      createFighterRuntime(1, FIGHTERS.gale, false, stage, 3),
+      createFighterRuntime(2, FIGHTERS.titan, false, stage, 3),
+      createFighterRuntime(3, FIGHTERS.volt, false, stage, 3),
+      createFighterRuntime(4, FIGHTERS.frost, false, stage, 3),
+      createFighterRuntime(5, FIGHTERS.blaze, true, stage, 3),
+    ];
+    const coords = new Set(squad.map((f) => `${Math.round(f.x)}:${Math.round(f.y)}`));
+    assert.equal(coords.size, 6, 'All 6 spawns must occupy distinct (x, y) coordinates');
+
+    const camTight = computeDynamicCamera(
+      squad.map((f, idx) => ({ ...f, x: -30 + idx * 12, y: 120 })),
+      stage,
+      1280,
+      720
+    );
+
+    // Spread fighters wide and verify camera zooms out relative to tight cluster
+    squad[0].x = -560;
+    squad[5].x = 560;
+    const camWide = computeDynamicCamera(squad, stage, 1280, 720);
+    assert.ok(
+      camWide.zoom < camTight.zoom,
+      `Expected wide 6P camera zoom (${camWide.zoom}) < tight cluster zoom (${camTight.zoom})`
+    );
+    assert.ok(Math.abs(camWide.x) < 40, 'Balanced spread should keep camera centered');
+  }
+});
+
+test('Chaos Mode escalates Sky Temple solar pillars with twin simultaneous beams and heavier damage/knockback', () => {
+  const stage = STAGES.sky_temple;
+  const stdRuntime = createStageRuntime(stage, false);
+  const chaosRuntime = createStageRuntime(stage, true);
+
+  // At t = 3.2s, standard hasn't erupted yet (initialDelay 4.5), while Chaos Mode is already erupting!
+  stepStageRuntime(stdRuntime, 3.2, { hazardsEnabled: true, chaos: false });
+  stepStageRuntime(chaosRuntime, 3.2, { hazardsEnabled: true, chaos: true });
+  assert.equal(stdRuntime.hazard?.phase, 'idle');
+  assert.equal(chaosRuntime.hazard?.phase, 'active');
+  assert.ok((chaosRuntime.hazard?.extraX?.length ?? 0) >= 1, 'Chaos Solar Pillar should erupt at 2 positions simultaneously');
+
+  // Compare single-hit damage & launch vs Standard Solar Pillar
+  const stdVictim = createFighterRuntime(0, FIGHTERS.blaze, false, stage, 3);
+  stdVictim.x = 0;
+  stdVictim.y = stage.platforms[0].y;
+  stepStageRuntime(stdRuntime, 5.8, { hazardsEnabled: true, chaos: false });
+  stdVictim.x = stdRuntime.hazard!.x;
+  const stdHits = applyStageHazardEffects(stdRuntime, [stdVictim], 1 / 60);
+  assert.equal(stdHits.length, 1);
+
+  const chaosVictim1 = createFighterRuntime(0, FIGHTERS.blaze, false, stage, 3);
+  const chaosVictim2 = createFighterRuntime(2, FIGHTERS.gale, false, stage, 3);
+  chaosVictim1.x = chaosRuntime.hazard!.x;
+  chaosVictim1.y = stage.platforms[0].y;
+  chaosVictim2.x = chaosRuntime.hazard!.extraX![0];
+  chaosVictim2.y = stage.platforms[0].y;
+  const chaosHits = applyStageHazardEffects(chaosRuntime, [chaosVictim1, chaosVictim2], 1 / 60);
+  assert.equal(chaosHits.length, 2, 'Twin Chaos Solar Pillars should hit fighters in both columns');
+  assert.ok(
+    chaosVictim1.damage > stdVictim.damage * 1.5,
+    `Chaos pillar damage (${chaosVictim1.damage}%) should far exceed standard (${stdVictim.damage}%)`
+  );
+  assert.ok(Math.abs(chaosVictim1.vy) > Math.abs(stdVictim.vy));
+});
+
+test('Chaos Mode adds Twin Spires lightning strikes and deterministic falling Chaos Meteors', () => {
+  const spires = STAGES.twin_pillars;
+  const stormRuntime = createStageRuntime(spires, true);
+
+  // Chaos storm_updraft activates early and fires lightning during phaseProgress 0.55..0.84
+  // initialDelay = min(2.2, 4.0*0.52) = 2.08; telegraph = 0.9*0.74 = 0.666; activeDur = 2.4*1.15 = 2.76
+  // At t = 2.08 + 0.666 + 0.65 * 2.76 ≈ 4.54s -> stormStrikePhase === 'active'
+  const strikeEv = stepStageRuntime(stormRuntime, 4.54, { hazardsEnabled: true, chaos: true });
+  assert.equal(stormRuntime.hazard?.phase, 'active');
+  assert.equal(stormRuntime.hazard?.stormStrikePhase, 'active');
+  assert.ok(strikeEv.stormStrike !== null);
+
+  const struck = createFighterRuntime(1, FIGHTERS.volt, false, spires, 3);
+  struck.x = stormRuntime.hazard!.x;
+  struck.y = 40;
+  struck.grounded = false;
+  const stormHits = applyStageHazardEffects(stormRuntime, [struck], 1 / 60);
+  assert.equal(stormHits.length, 1);
+  assert.ok(struck.damage >= 14, 'Chaos lightning strike should deal heavy shock damage');
+
+  // Verify deterministic Chaos Meteor telegraph -> falling -> impact blast on Sky Temple
+  const temple = STAGES.sky_temple;
+  const meteorRuntime = createStageRuntime(temple, true);
+  // METEOR_INITIAL_DELAY = 3.0, TELEGRAPH = 0.85, FALL = 0.32 -> falling around t = 4.0s, impact around 4.2s
+  stepStageRuntime(meteorRuntime, 3.3, { hazardsEnabled: true, chaos: true });
+  assert.equal(meteorRuntime.meteors.length, 1);
+  assert.equal(meteorRuntime.meteors[0].phase, 'telegraph');
+
+  const impactEv = stepStageRuntime(meteorRuntime, 4.22, { hazardsEnabled: true, chaos: true });
+  assert.equal(meteorRuntime.meteors[0].phase, 'impact');
+  assert.ok(impactEv.meteorImpact !== null);
+
+  const meteorVictim = createFighterRuntime(3, FIGHTERS.titan, false, temple, 3);
+  meteorVictim.x = meteorRuntime.meteors[0].x;
+  meteorVictim.y = meteorRuntime.meteors[0].targetY;
+  const meteorHits = applyStageHazardEffects(meteorRuntime, [meteorVictim], 1 / 60);
+  assert.equal(meteorHits.length, 1);
+  assert.ok(meteorVictim.damage >= 14);
+  assert.ok(meteorVictim.vy < -200);
+});
+
+test('multi-fighter roster serialization roundtrips 4 fighters cleanly', () => {
+  const stage = STAGES.sky_temple;
+  const sources = [
+    createFighterRuntime(0, FIGHTERS.blaze, false, stage, 3),
+    createFighterRuntime(1, FIGHTERS.gale, false, stage, 3),
+    createFighterRuntime(2, FIGHTERS.volt, false, stage, 3),
+    createFighterRuntime(3, FIGHTERS.frost, false, stage, 3),
+  ];
+  sources[2].damage = 64;
+  sources[2].stocks = 2;
+  sources[3].damage = 112;
+  sources[3].stocks = 1;
+
+  const snaps = sources.map((f) => serializeFighterState(f));
+  const targets = snaps.map((s, idx) =>
+    createFighterRuntime(idx, FIGHTERS[s.id], false, stage, 3)
+  );
+  snaps.forEach((s, idx) => applyFighterState(targets[idx], s));
+
+  assert.equal(targets.length, 4);
+  assert.equal(targets[2].spec.id, 'volt');
+  assert.equal(targets[2].damage, 64);
+  assert.equal(targets[2].stocks, 2);
+  assert.equal(targets[3].spec.id, 'frost');
+  assert.equal(targets[3].damage, 112);
+  assert.equal(targets[3].stocks, 1);
+});

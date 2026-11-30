@@ -55,6 +55,7 @@ import { STAGES } from './stages';
 import {
   FighterHudSnapshot,
   FighterInputState,
+  FighterMatchStats,
   FighterRuntime,
   GameScreenState,
   MatchConfig,
@@ -96,10 +97,10 @@ export class GameEngine {
   private config: MatchConfig;
   private stage: StageSpec;
   private stageRuntime: StageRuntime;
-  private fighters: [FighterRuntime, FighterRuntime];
+  private fighters: FighterRuntime[] = [];
   private projectiles: ProjectileRuntime[] = [];
   private blastBeams: BlastBeamEffect[] = [];
-  private cpuBrain: CpuBrainState = createCpuBrain();
+  private cpuBrains = new Map<number, CpuBrainState>();
 
   private keysHeld = new Set<string>();
   private keysJustPressed = new Set<string>();
@@ -128,12 +129,12 @@ export class GameEngine {
   private koBannerTimer = 0;
   private koBannerText: string | null = null;
   private matchEndDelayTimer = -1;
-  private winnerSlot: 0 | 1 | null = null;
+  private winnerSlot: number | null = null;
   private nextProjId = 1;
   private lastHudKey = '';
 
   // Online P2P netcode state
-  private remoteInputTracker = new NetInputTracker();
+  private remoteInputTrackers = new Map<number, NetInputTracker>();
   private pendingNetEvents: NetEvent[] = [];
   private nextNetEventSeq = 1;
   private netStateSeq = 0;
@@ -162,7 +163,7 @@ export class GameEngine {
     this.callbacks = callbacks;
     this.config = { ...initialConfig };
     this.stage = STAGES[this.config.stage];
-    this.stageRuntime = createStageRuntime(this.stage);
+    this.stageRuntime = createStageRuntime(this.stage, Boolean(this.config.chaosMode));
 
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'block w-full h-full outline-none';
@@ -174,7 +175,7 @@ export class GameEngine {
     if (!ctx) throw new Error('Could not initialize 2D context');
     this.ctx = ctx;
 
-    this.fighters = this.spawnPair();
+    this.fighters = this.spawnRoster();
     this.setupResize(container);
     this.bindEvents();
     this.emitHudSnapshot();
@@ -183,17 +184,25 @@ export class GameEngine {
     this.loop(this.lastTime);
   }
 
-  private spawnPair(): [FighterRuntime, FighterRuntime] {
-    return [
-      createFighterRuntime(0, FIGHTERS[this.config.p1Fighter], false, this.stage, this.config.stocks),
-      createFighterRuntime(
-        1,
-        FIGHTERS[this.config.p2Fighter],
-        this.config.mode === 'cpu',
-        this.stage,
-        this.config.stocks
-      ),
-    ];
+  private spawnRoster(): FighterRuntime[] {
+    const ids =
+      this.config.fighters && this.config.fighters.length >= 2
+        ? this.config.fighters
+        : [this.config.p1Fighter, this.config.p2Fighter];
+
+    this.cpuBrains.clear();
+    this.remoteInputTrackers.clear();
+
+    return ids.map((fid, slot) => {
+      const isCpu = this.config.cpuSlots
+        ? Boolean(this.config.cpuSlots[slot])
+        : this.config.mode === 'cpu' && slot === 1;
+      if (isCpu) {
+        this.cpuBrains.set(slot, createCpuBrain());
+      }
+      this.remoteInputTrackers.set(slot, new NetInputTracker());
+      return createFighterRuntime(slot, FIGHTERS[fid], isCpu, this.stage, this.config.stocks);
+    });
   }
 
   private setupResize(container: HTMLElement): void {
@@ -357,9 +366,9 @@ export class GameEngine {
   public updatePreviewConfig(config: MatchConfig): void {
     this.config = { ...config };
     this.stage = STAGES[this.config.stage];
-    this.stageRuntime = createStageRuntime(this.stage);
+    this.stageRuntime = createStageRuntime(this.stage, Boolean(this.config.chaosMode));
     if (this.screenState === 'title') {
-      this.fighters = this.spawnPair();
+      this.fighters = this.spawnRoster();
       this.projectiles = [];
       this.particles.clear();
       this.emitHudSnapshot();
@@ -369,12 +378,11 @@ export class GameEngine {
   public startNewMatch(config: MatchConfig, skipCountdown = false): void {
     this.config = { ...config };
     this.stage = STAGES[this.config.stage];
-    this.stageRuntime = createStageRuntime(this.stage);
-    this.fighters = this.spawnPair();
+    this.stageRuntime = createStageRuntime(this.stage, Boolean(this.config.chaosMode));
+    this.fighters = this.spawnRoster();
     this.projectiles = [];
     this.blastBeams = [];
     this.particles.clear();
-    this.cpuBrain = createCpuBrain();
     this.matchElapsed = 0;
     this.countdownTimer = skipCountdown ? 0 : 1.5;
     this.lastCountdownInt = skipCountdown ? 0 : 4;
@@ -385,7 +393,6 @@ export class GameEngine {
     this.matchEndDelayTimer = -1;
     this.winnerSlot = null;
 
-    this.remoteInputTracker.reset();
     this.pendingNetEvents = [];
     this.nextNetEventSeq = 1;
     this.netStateSeq = 0;
@@ -413,8 +420,35 @@ export class GameEngine {
     }
   }
 
-  public pushRemoteInput(payload: NetInputPayload): void {
-    this.remoteInputTracker.pushRemote(payload);
+  public pushRemoteInput(payload: NetInputPayload, slot = 1): void {
+    let tracker = this.remoteInputTrackers.get(slot);
+    if (!tracker) {
+      tracker = new NetInputTracker();
+      this.remoteInputTrackers.set(slot, tracker);
+    }
+    tracker.pushRemote(payload);
+  }
+
+  public eliminateRemoteSlot(slot: number): void {
+    if (this.config.mode !== 'online' || this.config.onlineRole !== 'host') return;
+    const victim = this.fighters[slot];
+    if (!victim || victim.stocks <= 0) return;
+    victim.stocks = 0;
+    victim.respawnTimer = 0;
+    victim.damage = 0;
+
+    const alive = this.fighters.filter((f) => f.stocks > 0);
+    if (alive.length <= 1 && this.winnerSlot === null) {
+      this.winnerSlot = alive[0]?.slot ?? 0;
+      this.koBannerText = 'GAME!';
+      this.koBannerTimer = 1.45;
+      this.matchEndDelayTimer = 0.85;
+    } else {
+      this.koBannerText = `P${slot + 1} LEFT`;
+      this.koBannerTimer = 1.05;
+    }
+    this.emitHudSnapshot();
+    this.broadcastHostState(true);
   }
 
   public applyRemoteState(payload: NetMatchStatePayload): void {
@@ -446,11 +480,18 @@ export class GameEngine {
     }
     this.winnerSlot = payload.win;
 
-    applyFighterState(this.fighters[0], payload.f[0]);
-    applyFighterState(this.fighters[1], payload.f[1]);
+    if (this.fighters.length !== payload.f.length) {
+      this.fighters = payload.f.map((nf, idx) =>
+        createFighterRuntime(idx, FIGHTERS[nf.id], false, this.stage, this.config.stocks)
+      );
+    }
+    for (let i = 0; i < payload.f.length; i++) {
+      applyFighterState(this.fighters[i], payload.f[i]);
+    }
     this.projectiles = deserializeProjectiles(payload.p);
     stepStageRuntime(this.stageRuntime, this.matchElapsed, {
       hazardsEnabled: this.countdownTimer <= 0,
+      chaos: Boolean(this.config.chaosMode),
     });
 
     for (const ev of payload.ev) {
@@ -537,8 +578,8 @@ export class GameEngine {
         }
         break;
       case 'ko': {
-        const victimSlot = ev.dir === 1 ? 1 : 0;
-        const spec = this.fighters[victimSlot].spec;
+        const victimSlot = Math.max(0, Math.min(this.fighters.length - 1, ev.dir ?? 0));
+        const spec = this.fighters[victimSlot]?.spec ?? FIGHTERS.blaze;
         this.triggerKoSpectacle(
           ev.x,
           ev.y,
@@ -683,8 +724,9 @@ export class GameEngine {
   };
 
   private stepTitlePreview(dt: number): void {
+    const chaos = Boolean(this.config.chaosMode);
     // Gentle world pan + moving platform preview without damaging hazards
-    stepStageRuntime(this.stageRuntime, this.worldTime, { hazardsEnabled: false });
+    stepStageRuntime(this.stageRuntime, this.worldTime, { hazardsEnabled: false, chaos });
     this.camX = Math.sin(this.worldTime * 0.35) * 70;
     this.camY = -12 + Math.cos(this.worldTime * 0.25) * 14;
     const baseScale = Math.min(this.viewportW / 1180, this.viewportH / 680);
@@ -731,13 +773,18 @@ export class GameEngine {
     if (inputKey !== this.lastSentInputKey || this.guestInputAccum >= 0.033) {
       this.lastSentInputKey = inputKey;
       this.guestInputAccum = 0;
-      this.callbacks.onSendNetMessage?.({ type: 'input', payload });
+      this.callbacks.onSendNetMessage?.({
+        type: 'input',
+        slot: this.config.localPlayerSlot ?? 1,
+        payload,
+      });
     }
 
+    const chaos = Boolean(this.config.chaosMode);
     // Smooth visual interpolation between authoritative host snapshots
     if (this.countdownTimer <= 0) {
       this.matchElapsed += dt;
-      stepStageRuntime(this.stageRuntime, this.matchElapsed, { hazardsEnabled: true });
+      stepStageRuntime(this.stageRuntime, this.matchElapsed, { hazardsEnabled: true, chaos });
       for (const f of this.fighters) {
         if (f.stocks <= 0 || f.respawnTimer > 0 || f.ledgeGrab) continue;
         f.x += f.vx * dt * 0.55;
@@ -748,7 +795,7 @@ export class GameEngine {
         p.y += p.vy * dt;
       }
     } else {
-      stepStageRuntime(this.stageRuntime, this.matchElapsed, { hazardsEnabled: false });
+      stepStageRuntime(this.stageRuntime, this.matchElapsed, { hazardsEnabled: false, chaos });
     }
 
     this.updateCamera(dt);
@@ -769,11 +816,26 @@ export class GameEngine {
         cd: Math.round(this.countdownTimer * 1000) / 1000,
         banner: this.koBannerText,
         win: this.winnerSlot,
-        f: [serializeFighterState(this.fighters[0]), serializeFighterState(this.fighters[1])],
+        f: this.fighters.map((f) => serializeFighterState(f)),
         p: serializeProjectiles(this.projectiles),
         ev,
       },
     });
+  }
+
+  private findNearestAliveOpponent(source: FighterRuntime): FighterRuntime {
+    let best: FighterRuntime | null = null;
+    let bestDist = Infinity;
+    for (const candidate of this.fighters) {
+      if (candidate.slot === source.slot || candidate.stocks <= 0) continue;
+      const dist = Math.hypot(candidate.x - source.x, candidate.y - source.y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = candidate;
+      }
+    }
+    if (best) return best;
+    return this.fighters.find((f) => f.slot !== source.slot) ?? source;
   }
 
   private stepPlaying(dt: number): void {
@@ -838,8 +900,10 @@ export class GameEngine {
     this.matchElapsed += dt;
 
     // Step dynamic stage platforms & hazards
+    const chaos = Boolean(this.config.chaosMode);
     const stageEvents = stepStageRuntime(this.stageRuntime, this.matchElapsed, {
       hazardsEnabled: true,
+      chaos,
     });
     if (stageEvents.telegraphStarted) {
       this.audio.playHazardTelegraph();
@@ -853,15 +917,29 @@ export class GameEngine {
       this.particles.spawnBurst(
         haz.x,
         eruptY,
-        14,
-        360,
+        chaos ? 20 : 14,
+        chaos ? 420 : 360,
         isWind ? '#67E8F9' : '#FEF08A',
         isWind ? 'spark' : 'star'
       );
       if (!isWind) {
-        this.trauma = Math.min(1, this.trauma + 0.28);
+        this.trauma = Math.min(1, this.trauma + (chaos ? 0.42 : 0.28));
       }
       this.queueNetEvent('hazardErupt', haz.x, eruptY, { flag: isWind });
+    }
+    if (stageEvents.stormStrike) {
+      this.audio.playHazardErupt(false);
+      this.trauma = Math.min(1, this.trauma + 0.38);
+      this.particles.spawnBurst(stageEvents.stormStrike.x, 40, 18, 420, '#FACC15', 'star');
+      this.queueNetEvent('hazardErupt', stageEvents.stormStrike.x, 40, { flag: false });
+    }
+    if (stageEvents.meteorImpact) {
+      const { x: mx, y: my } = stageEvents.meteorImpact;
+      this.audio.playHazardErupt(false);
+      this.trauma = Math.min(1, this.trauma + 0.45);
+      this.particles.spawnBurst(mx, my - 10, 20, 440, '#FB923C', 'star');
+      this.particles.spawnRing(mx, my - 10, '#FEF08A', 24, 300);
+      this.queueNetEvent('hazardErupt', mx, my - 10, { flag: false });
     }
     for (const collapsed of stageEvents.collapsedPlatforms) {
       this.particles.spawnDust(collapsed.baseX + collapsed.baseWidth * 0.5, collapsed.baseY, 0, 8);
@@ -877,25 +955,32 @@ export class GameEngine {
     }
 
     // Step fighters
-    const inputs: [FighterInputState, FighterInputState] = [
-      this.readPlayerInput(0),
-      this.config.mode === 'cpu'
-        ? computeCpuInput(
-            this.fighters[1],
-            this.fighters[0],
-            this.stage,
-            this.config.difficulty,
-            this.cpuBrain,
-            dt,
-            this.stageRuntime.platforms,
-            this.stageRuntime.hazard
-          )
-        : this.config.mode === 'online'
-          ? this.remoteInputTracker.consumeFrameInput()
-          : this.readPlayerInput(1),
-    ];
+    const inputs: FighterInputState[] = this.fighters.map((f) => {
+      if (f.isCpu) {
+        let brain = this.cpuBrains.get(f.slot);
+        if (!brain) {
+          brain = createCpuBrain();
+          this.cpuBrains.set(f.slot, brain);
+        }
+        return computeCpuInput(
+          f,
+          this.findNearestAliveOpponent(f),
+          this.stage,
+          this.config.difficulty,
+          brain,
+          dt,
+          this.stageRuntime.platforms,
+          this.stageRuntime.hazard
+        );
+      }
+      if (this.config.mode === 'online') {
+        if (f.slot === 0) return this.readPlayerInput(0);
+        return this.remoteInputTrackers.get(f.slot)?.consumeFrameInput() ?? { ...EMPTY_INPUT };
+      }
+      return this.readPlayerInput(f.slot === 0 ? 0 : 1);
+    });
 
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < this.fighters.length; i++) {
       const f = this.fighters[i];
       if (f.stocks <= 0) continue;
 
@@ -1012,8 +1097,10 @@ export class GameEngine {
       if (f.attack && isAttackActive(f.attack)) {
         const spec = f.attack.spec;
         if (spec.pullsTarget) {
-          const opp = this.fighters[f.slot === 0 ? 1 : 0];
-          if (opp.stocks > 0 && opp.respawnTimer <= 0 && !opp.shielding && opp.invulnTimer <= 0) {
+          for (const opp of this.fighters) {
+            if (opp.slot === f.slot || opp.stocks <= 0 || opp.respawnTimer > 0 || opp.shielding || opp.invulnTimer > 0) {
+              continue;
+            }
             const dxPull = f.x - opp.x;
             const dyPull = f.y - 42 - (opp.y - opp.spec.height * 0.5);
             const distPull = Math.hypot(dxPull, dyPull);
@@ -1095,8 +1182,12 @@ export class GameEngine {
     }
 
     // Melee Hitbox checks & Projectile Reflection
-    this.resolveMeleePair(this.fighters[0], this.fighters[1]);
-    this.resolveMeleePair(this.fighters[1], this.fighters[0]);
+    for (let a = 0; a < this.fighters.length; a++) {
+      for (let d = 0; d < this.fighters.length; d++) {
+        if (a === d) continue;
+        this.resolveMeleePair(this.fighters[a], this.fighters[d]);
+      }
+    }
 
     for (const f of this.fighters) {
       if (f.stocks <= 0) continue;
@@ -1118,8 +1209,17 @@ export class GameEngine {
         const dir = p.originDir ?? (p.vx >= 0 ? 1 : -1);
         p.vx -= dir * 1150 * dt;
       } else if (p.behavior === 'homing' && p.life < 1.1) {
-        const homingTarget = this.fighters[p.ownerSlot === 0 ? 1 : 0];
-        if (homingTarget.stocks > 0 && homingTarget.respawnTimer <= 0) {
+        let homingTarget: FighterRuntime | null = null;
+        let bestHomingDist = Infinity;
+        for (const candidate of this.fighters) {
+          if (candidate.slot === p.ownerSlot || candidate.stocks <= 0 || candidate.respawnTimer > 0) continue;
+          const d = Math.hypot(candidate.x - p.x, candidate.y - candidate.spec.height * 0.5 - p.y);
+          if (d < bestHomingDist) {
+            bestHomingDist = d;
+            homingTarget = candidate;
+          }
+        }
+        if (homingTarget) {
           const tx = homingTarget.x - p.x;
           const ty = homingTarget.y - homingTarget.spec.height * 0.5 - p.y;
           const desiredAngle = Math.atan2(ty, tx);
@@ -1197,6 +1297,7 @@ export class GameEngine {
 
       const owner = this.fighters[p.ownerSlot];
       if (
+        owner &&
         p.behavior === 'boomerang' &&
         p.life > 0.48 &&
         owner.stocks > 0 &&
@@ -1207,17 +1308,23 @@ export class GameEngine {
         continue;
       }
 
-      const target = this.fighters[p.ownerSlot === 0 ? 1 : 0];
-      const attacker = owner;
-      const res = target.stocks > 0 ? checkProjectileHit(p, target, attacker) : null;
-      if (res && res.connected) {
-        if (res.countered) {
-          this.particles.spawnRing(target.x, target.y - 34, '#67E8F9', 16, 240);
-          this.particles.spawnBurst(target.x, target.y - 34, 12, 260, '#E0F2FE', 'star');
-          this.audio.playShieldBlock(false);
-        } else {
-          this.onHitConnected(res, p.visual === 'boulder' || p.visual === 'shockwave');
+      let hitTarget = false;
+      for (const target of this.fighters) {
+        if (target.slot === p.ownerSlot || target.stocks <= 0) continue;
+        const res = checkProjectileHit(p, target, owner ?? null);
+        if (res && res.connected) {
+          if (res.countered) {
+            this.particles.spawnRing(target.x, target.y - 34, '#67E8F9', 16, 240);
+            this.particles.spawnBurst(target.x, target.y - 34, 12, 260, '#E0F2FE', 'star');
+            this.audio.playShieldBlock(false);
+          } else {
+            this.onHitConnected(res, p.visual === 'boulder' || p.visual === 'shockwave');
+          }
+          hitTarget = true;
+          break;
         }
+      }
+      if (hitTarget) {
         this.projectiles.splice(i, 1);
         continue;
       }
@@ -1356,9 +1463,15 @@ export class GameEngine {
     victim.stocks = Math.max(0, victim.stocks - 1);
     victim.deaths += 1;
 
-    const other = this.fighters[victim.slot === 0 ? 1 : 0];
-    if (victim.lastHitBySlot === other.slot || victim.lastHitBySlot === null) {
-      other.kos += 1;
+    if (
+      victim.lastHitBySlot !== null &&
+      victim.lastHitBySlot !== victim.slot &&
+      this.fighters[victim.lastHitBySlot]
+    ) {
+      this.fighters[victim.lastHitBySlot].kos += 1;
+    } else if (this.fighters.length === 2 && victim.lastHitBySlot === null) {
+      const other = this.fighters[victim.slot === 0 ? 1 : 0];
+      if (other) other.kos += 1;
     }
 
     // Blast beam pointing inward from KO edge
@@ -1373,7 +1486,9 @@ export class GameEngine {
     const bx = Math.max(this.stage.blastZones.left, Math.min(this.stage.blastZones.right, victim.x));
     const by = Math.max(this.stage.blastZones.top, Math.min(this.stage.blastZones.bottom, victim.y));
 
-    const isFinal = victim.stocks === 0;
+    const aliveAfter = this.fighters.filter((f) => f.stocks > 0);
+    const isFinal = victim.stocks === 0 && aliveAfter.length <= 1;
+
     this.triggerKoSpectacle(
       bx,
       by,
@@ -1394,11 +1509,14 @@ export class GameEngine {
       respawnFighter(victim, this.stage);
       this.koBannerText = 'KO!';
       this.koBannerTimer = 1.05;
-    } else {
-      this.winnerSlot = other.slot;
+    } else if (aliveAfter.length <= 1) {
+      this.winnerSlot = aliveAfter[0]?.slot ?? (victim.lastHitBySlot !== null ? victim.lastHitBySlot : 0);
       this.koBannerText = 'GAME!';
       this.koBannerTimer = 1.45;
       this.matchEndDelayTimer = 1.05;
+    } else {
+      this.koBannerText = `P${victim.slot + 1} OUT!`;
+      this.koBannerTimer = 1.05;
     }
     this.emitHudSnapshot();
     this.broadcastHostState(true);
@@ -1427,17 +1545,43 @@ export class GameEngine {
     this.trauma = isFinal ? 1.0 : 0.92;
   }
 
-  private finalizeMatch(winnerSlot: 0 | 1): void {
+  private formatSlotLabel(f: FighterRuntime): string {
+    if (f.isCpu) return f.slot > 1 ? `CPU${f.slot}` : 'CPU';
+    return `P${f.slot + 1}`;
+  }
+
+  private finalizeMatch(winnerSlot: number): void {
     const f1 = this.fighters[0];
-    const f2 = this.fighters[1];
-    const winner = this.fighters[winnerSlot];
-    const loser = this.fighters[winnerSlot === 0 ? 1 : 0];
+    const f2 = this.fighters[1] ?? this.fighters[0];
+    const winner = this.fighters[winnerSlot] ?? f1;
+    const loser = this.fighters.find((f) => f.slot !== winner.slot) ?? f2;
+
+    const allStats: FighterMatchStats[] = this.fighters
+      .map((f) => ({
+        slot: f.slot,
+        label: this.formatSlotLabel(f),
+        name: f.spec.name,
+        fighterId: f.spec.id,
+        kos: f.kos,
+        stocksLeft: f.stocks,
+        damageDealt: Math.round(f.damageDealt),
+        peakDamage: Math.round(f.peakDamage),
+        isCpu: f.isCpu,
+      }))
+      .sort((a, b) => {
+        if (a.slot === winnerSlot) return -1;
+        if (b.slot === winnerSlot) return 1;
+        if (b.stocksLeft !== a.stocksLeft) return b.stocksLeft - a.stocksLeft;
+        if (b.kos !== a.kos) return b.kos - a.kos;
+        return b.damageDealt - a.damageDealt;
+      });
 
     const result: MatchResultSnapshot = {
       winnerSlot,
-      winnerName: winner.slot === 0 ? `P1 · ${winner.spec.name}` : `${winner.isCpu ? 'CPU' : 'P2'} · ${winner.spec.name}`,
-      loserName: loser.slot === 0 ? `P1 · ${loser.spec.name}` : `${loser.isCpu ? 'CPU' : 'P2'} · ${loser.spec.name}`,
+      winnerName: `${this.formatSlotLabel(winner)} · ${winner.spec.name}`,
+      loserName: `${this.formatSlotLabel(loser)} · ${loser.spec.name}`,
       mode: this.config.mode,
+      chaosMode: Boolean(this.config.chaosMode),
       stageName: this.stage.name,
       durationSeconds: Math.round(this.matchElapsed),
       p1Stats: {
@@ -1456,6 +1600,7 @@ export class GameEngine {
         damageDealt: Math.round(f2.damageDealt),
         peakDamage: Math.round(f2.peakDamage),
       },
+      allStats,
     };
 
     this.broadcastHostState(true);
@@ -1469,8 +1614,7 @@ export class GameEngine {
 
   private updateCamera(dt: number): void {
     const target = computeDynamicCamera(
-      this.fighters[0],
-      this.fighters[1],
+      this.fighters,
       this.stage,
       this.viewportW,
       this.viewportH
@@ -1490,6 +1634,8 @@ export class GameEngine {
       stage: this.stage,
       platforms: this.stageRuntime.platforms,
       activeHazard: this.stageRuntime.hazard,
+      meteors: this.stageRuntime.meteors,
+      chaosMode: Boolean(this.config.chaosMode),
       fighters: this.fighters,
       projectiles: this.projectiles,
       particles: this.particles,
@@ -1505,15 +1651,15 @@ export class GameEngine {
   }
 
   private toHudFighter(f: FighterRuntime): FighterHudSnapshot {
+    const localSlot = this.config.localPlayerSlot ?? (this.config.onlineRole === 'guest' ? 1 : 0);
     const isLocalControl =
-      this.config.mode === 'online'
-        ? f.slot === (this.config.onlineRole === 'guest' ? 1 : 0)
-        : undefined;
+      this.config.mode === 'online' ? f.slot === localSlot : undefined;
 
     return {
       slot: f.slot,
       id: f.spec.id,
       name: f.spec.name,
+      label: this.formatSlotLabel(f),
       isCpu: f.isCpu,
       isLocalControl,
       damage: Math.round(f.damage),
@@ -1533,21 +1679,22 @@ export class GameEngine {
       const sec = Math.ceil(this.countdownTimer * 2);
       countdownText = sec > 0 ? String(sec) : null;
     }
-    const f1 = this.toHudFighter(this.fighters[0]);
-    const f2 = this.toHudFighter(this.fighters[1]);
+    const hudFighters = this.fighters.map((f) => this.toHudFighter(f));
     const elapsedSeconds = Math.floor(this.matchElapsed);
-    const s1 = Math.round(f1.shieldRatio * 20);
-    const s2 = Math.round(f2.shieldRatio * 20);
-    const hudKey = `${f1.id}:${f1.damage}:${f1.stocks}:${s1}:${f1.isLocalControl ?? ''}|${f2.id}:${f2.damage}:${f2.stocks}:${s2}:${f2.isLocalControl ?? ''}|${elapsedSeconds}|${countdownText ?? ''}|${this.koBannerText ?? ''}|${this.winnerSlot ?? ''}`;
+    const fightersKey = hudFighters
+      .map((f) => `${f.id}:${f.damage}:${f.stocks}:${Math.round(f.shieldRatio * 20)}:${f.isLocalControl ?? ''}`)
+      .join('|');
+    const hudKey = `${fightersKey}|${elapsedSeconds}|${countdownText ?? ''}|${this.koBannerText ?? ''}|${this.winnerSlot ?? ''}|${Boolean(this.config.chaosMode)}`;
     if (hudKey === this.lastHudKey) return;
     this.lastHudKey = hudKey;
 
     this.callbacks.onHudUpdate({
-      fighters: [f1, f2],
+      fighters: hudFighters,
       elapsedSeconds,
       countdownText,
       winnerSlot: this.winnerSlot,
       koBannerText: this.koBannerText,
+      chaosMode: Boolean(this.config.chaosMode),
     });
   }
 }
