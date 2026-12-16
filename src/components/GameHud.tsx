@@ -61,7 +61,7 @@ function FighterCard({
           className={compact ? 'w-7 h-7 sm:w-8 sm:h-8' : 'w-8 h-8 sm:w-11 sm:h-11'}
         />
         <span
-          className={`absolute -bottom-1 -right-1 px-1 py-0.2 rounded text-[8px] sm:text-[9px] font-extrabold tracking-wide text-white ${slotStyle.tagBg}`}
+          className={`absolute -bottom-1 -right-1 px-1 py-0.5 rounded text-[8px] sm:text-[9px] font-extrabold tracking-wide text-white ${slotStyle.tagBg}`}
         >
           {tagLabel}
         </span>
@@ -185,7 +185,7 @@ export function GameHud({
                   e.currentTarget.blur();
                   onShowHotkeys();
                 }}
-                className="w-10 h-10 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/60 text-slate-100 hover:text-amber-300 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-slate-700 text-slate-100 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="2" y="4" width="20" height="16" rx="2" />

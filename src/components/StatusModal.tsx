@@ -26,7 +26,7 @@ export function PauseModal({
 }: PauseModalProps) {
   return (
     <div
-      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/75 p-4"
+      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={isOnline ? 'Online Match Menu' : 'Match Paused'}
@@ -51,7 +51,7 @@ export function PauseModal({
           <button
             type="button"
             onClick={onResume}
-            className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-lg font-extrabold uppercase tracking-wide transition-colors cursor-pointer"
           >
             Resume Match
           </button>
@@ -61,7 +61,7 @@ export function PauseModal({
               onClick={onShowHotkeys}
               className="w-full py-2 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-amber-500/40 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <span>⌨ View Controls & Hotkeys Guide</span>
+              <span>View Controls & Hotkeys Guide</span>
             </button>
           )}
           {showTouchEdit && onToggleTouchEdit && (
@@ -136,7 +136,7 @@ export function GameOverModal({
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/78 p-4"
+      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Match Results"
@@ -152,7 +152,7 @@ export function GameOverModal({
               {result.stageName} · {result.durationSeconds}s
             </span>
             {result.chaosMode && (
-              <span className="px-2 py-0.5 rounded bg-orange-950/90 border border-orange-500/70 text-[10px] font-extrabold text-orange-300 tracking-wider">
+              <span className="px-2 py-0.5 rounded bg-orange-950/90 border border-orange-500/70 text-[10px] font-extrabold text-orange-300 uppercase tracking-wider">
                 Chaos Mode
               </span>
             )}
@@ -330,7 +330,7 @@ interface DisconnectModalProps {
 export function DisconnectModal({ message, onReturnLobby }: DisconnectModalProps) {
   return (
     <div
-      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4"
+      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Connection Lost"
@@ -343,7 +343,7 @@ export function DisconnectModal({ message, onReturnLobby }: DisconnectModalProps
         <button
           type="button"
           onClick={onReturnLobby}
-          className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+          className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-lg font-extrabold uppercase tracking-wide transition-colors cursor-pointer"
         >
           Back to Online Lobby
         </button>

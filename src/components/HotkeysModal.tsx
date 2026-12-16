@@ -29,7 +29,7 @@ function KeyBadge({ label, alt }: { label: string; alt?: string }) {
       {alt && (
         <>
           <span className="text-slate-500 text-xs">/</span>
-          <kbd className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-md bg-slate-850 border-b-2 border-slate-750 text-slate-300 font-mono text-xs font-semibold shadow-sm select-none">
+          <kbd className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-md bg-slate-900 border-b-2 border-slate-600 text-slate-300 font-mono text-xs font-semibold shadow-sm select-none">
             {alt}
           </kbd>
         </>
@@ -177,9 +177,9 @@ export function HotkeysModal({
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <span>⌨ Keyboard</span>
+            <span>Keyboard</span>
             {isLocal && (
-              <span className="px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300">
+              <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300">
                 2P
               </span>
             )}
@@ -194,9 +194,9 @@ export function HotkeysModal({
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <span>🎮 Gamepad</span>
+            <span>Gamepad</span>
             {gamepadCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
                 Connected ({gamepadCount})
               </span>
             )}
@@ -211,9 +211,9 @@ export function HotkeysModal({
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <span>📱 Touch HUD</span>
+            <span>Touch HUD</span>
             {showTouchControls && (
-              <span className="px-1.5 py-0.2 rounded text-[10px] bg-blue-500/20 text-blue-400">
+              <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-500/20 text-blue-400">
                 Active
               </span>
             )}
@@ -228,7 +228,7 @@ export function HotkeysModal({
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <span>⚔ Fighter Specials</span>
+            <span>Fighter Specials</span>
           </button>
         </div>
 
@@ -630,15 +630,15 @@ export function HotkeysModal({
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-300 text-[11px] leading-relaxed">
               <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800">
-                <span className="font-bold text-amber-400">💥 Smash Finishers: </span>
+                <span className="font-bold text-amber-400">Smash Finishers: </span>
                 Flick a direction and tap Attack at the exact same moment for massive knockback.
               </div>
               <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800">
-                <span className="font-bold text-cyan-400">🚀 Ledge Recovery: </span>
+                <span className="font-bold text-cyan-400">Ledge Recovery: </span>
                 Save your double jump, then hold Up + Special to leap back onto the stage.
               </div>
               <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800">
-                <span className="font-bold text-emerald-400">🛡️ Air Dodging: </span>
+                <span className="font-bold text-emerald-400">Air Dodging: </span>
                 Press Shield while in the air to temporarily become invincible and dodge incoming smashes.
               </div>
             </div>
@@ -652,7 +652,7 @@ export function HotkeysModal({
               type="checkbox"
               checked={dontShowAgain}
               onChange={(e) => onToggleDontShowAgain(e.target.checked)}
-              className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-amber-500 cursor-pointer"
+              className="w-4 h-4 rounded bg-slate-900 border-slate-700 accent-amber-500 cursor-pointer"
             />
             <span>Don't show automatically at start of match</span>
           </label>

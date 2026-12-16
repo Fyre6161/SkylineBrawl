@@ -181,7 +181,7 @@ export function TouchControls({
   return (
     <div
       data-testid="touch-controls"
-      className="fixed inset-0 z-25 pointer-events-none select-none overflow-hidden"
+      className="fixed inset-0 z-20 pointer-events-none select-none overflow-hidden"
       style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
     >
       {isEditing && (
@@ -513,7 +513,7 @@ export function TouchControls({
               }
               handleActionUp('special', e);
             }}
-            className={`touch-none w-15 h-15 rounded-full border-2 font-display text-sm font-extrabold uppercase tracking-wider shadow-lg flex items-center justify-center transition-transform ${
+            className={`touch-none w-14 h-14 rounded-full border-2 font-display text-sm font-extrabold uppercase tracking-wider shadow-lg flex items-center justify-center transition-transform ${
               isEditing
                 ? 'cursor-move ring-4 ring-amber-400 bg-blue-950 border-amber-300 text-amber-200'
                 : heldActions.special
